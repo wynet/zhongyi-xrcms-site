@@ -1,0 +1,115 @@
+{template "header.html"}
+
+<!-- Banner (DS-01) -->
+<section class="zy-banner">
+    <div class="zy-wrap">
+        <h1>精细化学品一站式供应</h1>
+        <p>产品结构化、参数可查、资料可下，按型号快速选型；支持寄样试用与在线报价。</p>
+        <div class="zy-banner-btns">
+            <a class="zy-btn-primary" href="{dr_search_url()}">按型号选型</a>
+            <a class="zy-btn-ghost" href="/about.html">了解我们</a>
+        </div>
+    </div>
+</section>
+
+<!-- 产品中心 (DS-01) -->
+<section class="zy-section">
+    <div class="zy-wrap">
+        <div class="zy-sec-title">
+            <h2>产品<b>中心</b></h2>
+            <p>按类别浏览产品，支持多规格选择</p>
+        </div>
+
+        {php $zy_has_child = 0;}
+        {category module=share pid=213 return=pcat}
+        {php $zy_has_child = 1;}
+        <!-- 有三大类子栏目时：按类分组展示 -->
+        <div class="zy-sec-block" style="margin-top:0;padding-bottom:8px;">
+            <h3>{$pcat.name}</h3>
+        </div>
+        <div class="zy-prod-grid">
+            {module module=product catid=$pcat.id num=4}
+            <div class="zy-prod-card">
+                <div class="zy-card-body">
+                    <h3><a href="{$t.url}">{$t.title}</a></h3>
+                    <div class="zy-prod-params">{dr_strcut($t.tech_params, 40)}</div>
+                    <div class="zy-card-meta">
+                        {if $t.payable}
+                        <span class="zy-price"><small>¥</small>{floatval($t.price)}<small> 起</small></span>
+                        {else}
+                        <span class="zy-tag no">询价</span>
+                        {/if}
+                        <span class="zy-tag">{if $t.payable}可购{/if}</span>
+                    </div>
+                </div>
+            </div>
+            {/module}
+        </div>
+        <div style="text-align:center;margin-top:24px;"><a class="zy-btn-quote" style="padding:10px 28px;" href="{$pcat.url}">查看全部</a></div>
+        {/category}
+
+        {if !$zy_has_child}
+        <!-- 无子栏目 fallback：产品中心最新产品 -->
+        <div class="zy-prod-grid">
+            {module module=product catid=213 num=8 order=updatetime}
+            <div class="zy-prod-card">
+                <div class="zy-card-body">
+                    <h3><a href="{$t.url}">{$t.title}</a></h3>
+                    <div class="zy-prod-params">{dr_strcut($t.tech_params, 40)}</div>
+                    <div class="zy-card-meta">
+                        {if $t.payable}
+                        <span class="zy-price"><small>¥</small>{floatval($t.price)}<small> 起</small></span>
+                        {else}
+                        <span class="zy-tag no">询价</span>
+                        {/if}
+                        <span class="zy-tag">产品</span>
+                    </div>
+                </div>
+            </div>
+            {/module}
+        </div>
+        {/if}
+    </div>
+</section>
+
+<!-- 最新资讯 -->
+<section class="zy-section alt">
+    <div class="zy-wrap">
+        <div class="zy-sec-title">
+            <h2>最新<b>动态</b></h2>
+            <p>常见问题与行业资料持续更新</p>
+        </div>
+        <div class="zy-news-grid">
+            {module module=news catid=214 num=3 order=updatetime}
+            <div class="zy-news-card">
+                <h3><a href="{$t.url}">{dr_strcut($t.title, 24)}</a></h3>
+                <p>{dr_strcut($t.description, 60)}</p>
+                <span class="zy-date">{$t.updatetime}</span>
+            </div>
+            {/module}
+            {module module=news catid=215 num=3 order=updatetime}
+            <div class="zy-news-card">
+                <h3><a href="{$t.url}">{dr_strcut($t.title, 24)}</a></h3>
+                <p>{dr_strcut($t.description, 60)}</p>
+                <span class="zy-date">{$t.updatetime}</span>
+            </div>
+            {/module}
+        </div>
+    </div>
+</section>
+
+<!-- CTA 条 -->
+<div class="zy-cta">
+    <div class="zy-wrap zy-cta-inner">
+        <div>
+            <h3>需要产品报价或寄样试用？</h3>
+            <p>提交需求后业务专员将尽快与您联系</p>
+        </div>
+        <div class="zy-cta-btns">
+            <a class="zy-btn-primary" href="javascript:;">申请报价</a>
+            <a class="zy-btn-ghost" href="javascript:;">申请寄样</a>
+        </div>
+    </div>
+</div>
+
+{template "footer.html"}

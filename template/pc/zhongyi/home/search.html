@@ -1,0 +1,54 @@
+{template "header.html"}
+
+<div class="zy-search-box">
+    <div class="zy-wrap">
+        <form onsubmit="return false;">
+            <input type="text" id="search_keyword" name="keyword" value="{$keyword}" placeholder="输入产品名 / 型号 / 问题" onkeypress="if(event.keyCode==13){dr_module_search('search_keyword');return false;}" />
+            <button type="button" onclick="dr_module_search('search_keyword')">搜索</button>
+        </form>
+        <script>
+            function dr_module_search(name) {
+                var url = "/index.php?s=api&c=api&m=search&dir={MOD_DIR}&{php if (isset($params['keyword'])) unset($params['keyword']); echo $params ? http_build_query($params): '';}";
+                var value = $("#" + name).val();
+                if (value) {
+                    location.href = url + "&keyword=" + value;
+                }
+                return false;
+            }
+        </script>
+    </div>
+</div>
+
+<div class="zy-wrap zy-list-layout">
+    <div class="zy-list-main">
+        {search module=MOD_DIR id=$searchid total=$sototal order=$params.order catid=$catid page=1 pagesize=12 urlrule=$urlrule}
+        <div class="zy-article-item">
+            <div style="flex:1;">
+                <h3><a href="{$t.url}">{$t.title}</a></h3>
+                <div class="zy-desc">{dr_strcut($t.description, 90)}</div>
+                <div class="zy-meta"><span><i class="fa fa-calendar"></i> {$t.updatetime}</span></div>
+            </div>
+        </div>
+        {/search}
+        {if $sototal == 0}
+        <div class="zy-empty">
+            <p>未找到与「{$keyword}」相关的内容</p>
+            <p>您可以换一个关键词，或直接联系我们的业务人员为您推荐合适的产品</p>
+            <a class="zy-btn-quote" href="javascript:;">申请报价</a>
+        </div>
+        {/if}
+        <div class="zy-pagination">{$pages}</div>
+    </div>
+    <div class="zy-list-side">
+        <div class="zy-side-card">
+            <div class="zy-side-head">热门产品</div>
+            <ul>
+                {module module=product catid=213 order=hits num=5 return=hp}
+                <li><a href="{$hp.url}" title="{$hp.title}">{dr_strcut($hp.title, 16)}</a></li>
+                {/module}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{template "footer.html"}

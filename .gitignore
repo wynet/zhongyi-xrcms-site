@@ -23,5 +23,15 @@ dayrui/*
 dayrui/App/*
 !dayrui/App/Product
 
+# ---- zhongyi PC 模板（T2-01/02）：模板 HTML + 自有静态资源 ----
+!/template
+template/*
+!template/pc
+template/pc/*
+!template/pc/zhongyi
+!/static
+static/*
+!static/zhongyi
+
 # 运行时产物（钩子日志等）将来即使落在白名单路径下也忽略
 *.log

@@ -1,0 +1,131 @@
+{template "header.html"}
+
+<div class="zy-breadcrumb">
+    <div class="zy-wrap">
+        <a href="/">首页</a>
+        {dr_catpos($catid, '', true, ' <span>/</span> <a href="[url]">[name]</a>')}
+    </div>
+</div>
+
+{if MOD_DIR == 'product'}
+<!-- 产品详情 (DS-02)：参数区 + 规格表 + SDS 直链 + CTA -->
+<div class="zy-wrap zy-show-layout">
+    <div class="zy-show-main">
+        <div class="zy-prod-head">
+            <div class="zy-prod-info">
+                <h1>{$title}</h1>
+                <div class="zy-params-line">{if $form}形态：{$form}　{/if}{if $scene}适用场景：{$scene}{/if}</div>
+                <div class="zy-price-line">
+                    {if $payable}
+                    <span class="zy-price"><small>¥</small>{floatval($price)}<small> 起（以规格价为准）</small></span>
+                    {else}
+                    <span class="zy-no-sale">该产品仅支持询价，不含在线购买</span>
+                    {/if}
+                </div>
+                <div class="zy-btn-row">
+                    <a class="zy-btn-quote" href="javascript:;">申请报价</a>
+                    {if $payable}<a class="zy-btn-sample" href="javascript:;">申请寄样</a>{/if}
+                </div>
+                {if $sds_file}
+                <div class="zy-sds-line">
+                    <i class="fa fa-file-pdf-o"></i> 安全数据表（SDS）：
+                    <a href="{dr_get_file($sds_file)}" target="_blank" rel="noopener">点击下载</a>
+                </div>
+                {/if}
+            </div>
+        </div>
+
+        {php $zy_skus = dr_string2array($sku_specs);}
+        {if $zy_skus}
+        <div class="zy-sec-block">
+            <h3>规格与售价</h3>
+            <table class="zy-spec-table">
+                <tr><th>规格</th><th>售价</th><th>操作</th></tr>
+                {loop $zy_skus $row}
+                <tr>
+                    <td>{htmlspecialchars($row['1'])}</td>
+                    <td>{if $payable}¥{floatval($row['2'])}{else}询价{/if}</td>
+                    <td><a class="zy-btn-quote" style="padding:5px 14px;font-size:12px;" href="javascript:;">询价</a></td>
+                </tr>
+                {/loop}
+            </table>
+        </div>
+        {/if}
+
+        <div class="zy-sec-block">
+            <h3>技术参数</h3>
+            <table class="zy-param-table">
+                <tr><th>技术指标</th><td>{$tech_params}</td></tr>
+                {if $form}<tr><th>产品形态</th><td>{$form}</td></tr>{/if}
+                {if $scene}<tr><th>适用场景</th><td>{$scene}</td></tr>{/if}
+            </table>
+        </div>
+
+        {if $content}
+        <div class="zy-sec-block">
+            <h3>产品详情</h3>
+            <div class="zy-show-content">{$content}</div>
+        </div>
+        {/if}
+
+        <div class="zy-sec-block">
+            <h3>相关产品</h3>
+            <div class="zy-prod-grid">
+                {related module=product catid=$catid num=4}
+                <div class="zy-prod-card">
+                    <div class="zy-card-body">
+                        <h3><a href="{$t.url}">{$t.title}</a></h3>
+                        <div class="zy-card-meta">
+                            {if $t.payable}
+                            <span class="zy-price"><small>¥</small>{floatval($t.price)}<small> 起</small></span>
+                            {else}
+                            <span class="zy-tag no">询价</span>
+                            {/if}
+                        </div>
+                    </div>
+                </div>
+                {/related}
+            </div>
+        </div>
+    </div>
+    <div class="zy-show-side">
+        <div class="zy-side-card">
+            <div class="zy-side-head">热门产品</div>
+            <ul>
+                {module module=product catid=213 order=hits num=5 return=hp}
+                <li><a href="{$hp.url}" title="{$hp.title}">{dr_strcut($hp.title, 16)}</a></li>
+                {/module}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{else}
+<!-- 文章详情（news：FAQ / 资料下载 / 资讯） -->
+<div class="zy-wrap zy-show-layout">
+    <div class="zy-show-main">
+        <h1 class="zy-show-title">{$title}</h1>
+        <div class="zy-show-meta">
+            <span><i class="fa fa-calendar"></i> {$updatetime}</span>
+            <span><i class="fa fa-eye"></i> {dr_show_hits($id)} 次浏览</span>
+        </div>
+        <div class="zy-show-content">{$content}</div>
+        <div class="zy-show-content" style="margin-top:26px;padding-top:16px;border-top:1px solid var(--zy-line);">
+            <p><strong>上一篇：</strong>{if $prev_page}<a href="{$prev_page.url}">{$prev_page.title}</a>{else}没有了{/if}</p>
+            <p><strong>下一篇：</strong>{if $next_page}<a href="{$next_page.url}">{$next_page.title}</a>{else}没有了{/if}</p>
+        </div>
+    </div>
+    <div class="zy-show-side">
+        <div class="zy-side-card">
+            <div class="zy-side-head">热门内容</div>
+            <ul>
+                {module catid=$catid order=hits num=5 return=hp}
+                <li><a href="{$hp.url}" title="{$hp.title}">{dr_strcut($hp.title, 16)}</a></li>
+                {/module}
+            </ul>
+        </div>
+    </div>
+</div>
+{/if}
+
+{template "footer.html"}

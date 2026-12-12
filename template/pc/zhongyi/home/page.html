@@ -1,0 +1,27 @@
+{template "header.html"}
+
+<div class="zy-breadcrumb">
+    <div class="zy-wrap">
+        <a href="/">首页</a>
+        {dr_catpos($catid, '', true, ' <span>/</span> <a href="[url]">[name]</a>')}
+    </div>
+</div>
+
+<div class="zy-wrap zy-show-layout">
+    <div class="zy-show-main">
+        <h1 class="zy-show-title">{$name}</h1>
+        <div class="zy-show-content">{$content}</div>
+    </div>
+    <div class="zy-show-side">
+        <div class="zy-side-card">
+            <div class="zy-side-head">栏目导航</div>
+            <ul>
+                {category module=share pid=$cat.pid return=lc}
+                <li class="{if $catid==$lc.id}is-active{/if}"><a href="{$lc.url}">{$lc.name}</a></li>
+                {/category}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{template "footer.html"}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>{$meta_title}</title>
+<meta name="keywords" content="{$meta_keywords}" />
+<meta name="description" content="{$meta_description}" />
+<meta name="renderer" content="webkit" />
+<link rel="stylesheet" href="{HOME_THEME_PATH}css/style.css" />
+<link rel="stylesheet" href="{THEME_PATH}assets/icon/css/icon.css" />
+<script type="text/javascript">var is_mobile_cms = '{IS_MOBILE}'; var web_dir = '{WEB_DIR}';</script>
+<script src="{LANG_PATH}lang.js" type="text/javascript"></script>
+<script src="{THEME_PATH}assets/global/plugins/jquery.min.js" type="text/javascript"></script>
+<script src="{THEME_PATH}assets/js/cms.js" type="text/javascript"></script>
+{if $canonical_url}<link rel="canonical" href="{$canonical_url}" />{/if}
+</head>
+<body>
+<header class="zy-header">
+    <div class="zy-wrap zy-header-top">
+        <div class="zy-logo">
+            <a href="/">
+                {if SITE_LOGO}
+                <img alt="{SITE_NAME}" src="{SITE_LOGO}" />
+                {else}
+                <span class="zy-logo-name">中亿泰昌</span>
+                <span class="zy-logo-sub">精细化学品 · 专业供应</span>
+                {/if}
+            </a>
+        </div>
+        <div class="zy-header-search">
+            <form action="{dr_search_url()}" method="get">
+                <input type="text" name="keyword" placeholder="输入产品名 / 型号 / 问题" />
+                <button type="submit">搜索</button>
+            </form>
+        </div>
+    </div>
+    <nav class="zy-nav">
+        <div class="zy-wrap">
+            <ul>
+                <li class="{if $indexc}is-active{/if}"><a href="/">首页</a></li>
+                {category module=share pid=0}
+                <li class="{if $catid && dr_in_array($catid, $t.catids)}is-active{/if}">
+                    <a href="{$t.url}">{$t.name}</a>
+                    {if $t.child}
+                    <ul>
+                        {category module=share pid=$t.id return=t2}
+                        <li><a href="{$t2.url}">{$t2.name}</a></li>
+                        {/category}
+                    </ul>
+                    {/if}
+                </li>
+                {/category}
+            </ul>
+        </div>
+    </nav>
+</header>
