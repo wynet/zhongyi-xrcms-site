@@ -10,6 +10,7 @@
 
 # 放行仓库说明文件
 !/.gitignore
+!/DEPENDENCIES.md
 
 # ---- 站点配置：仅放行我方改动的钩子文件 ----
 !/config
@@ -22,6 +23,10 @@ dayrui/*
 !dayrui/App
 dayrui/App/*
 !dayrui/App/Product
+
+# ---- 官方支付插件 pay V2.6（外部依赖，不入库；有本地改动才放行） ----
+# 见 DEPENDENCIES.md：来源官方市场 shop/777，安装方式为整包解压
+# dayrui/App/Pay 与 config/pay 被上方通配规则排除；如改动插件文件，在此追加 ! 例外
 
 # ---- zhongyi PC 模板（T2-01/02）：模板 HTML + 自有静态资源 ----
 !/template
