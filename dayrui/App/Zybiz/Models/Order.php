@@ -209,7 +209,11 @@ class Order extends \Phpcmf\Model {
             return [1, '重复回调已忽略（幂等命中）', ['order_sn' => $order['order_sn'], 'idempotent' => 1]];
         }
 
-        // 幂等层②：原子翻转 WAIT_PAY → PAYED（affectedRows=0 说明已翻转过）
+        // 幂等层② + 会员档案累计（FR-MEMBER-02）：事务内原子完成
+        // 累计仅在「本次翻转成功」时执行——同单二次回调（不同 transaction_id）
+        // 虽能过幂等层①，但翻转 affectedRows=0，不会重复累计
+        $this->db->transStart();
+
         $this->tb()
             ->where('id', $orderId)
             ->where('status', self::WAIT_PAY)
@@ -220,8 +224,26 @@ class Order extends \Phpcmf\Model {
                 'paytime' => SYS_TIME,
                 'updatetime' => SYS_TIME,
             ]);
-        if (!$this->db->affectedRows()) {
+        $flipped = (bool)$this->db->affectedRows();
+        if (!$flipped) {
             log_message('error', 'Zybiz订单翻转失败（可能已翻转） order='.$outTradeNo);
+        }
+
+        // 会员档案累计：手机号唯一归并，游客建档待归并（T2-10）
+        if ($flipped) {
+            \Phpcmf\Service::M('member_ext', 'zybiz')->accumulate_order(
+                $order['contact_phone'],
+                (float)$order['amount'],
+                (int)$order['uid'],
+                $order['contact_name'],
+                SYS_TIME
+            );
+        }
+
+        $this->db->transComplete();
+        if ($this->db->transStatus() === false) {
+            log_message('error', 'Zybiz回调事务失败 order='.$outTradeNo);
+            return [0, '订单状态更新失败', []];
         }
 
         log_message('debug', 'Zybiz订单已支付 order='.$outTradeNo.' pay_id='.$payId.' trans='.$transactionId);
