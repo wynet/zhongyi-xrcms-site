@@ -36,6 +36,7 @@
         </div>
 
         {php $zy_skus = dr_string2array($sku_specs);}
+        {if $payable}{php $zy_sku_rows = \Phpcmf\Service::M('product_sku', 'product')->get_by_product($id);}{/if}
         {if $zy_skus}
         <div class="zy-sec-block">
             <h3>规格与售价</h3>
@@ -45,10 +46,62 @@
                 <tr>
                     <td>{htmlspecialchars($row['1'])}</td>
                     <td>{if $payable}¥{floatval($row['2'])}{else}询价{/if}</td>
-                    <td><a class="zy-btn-quote" style="padding:5px 14px;font-size:12px;" href="javascript:;">询价</a></td>
+                    <td>
+                        {if $payable}
+                        <a class="zy-btn-quote zy-buy-spec" style="padding:5px 14px;font-size:12px;" href="javascript:;" data-spec="{htmlspecialchars($row['1'])}">购买</a>
+                        {else}
+                        <a class="zy-btn-quote" style="padding:5px 14px;font-size:12px;" href="javascript:;">询价</a>
+                        {/if}
+                    </td>
                 </tr>
                 {/loop}
             </table>
+        </div>
+        {/if}
+
+        {if $payable}
+        <!-- 在线购买面板（T2-08）：提交后跳官方收银台；payable=0 不渲染此块（FR-PAY-04） -->
+        <div class="zy-sec-block" id="zy-buy-panel">
+            <h3>在线购买</h3>
+            <div class="zy-buy-box" style="background:#f6f8fb;border:1px solid #e5e9ef;border-radius:6px;padding:20px 24px;">
+                <div style="margin-bottom:14px;">
+                    <label style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">选择规格</label>
+                    <div id="zy-sku-list">
+                        {if $zy_sku_rows}
+                        {loop $zy_sku_rows $i $sku}
+                        <label style="display:inline-flex;align-items:center;gap:6px;margin:0 18px 8px 0;font-size:14px;color:#17325c;cursor:pointer;">
+                            <input type="radio" name="zy_sku" value="{$sku['id']}" data-price="{$sku['price']}" data-spec="{htmlspecialchars($sku['spec'])}" {if $i == 0}checked{/if}>
+                            {htmlspecialchars($sku['spec'])}（¥{$sku['price']}）
+                        </label>
+                        {/loop}
+                        {else}
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#17325c;">
+                            <input type="radio" name="zy_sku" value="0" data-price="{$price}" data-spec="标准规格" checked>
+                            标准规格（¥{floatval($price)}）
+                        </label>
+                        {/if}
+                    </div>
+                </div>
+                <div style="display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap;">
+                    <div>
+                        <label style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">购买数量</label>
+                        <input type="number" id="zy-num" value="1" min="1" style="width:90px;padding:8px 10px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">联系人</label>
+                        <input type="text" id="zy-name" maxlength="20" placeholder="您的姓名" style="width:140px;padding:8px 10px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">手机号</label>
+                        <input type="tel" id="zy-phone" maxlength="11" placeholder="用于订单通知" style="width:160px;padding:8px 10px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:16px;">
+                    <button id="zy-buy-submit" type="button" style="padding:10px 36px;background:#0a58ce;color:#fff;border:0;border-radius:4px;font-size:15px;cursor:pointer;">立即购买</button>
+                    <span style="font-size:13px;color:#6b7a90;">应付金额：<strong id="zy-amount" style="color:#d4380d;font-size:16px;">¥0.00</strong>（提交后进入支付收银台）</span>
+                </div>
+                <p id="zy-buy-msg" style="display:none;margin:10px 0 0;font-size:13px;color:#d4380d;"></p>
+            </div>
         </div>
         {/if}
 
@@ -126,6 +179,95 @@
         </div>
     </div>
 </div>
+{/if}
+
+{if MOD_DIR == 'product' && $payable}
+<script>
+(function () {
+    // 页面级幂等键：固定一次，网络重试/双击不会重复建单
+    var pageRequestId = 'pc-' + '{intval($id)}-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    var radios = document.querySelectorAll('input[name="zy_sku"]');
+    var numEl = document.getElementById('zy-num');
+    var amountEl = document.getElementById('zy-amount');
+    var submitBtn = document.getElementById('zy-buy-submit');
+    var msgEl = document.getElementById('zy-buy-msg');
+
+    function currentSku() {
+        for (var i = 0; i < radios.length; i++) {
+            if (radios[i].checked) return radios[i];
+        }
+        return radios[0];
+    }
+    function refreshAmount() {
+        var sku = currentSku();
+        var num = Math.max(1, parseInt(numEl.value || '1', 10));
+        var price = parseFloat(sku.getAttribute('data-price')) || 0;
+        amountEl.textContent = '¥' + (price * num).toFixed(2);
+    }
+    radios.forEach(function (r) { r.addEventListener('change', refreshAmount); });
+    numEl.addEventListener('input', refreshAmount);
+    refreshAmount();
+
+    // 规格表「购买」按钮 → 选中规格并滚动到购买面板
+    document.querySelectorAll('.zy-buy-spec').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var spec = btn.getAttribute('data-spec');
+            radios.forEach(function (r) {
+                if (r.getAttribute('data-spec') === spec) { r.checked = true; }
+            });
+            refreshAmount();
+            document.getElementById('zy-buy-panel').scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+
+    submitBtn.addEventListener('click', function () {
+        var sku = currentSku();
+        var num = Math.max(1, parseInt(numEl.value || '1', 10));
+        var name = document.getElementById('zy-name').value.trim();
+        var phone = document.getElementById('zy-phone').value.trim();
+        msgEl.style.display = 'none';
+
+        // 注意：迅睿模板会吃掉 JS 里的 {n} 量词，正则禁用花括号写法
+        if (!/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(phone)) {
+            msgEl.textContent = '请填写正确的手机号';
+            msgEl.style.display = 'block';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = '正在创建订单…';
+
+        var body = new URLSearchParams({
+            type: 'product',
+            product_id: '{intval($id)}',
+            sku_id: sku.value,
+            num: num,
+            contact_name: name,
+            contact_phone: phone,
+            client_request_id: pageRequestId
+        });
+        fetch('{SITE_URL}index.php?s=zybiz&c=order&m=create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+        }).then(function (res) { return res.json(); }).then(function (data) {
+            if (data.code === 1) {
+                window.location.href = data.data.pay_url;
+            } else {
+                msgEl.textContent = data.msg || '下单失败，请稍后重试';
+                msgEl.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = '立即购买';
+            }
+        }).catch(function () {
+            msgEl.textContent = '网络异常，请稍后重试';
+            msgEl.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.textContent = '立即购买';
+        });
+    });
+})();
+</script>
 {/if}
 
 {template "footer.html"}
