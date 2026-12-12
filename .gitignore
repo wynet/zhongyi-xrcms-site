@@ -23,6 +23,7 @@ dayrui/*
 !dayrui/App
 dayrui/App/*
 !dayrui/App/Product
+!dayrui/App/Zybiz
 
 # ---- 官方支付插件 pay V2.6（外部依赖，不入库；有本地改动才放行） ----
 # 见 DEPENDENCIES.md：来源官方市场 shop/777，安装方式为整包解压

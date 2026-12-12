@@ -1,0 +1,156 @@
+<?php namespace Phpcmf\Model\Zybiz;
+
+/**
+ * 支付封装 Pay_lib —— T2-08 下单/回调/对账统一入口
+ *
+ * 下单全流程（服务端计价，金额唯一真相在 Order::resolve_price / 官方 get_row）：
+ *   Order::create() 建单（payable 拒绝 + 幂等）
+ *   → Pay::post(mark=mid, type=支付方式)  官方插流水（status=0）
+ *   → Order::set_pay_id() 回填 pay_id
+ *   → 返回收银台地址 PAY_URL.'index.php?s=pay&id={pay_id}'
+ *
+ * 回调链路（真实与 mock 同路径）：
+ *   官方收银台收到微信回调 → Pay::paysuccess($mark, $transaction_id)
+ *   → 官方翻转流水 + 调 Pay_order::success() → Order::mark_paid()
+ *   本地无商户号时走 mock_notify()（仅 IS_DEV），同样调 Pay::paysuccess。
+ *
+ * 对账（日终）：
+ *   reconcile() 以 dr_my_pay_notify_log 金额合计与官方 member_paylog（status=1,
+ *   mid 前缀 my-zybiz_pay_order-）金额合计核对，返回差异。
+ */
+
+class Pay_lib extends \Phpcmf\Model {
+
+    /** 支付方式（本地联调与微信正式共用 V2 接口文件） */
+    const PAY_TYPE = 'weixin';
+
+    /**
+     * 创建订单并发起支付
+     * @param array $in [type, product_id, sku_id, num, contact_name, contact_phone, client_request_id, amount(运费单)]
+     * @return array [code, msg, data=[order_sn, pay_url]]
+     */
+    public function create_and_pay($in) {
+
+        $orderM = \Phpcmf\Service::M('order', 'zybiz');
+
+        // 建单（含 payable 拒绝、幂等）
+        list($code, $msg, $data) = $orderM->create($in);
+        if (!$code) {
+            return [0, $msg, []];
+        }
+        $order = $data['order'];
+
+        // 已有 pay_id 的待支付单（重新拉起支付）
+        if ((int)$order['pay_id'] > 0) {
+            return [1, '订单已存在，重新拉起收银台', [
+                'order_sn' => $order['order_sn'],
+                'pay_url' => PAY_URL.'index.php?s=pay&id='.(int)$order['pay_id'],
+            ]];
+        }
+
+        // 官方下单（status=0 流水）
+        $rt = \Phpcmf\Service::M('Pay', 'pay')->post([
+            'mark' => \Phpcmf\Service::M('pay_order', 'zybiz')->mid($order['id']),
+            'uid' => (int)($in['uid'] ?? 0),
+            'username' => (string)($in['username'] ?? ''),
+            'type' => self::PAY_TYPE,
+            'url' => dr_url('zybiz/order/result', ['sn' => $order['order_sn']]),
+            'money' => (float)$order['amount'],
+            'title' => $order['title'],
+        ]);
+        if (!$rt['code']) {
+            return [0, $rt['msg'] ?: '支付下单失败', []];
+        }
+
+        // 回填 pay_id
+        $orderM->set_pay_id($order['id'], (int)$rt['code']);
+
+        return [1, '下单成功', [
+            'order_sn' => $order['order_sn'],
+            'pay_id' => (int)$rt['code'],
+            'pay_url' => PAY_URL.'index.php?s=pay&id='.(int)$rt['code'],
+        ]];
+    }
+
+    /**
+     * mock 回调（仅 IS_DEV）—— 与真实微信回调走同一函数 Pay::paysuccess()
+     * @param string $orderSn 我方订单号
+     * @return array [code, msg, data]
+     */
+    public function mock_notify($orderSn) {
+
+        if (!IS_DEV) {
+            return [0, 'mock 仅限开发环境', []];
+        }
+
+        $order = \Phpcmf\Service::M('order', 'zybiz')->find_by_sn($orderSn);
+        if (!$order) {
+            return [0, '订单不存在', []];
+        }
+        if ((int)$order['status'] !== \Phpcmf\Model\Zybiz\Order::WAIT_PAY) {
+            return [0, '订单非待支付状态', []];
+        }
+
+        // 官方 paylog
+        $paylog = $this->db->table('member_paylog')->where('id', (int)$order['pay_id'])->get()->getRowArray();
+        if (!$paylog) {
+            return [0, '官方流水不存在（pay_id='.(int)$order['pay_id'].'）', []];
+        }
+
+        // 与真实回调同路径：官方收银台将微信 out_trade_no（get_pay_sn 生成的流水号）
+        // 传给 paysuccess，内部 get_pay_id 按定长前缀解析出 paylog id
+        $paySn = \Phpcmf\Service::M('Pay', 'pay')->get_pay_sn(['id' => $paylog['id']]);
+        $transId = 'MOCK'.date('YmdHis').str_pad((string)random_int(0, 999), 3, '0', STR_PAD_LEFT);
+        $rt = \Phpcmf\Service::M('Pay', 'pay')->paysuccess($paySn, $transId);
+
+        $after = \Phpcmf\Service::M('order', 'zybiz')->find_by_sn($orderSn);
+        return [(int)$rt['code'], (string)$rt['msg'], [
+            'order_sn' => $orderSn,
+            'transaction_id' => $transId,
+            'order_status' => (int)$after['status'],
+        ]];
+    }
+
+    /**
+     * 日终对账（文档：日终订单金额合计与微信账单一致；测试期用官方流水核对）
+     * @return array [order_total, notify_total, paylog_total, diff]
+     */
+    public function reconcile($day = null) {
+
+        $day = $day ?: date('Y-m-d', SYS_TIME - 3600 * 24); // 默认昨日
+        $start = strtotime($day.' 00:00:00');
+        $end = strtotime($day.' 23:59:59');
+
+        $orderM = \Phpcmf\Service::M('order', 'zybiz');
+        $db = $this->db;
+
+        // 已支付订单合计（paytime 口径）
+        $orderTotal = (float)($db->table('zy_order')
+            ->select('SUM(amount) AS t', false)
+            ->where('status >=', 1)->where('status <=', 3)
+            ->where('paytime >=', $start)->where('paytime <=', $end)
+            ->get()->getRowArray()['t'] ?? 0);
+
+        // 我方回调幂等日志合计（对账源）
+        $notifyTotal = (float)($db->table('my_pay_notify_log')
+            ->select('SUM(amount) AS t', false)
+            ->where('inputtime >=', $start)->where('inputtime <=', $end)
+            ->get()->getRowArray()['t'] ?? 0);
+
+        // 官方流水合计（status=1 且 mid 前缀为我方）
+        $paylogTotal = (float)($db->table('member_paylog')
+            ->select('SUM(ABS(value)) AS t', false)
+            ->where('status', 1)
+            ->like('mid', 'my-zybiz_pay_order-', 'after')
+            ->where('paytime >=', $start)->where('paytime <=', $end)
+            ->get()->getRowArray()['t'] ?? 0);
+
+        return [
+            'day' => $day,
+            'order_total' => round($orderTotal, 2),
+            'notify_total' => round($notifyTotal, 2),
+            'paylog_total' => round($paylogTotal, 2),
+            'diff' => round($orderTotal - $paylogTotal, 2),
+        ];
+    }
+}
