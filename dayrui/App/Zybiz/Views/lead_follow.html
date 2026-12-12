@@ -1,0 +1,55 @@
+{template "header.html"}
+
+<div class="modal" style="display:block;position:static;">
+    <div class="modal-content" style="margin:60px auto;width:460px;">
+        <div class="modal-header">
+            <h4 class="modal-title">线索跟进 — {$lead.name} {$lead.phone}</h4>
+        </div>
+        <form class="form-horizontal" id="follow_form" method="post" action="{dr_url('zybiz/admin_lead/follow', ['id' => $lead.id])}">
+            {dr_form_hidden()}
+            <div class="modal-body">
+                <div style="background:#f5f7fa;padding:10px 14px;border-radius:4px;margin-bottom:14px;font-size:13px;color:#555;">
+                    类型：{$typeName[$lead['type']]} ｜ 需求：{$lead.product_model ?: '-'}<br>
+                    备注：{$lead.note ?: '-'} ｜ 来源：{$lead.source_page ?: '-'} ｜ 提交：{dr_date($lead.inputtime, 'Y-m-d H:i')}
+                </div>
+                <div class="form-group">
+                    <label class="col-md-3 control-label">跟进状态</label>
+                    <div class="col-md-8">
+                        <select name="data[follow_status]" class="form-control">
+                            {loop $followName $st $sn}
+                            <option value="{$st}" {if $lead.follow_status == $st}selected{/if}>{$sn}</option>
+                            {/loop}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-md-3 control-label">跟进备注</label>
+                    <div class="col-md-8">
+                        <textarea name="data[follow_note]" class="form-control" rows="3" placeholder="沟通记录、寄样单号、成交信息等">{$lead.follow_note}</textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn blue">保存跟进</button>
+                <button type="button" class="btn default" onclick="parent.dr_iframe_close && parent.dr_iframe_close();">关闭</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    $('#follow_form').on('submit', function (e) {
+        e.preventDefault();
+        $.ajax({
+            type: 'POST', dataType: 'json', url: $(this).attr('action'),
+            data: $(this).serialize(),
+            success: function (r) {
+                alert(r.msg);
+                if (r.code == 1) {
+                    try { parent.$('.modal, #dr_modal').remove(); parent.location.reload(); } catch (err) {}
+                }
+            }
+        });
+        return false;
+    });
+</script>

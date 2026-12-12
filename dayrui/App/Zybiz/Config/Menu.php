@@ -30,6 +30,18 @@ return [
                         ],
                     ],
                 ],
+                'app-zybiz-lead' => [
+                    'name' => '线索',
+                    'icon' => 'fa fa-handshake-o',
+                    'link' => [
+                        [
+                            'name' => '线索列表',
+                            'icon' => 'fa fa-handshake-o',
+                            'uri' => 'zybiz/admin_lead/index',
+                            'displayorder' => '-1',
+                        ],
+                    ],
+                ],
             ],
         ],
 
