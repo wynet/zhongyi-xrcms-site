@@ -270,4 +270,116 @@ class Order extends \Phpcmf\Model {
         }
         return $q->update(['status' => self::CANCELED, 'updatetime' => SYS_TIME]);
     }
+
+    /* ================= 后台状态流转（T2-09 / ADM-03） =================
+     * 原则：全部用「当前状态条件更新」，affectedRows=0 即流转失败，
+     * 防止两人同时操作或重复点击造成跨状态跳变。
+     */
+
+    /** 发货：PAYED → SHIPPED（退款前置态也允许拦截） */
+    public function ship($orderId, $company, $shipNo) {
+        $company = dr_safe_replace((string)$company);
+        $shipNo = dr_safe_replace((string)$shipNo);
+        if ($company === '' || $shipNo === '') {
+            return [0, '快递公司与单号不能为空', []];
+        }
+        $this->tb()
+            ->where('id', (int)$orderId)
+            ->where('status', self::PAYED)
+            ->update([
+                'status' => self::SHIPPED,
+                'ship_company' => $company,
+                'ship_no' => $shipNo,
+                'updatetime' => SYS_TIME,
+            ]);
+        if (!$this->db->affectedRows()) {
+            return [0, '发货失败：订单不是「已支付」状态（可能已被其他操作处理）', []];
+        }
+        return [1, '发货成功', []];
+    }
+
+    /** 完成：SHIPPED → COMPLETED */
+    public function finish($orderId) {
+        $this->tb()
+            ->where('id', (int)$orderId)
+            ->where('status', self::SHIPPED)
+            ->update(['status' => self::COMPLETED, 'updatetime' => SYS_TIME]);
+        if (!$this->db->affectedRows()) {
+            return [0, '完成失败：订单不是「已发货」状态', []];
+        }
+        return [1, '订单已完成', []];
+    }
+
+    /**
+     * 退款标记：PAYED/SHIPPED → REFUNDED
+     * 实际资金退回在微信商户后台操作（ADM-03），此处仅后台同步状态留痕
+     */
+    public function refund($orderId, $note = '') {
+        $order = $this->find_by_id($orderId);
+        if (!$order || !in_array((int)$order['status'], [self::PAYED, self::SHIPPED], true)) {
+            return [0, '退款失败：仅「已支付/已发货」订单可退款', []];
+        }
+        $this->tb()
+            ->where('id', (int)$orderId)
+            ->whereIn('status', [self::PAYED, self::SHIPPED])
+            ->update([
+                'status' => self::REFUNDED,
+                'updatetime' => SYS_TIME,
+            ]);
+        if (!$this->db->affectedRows()) {
+            return [0, '退款失败：状态已变化，请刷新后重试', []];
+        }
+        log_message('debug', 'Zybiz订单退款标记 order='.$order['order_sn'].' trans='.$order['transaction_id'].' note='.dr_safe_replace((string)$note));
+        return [1, '已标记退款（请确认微信商户后台已执行原路退回）', []];
+    }
+
+    /**
+     * 对账日报（ADM-05）：按日统计订单 + 官方流水 + 回调日志三方核对
+     * @param string $day Y-m-d
+     * @return array [orders汇总, notify汇总, paylog汇总, 明细rows]
+     */
+    public function report_day($day) {
+
+        $from = strtotime($day . ' 00:00:00');
+        $to = strtotime($day . ' 23:59:59');
+        if (!$from || !$to) {
+            return [[], [], [], []];
+        }
+
+        // ① 订单按状态汇总（支付完成以 paytime 为口径，建单以 inputtime 为口径）
+        $orders = [];
+        $rows = $this->tb()->where('inputtime >=', $from)->where('inputtime <=', $to)->get()->getResultArray();
+        foreach ($rows as $r) {
+            $st = (int)$r['status'];
+            $orders['total']['count'] = ($orders['total']['count'] ?? 0) + 1;
+            $orders['total']['amount'] = round(($orders['total']['amount'] ?? 0) + (float)$r['amount'], 2);
+            if ($st === self::PAYED || $st === self::SHIPPED || $st === self::COMPLETED) {
+                // 有效收款口径：已支付未退款
+                $orders['paid']['count'] = ($orders['paid']['count'] ?? 0) + 1;
+                $orders['paid']['amount'] = round(($orders['paid']['amount'] ?? 0) + (float)$r['amount'], 2);
+            }
+            if ($st === self::REFUNDED) {
+                // 退款口径：当日建单且当前状态已退款（资金原路退回走微信商户后台）
+                $orders['refunded']['count'] = ($orders['refunded']['count'] ?? 0) + 1;
+                $orders['refunded']['amount'] = round(($orders['refunded']['amount'] ?? 0) + (float)$r['amount'], 2);
+            }
+            $key = 'status_'.$st;
+            $orders[$key]['count'] = ($orders[$key]['count'] ?? 0) + 1;
+            $orders[$key]['amount'] = round(($orders[$key]['amount'] ?? 0) + (float)$r['amount'], 2);
+        }
+
+        // ② 回调日志（以回调落账日为口径）
+        $notify = $this->db->table('my_pay_notify_log')
+            ->where('inputtime >=', $from)->where('inputtime <=', $to)
+            ->select('COUNT(*) c, SUM(amount) s')->get()->getRowArray();
+
+        // ③ 官方 paylog（mid 前缀 my-zybiz_pay_order，成功流水）
+        $paylog = $this->db->table('member_paylog')
+            ->like('mid', 'my-zybiz_pay_order-', 'after')
+            ->where('status', 1)
+            ->where('paytime >=', $from)->where('paytime <=', $to)
+            ->select('COUNT(*) c, SUM(value) s')->get()->getRowArray();
+
+        return [$orders, $notify ?: ['c' => 0, 's' => 0], $paylog ?: ['c' => 0, 's' => 0], $rows];
+    }
 }

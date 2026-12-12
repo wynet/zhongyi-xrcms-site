@@ -1,0 +1,47 @@
+{template "header.html"}
+
+<div class="modal" style="display:block;position:static;">
+    <div class="modal-content" style="margin:60px auto;width:420px;">
+        <div class="modal-header">
+            <h4 class="modal-title">订单发货 — {$order.order_sn}</h4>
+        </div>
+        <form class="form-horizontal" id="ship_form" method="post" action="{dr_url('zybiz/order/ship', ['id' => $order.id])}">
+            {dr_form_hidden()}
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="col-md-3 control-label">快递公司</label>
+                    <div class="col-md-8">
+                        <input type="text" class="form-control" name="data[company]" placeholder="如：顺丰速运" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-md-3 control-label">快递单号</label>
+                    <div class="col-md-8">
+                        <input type="text" class="form-control" name="data[ship_no]" placeholder="运单号" required />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn blue">确认发货</button>
+                <button type="button" class="btn default" onclick="parent.dr_iframe_close && parent.dr_iframe_close();window.close && window.close();">关闭</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    $('#ship_form').on('submit', function (e) {
+        e.preventDefault();
+        $.ajax({
+            type: 'POST', dataType: 'json', url: $(this).attr('action'),
+            data: $(this).serialize(),
+            success: function (r) {
+                alert(r.msg);
+                if (r.code == 1) {
+                    try { parent.$('.modal, #dr_modal').remove(); parent.location.reload(); } catch (err) {}
+                }
+            }
+        });
+        return false;
+    });
+</script>
