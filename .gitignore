@@ -11,14 +11,10 @@
 # 放行仓库说明文件
 !/.gitignore
 
-# ---- 站点配置：仅放行我方改动的钩子文件及其改前备份 ----
+# ---- 站点配置：仅放行我方改动的钩子文件 ----
 !/config
 config/*
 !config/hooks.php
-!config/hooks.php.bak_sku
-
-# ---- P2-3a 期间 index.php 临时改 IS_DEV 的改前快照 ----
-!/index.php.bak_p2
 
 # ---- product 模块：官方生成器骨架 + 手写 Product_sku.php ----
 !/dayrui
