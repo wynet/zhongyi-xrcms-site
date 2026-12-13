@@ -1,0 +1,83 @@
+{template "header.html"}
+
+<!-- Banner -->
+<section class="m-banner">
+    <h1>精细化学品一站式供应</h1>
+    <p>参数可查、支持寄样试用与在线报价</p>
+    <div class="m-btn-row" style="margin-top:0;">
+        <a class="m-btn m-btn-ghost" style="border-color:#fff;color:#fff;" href="{dr_search_url()}">按型号选型</a>
+        <a class="m-btn m-btn-ghost" style="border-color:#fff;color:#fff;" href="/index.php">了解我们</a>
+    </div>
+</section>
+
+<!-- 产品中心 -->
+<div class="m-sec">
+    <div class="m-sec-title"><h2>产品中心</h2></div>
+    {php $zy_has_child = 0;}
+    {category module=share pid=213 return=pcat}
+    {php $zy_has_child = 1;}
+    <div class="m-sec-title" style="margin-top:6px;"><h3 style="margin:0;font-size:15px;color:#17325c;">{$pcat.name}</h3><a href="{$pcat.url}">全部 ›</a></div>
+    {module module=product catid=$pcat.id num=4}
+    <div class="m-card m-prod">
+        <h3><a href="{$t.url}">{$t.title}</a></h3>
+        <div style="font-size:12px;color:#6b7a90;">{dr_strcut($t.tech_params, 40)}</div>
+        <div class="m-meta">
+            {if $t.payable}
+            <span class="m-price">¥{floatval($t.price)}<small> 起</small></span>
+            {else}
+            <span class="m-tag">询价</span>
+            {/if}
+            <span class="m-tag">{if $t.payable}可购{/if}</span>
+        </div>
+    </div>
+    {/module}
+    {/category}
+
+    {if !$zy_has_child}
+    {module module=product catid=213 num=8 order=updatetime}
+    <div class="m-card m-prod">
+        <h3><a href="{$t.url}">{$t.title}</a></h3>
+        <div style="font-size:12px;color:#6b7a90;">{dr_strcut($t.tech_params, 40)}</div>
+        <div class="m-meta">
+            {if $t.payable}
+            <span class="m-price">¥{floatval($t.price)}<small> 起</small></span>
+            {else}
+            <span class="m-tag">询价</span>
+            {/if}
+            <span class="m-tag">产品</span>
+        </div>
+    </div>
+    {/module}
+    {/if}
+</div>
+
+<!-- 最新动态 -->
+<div class="m-sec">
+    <div class="m-sec-title"><h2>最新动态</h2></div>
+    {module module=news catid=214 num=3 order=updatetime}
+    <div class="m-card">
+        <h3 style="margin:0 0 4px;font-size:14px;"><a href="{$t.url}" style="color:#17325c;">{dr_strcut($t.title, 24)}</a></h3>
+        <p style="margin:0 0 6px;font-size:12px;color:#6b7a90;">{dr_strcut($t.description, 60)}</p>
+        <span style="font-size:11px;color:#99a7ba;">{$t.updatetime}</span>
+    </div>
+    {/module}
+    {module module=news catid=215 num=3 order=updatetime}
+    <div class="m-card">
+        <h3 style="margin:0 0 4px;font-size:14px;"><a href="{$t.url}" style="color:#17325c;">{dr_strcut($t.title, 24)}</a></h3>
+        <p style="margin:0 0 6px;font-size:12px;color:#6b7a90;">{dr_strcut($t.description, 60)}</p>
+        <span style="font-size:11px;color:#99a7ba;">{$t.updatetime}</span>
+    </div>
+    {/module}
+</div>
+
+<!-- CTA -->
+<div class="m-card" style="background:linear-gradient(135deg,#1a4f9c,#17325c);color:#fff;">
+    <h3 style="margin:0 0 4px;font-size:16px;">需要产品报价或寄样试用？</h3>
+    <p style="margin:0 0 12px;font-size:13px;opacity:.85;">提交需求后业务专员将尽快与您联系</p>
+    <div class="m-btn-row" style="margin-top:0;">
+        <a class="m-btn m-btn-ghost" style="border-color:#fff;color:#fff;" href="/index.php?s=zybiz&c=lead&m=index&type=quote">申请报价</a>
+        <a class="m-btn m-btn-ghost" style="border-color:#fff;color:#fff;" href="/index.php?s=zybiz&c=lead&m=index&type=sample">申请寄样</a>
+    </div>
+</div>
+
+{template "footer.html"}

@@ -402,6 +402,31 @@ class Order extends \Phpcmf\Model {
             ->where('paytime >=', $from)->where('paytime <=', $to)
             ->select('COUNT(*) c, SUM(value) s')->get()->getRowArray();
 
-        return [$orders, $notify ?: ['c' => 0, 's' => 0], $paylog ?: ['c' => 0, 's' => 0], $rows];
+        // ④ 寄样邮费（zy_lead 口径：当日支付成功 paid_time）
+        $feeRows = $this->db->table('zy_lead')
+            ->where('pay_status', 2)
+            ->where('paid_time >=', $from)->where('paid_time <=', $to)
+            ->select('id, name, phone, fee_amount, transaction_id, paid_time')
+            ->orderBy('paid_time', 'asc')
+            ->get()->getResultArray();
+        $fee = [
+            'c' => count($feeRows),
+            's' => 0,
+            'rows' => $feeRows,
+        ];
+        foreach ($feeRows as $r) {
+            $fee['s'] = round($fee['s'] + (float)$r['fee_amount'], 2);
+        }
+
+        // ⑤ 官方 paylog 邮费流水（mid 前缀 my-zybiz_lead_fee，成功流水）
+        $feePaylog = $this->db->table('member_paylog')
+            ->like('mid', 'my-zybiz_lead_fee-', 'after')
+            ->where('status', 1)
+            ->where('paytime >=', $from)->where('paytime <=', $to)
+            ->select('COUNT(*) c, SUM(value) s')->get()->getRowArray();
+        $fee['paylog_c'] = (int)($feePaylog['c'] ?? 0);
+        $fee['paylog_s'] = abs(round((float)($feePaylog['s'] ?? 0), 2));
+
+        return [$orders, $notify ?: ['c' => 0, 's' => 0], $paylog ?: ['c' => 0, 's' => 0], $rows, $fee];
     }
 }

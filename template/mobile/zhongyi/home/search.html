@@ -1,0 +1,36 @@
+{template "header.html"}
+
+<div class="m-field" style="margin-bottom:14px;">
+    <div style="display:flex;">
+        <input type="text" id="search_keyword" name="keyword" value="{$keyword}" placeholder="输入产品名 / 型号 / 问题" style="flex:1;border:1px solid #e5e9ef;border-radius:6px 0 0 6px;padding:10px 12px;" onkeypress="if(event.keyCode==13){dr_module_search('search_keyword');return false;}" />
+        <button type="button" onclick="dr_module_search('search_keyword')" style="border:0;background:#1a4f9c;color:#fff;padding:0 18px;border-radius:0 6px 6px 0;">搜索</button>
+    </div>
+    <script>
+        function dr_module_search(name) {
+            var url = "/index.php?s=api&c=api&m=search&dir={MOD_DIR}&{php if (isset($params['keyword'])) unset($params['keyword']); echo $params ? http_build_query($params): '';}";
+            var value = $("#" + name).val();
+            if (value) {
+                location.href = url + "&keyword=" + value;
+            }
+            return false;
+        }
+    </script>
+</div>
+
+{search module=MOD_DIR id=$searchid total=$sototal order=$params.order catid=$catid page=1 pagesize=12 urlrule=$urlrule}
+<div class="m-card">
+    <h3 style="margin:0 0 4px;font-size:15px;"><a href="{$t.url}" style="color:#17325c;">{$t.title}</a></h3>
+    <p style="margin:0 0 6px;font-size:12px;color:#6b7a90;">{dr_strcut($t.description, 90)}</p>
+    <span style="font-size:11px;color:#99a7ba;">{$t.updatetime}</span>
+</div>
+{/search}
+{if $sototal == 0}
+<div class="m-card" style="text-align:center;color:#6b7a90;padding:26px 16px;">
+    <p>未找到与「{$keyword}」相关的内容</p>
+    <p style="font-size:13px;">您可以换一个关键词，或直接申请报价让业务人员为您推荐</p>
+    <a class="m-btn m-btn-main" href="/index.php?s=zybiz&c=lead&m=index&type=quote">申请报价</a>
+</div>
+{/if}
+<div style="font-size:13px;text-align:center;color:#6b7a90;padding:8px 0;">{$pages}</div>
+
+{template "footer.html"}

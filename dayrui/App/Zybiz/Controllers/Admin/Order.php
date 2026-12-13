@@ -118,13 +118,19 @@ class Order extends \Phpcmf\Common {
             $day = date('Y-m-d');
         }
 
-        list($orders, $notify, $paylog, $rows) = \Phpcmf\Service::M('order', 'zybiz')->report_day($day);
+        list($orders, $notify, $paylog, $rows, $fee) = \Phpcmf\Service::M('order', 'zybiz')->report_day($day);
 
-        // 三方核对：有效收款订单 vs 官方成功流水 vs 回调日志
+        // 三方核对：有效收款订单 + 寄样邮费 vs 官方成功流水（订单+邮费）vs 回调日志
         $paidAmount = $orders['paid']['amount'] ?? 0;
         $paylogAmount = abs(round((float)($paylog['s'] ?? 0), 2));
         $notifyAmount = round((float)($notify['s'] ?? 0), 2);
-        $diff = round($paidAmount - $paylogAmount, 2);
+        $feeAmount = round((float)($fee['s'] ?? 0), 2);
+        $feePaylogAmount = round((float)($fee['paylog_s'] ?? 0), 2);
+        $totalAmount = round($paidAmount + $feeAmount, 2);
+        $totalPaylog = round($paylogAmount + $feePaylogAmount, 2);
+        $diff = round($totalAmount - $totalPaylog, 2);
+        // 笔数合计在 PHP 侧算好——模板编译器不支持 (a ?? 0) + b 这类混合表达式，会原样输出
+        $paylogCount = (int)($paylog['c'] ?? 0) + (int)($fee['paylog_c'] ?? 0);
 
         \Phpcmf\Service::V()->assign([
             'day' => $day,
@@ -132,9 +138,15 @@ class Order extends \Phpcmf\Common {
             'notify' => $notify,
             'paylog' => $paylog,
             'rows' => $rows,
+            'fee' => $fee,
             'paidAmount' => $paidAmount,
             'paylogAmount' => $paylogAmount,
             'notifyAmount' => $notifyAmount,
+            'feeAmount' => $feeAmount,
+            'feePaylogAmount' => $feePaylogAmount,
+            'totalAmount' => $totalAmount,
+            'totalPaylog' => $totalPaylog,
+            'paylogCount' => $paylogCount,
             'diff' => $diff,
         ]);
         \Phpcmf\Service::V()->display('order_report.html');

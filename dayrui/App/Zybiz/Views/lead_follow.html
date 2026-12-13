@@ -3,7 +3,7 @@
 <div class="modal" style="display:block;position:static;">
     <div class="modal-content" style="margin:60px auto;width:460px;">
         <div class="modal-header">
-            <h4 class="modal-title">线索跟进 — {$lead.name} {$lead.phone}</h4>
+            <h4 class="modal-title">咨询跟进 — {$lead.name} {$lead.phone}</h4>
         </div>
         <form class="form-horizontal" id="follow_form" method="post" action="{dr_url('zybiz/admin_lead/follow', ['id' => $lead.id])}">
             {dr_form_hidden()}

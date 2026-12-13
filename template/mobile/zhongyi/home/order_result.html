@@ -1,0 +1,48 @@
+{template "header.html", "/"}
+
+<!-- 支付结果页（移动端，逻辑与 PC 版一致） -->
+{if $order}
+  {if $order['status'] == 1}
+  <div class="m-card" style="text-align:center;padding:30px 20px;">
+    <div style="width:60px;height:60px;line-height:60px;border-radius:50%;background:#1a4f9c;color:#fff;font-size:30px;margin:0 auto 16px;">✓</div>
+    <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">支付成功</h1>
+    <p style="color:#6b7a90;font-size:13px;margin:0 0 24px;">您的订单已完成支付，我们将尽快安排发货</p>
+  </div>
+  {elseif $order['status'] == 0}
+  <div class="m-card" style="text-align:center;padding:30px 20px;">
+    <div style="width:60px;height:60px;line-height:60px;border-radius:50%;background:#f0a32f;color:#fff;font-size:30px;margin:0 auto 16px;">…</div>
+    <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">支付确认中</h1>
+    <p style="color:#6b7a90;font-size:13px;margin:0 0 24px;">如已完成付款，结果将在数秒内更新（以支付回调为准）</p>
+  </div>
+  {elseif $order['status'] == 5}
+  <div class="m-card" style="text-align:center;padding:30px 20px;">
+    <div style="width:60px;height:60px;line-height:60px;border-radius:50%;background:#9aa7b8;color:#fff;font-size:30px;margin:0 auto 16px;">×</div>
+    <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">订单已取消</h1>
+    <p style="color:#6b7a90;font-size:13px;margin:0 0 24px;">该订单未支付并已取消</p>
+  </div>
+  {else}
+  <div class="m-card" style="text-align:center;padding:30px 20px;">
+    <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">{$status_name}</h1>
+    <p style="color:#6b7a90;font-size:13px;margin:0 0 24px;">&nbsp;</p>
+  </div>
+  {/if}
+
+  <div class="m-card" style="font-size:14px;line-height:2;color:#3c4a5f;">
+    <div>订单编号：<strong>{$order['order_sn']}</strong></div>
+    <div>订单内容：{$order['title']}</div>
+    <div>支付金额：<strong style="color:#d4380d;font-size:18px;">¥{$order['amount']}</strong></div>
+    {if $order['transaction_id']}<div>支付单号：{$order['transaction_id']}</div>{/if}
+  </div>
+
+  <div style="margin-top:16px;">
+    <a href="/" class="m-btn m-btn-main">返回首页</a>
+  </div>
+{else}
+  <div class="m-card" style="text-align:center;padding:30px 20px;">
+    <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">订单不存在</h1>
+    <p style="color:#6b7a90;font-size:13px;margin:0 0 20px;">请核对订单编号是否正确</p>
+    <a href="/" class="m-btn m-btn-main">返回首页</a>
+  </div>
+{/if}
+
+{template "footer.html", "/"}

@@ -42,12 +42,47 @@ class Lead extends \Phpcmf\Common {
 
         $input = \Phpcmf\Service::L('input');
         $type = $input->get('type') === 'sample' ? 'sample' : 'quote';
+        $leadM = \Phpcmf\Service::M('lead', 'zybiz');
 
         \Phpcmf\Service::V()->assign([
             'form_type' => $type,
             'form_model' => dr_safe_replace((string)$input->get('model')),
             'form_source' => dr_safe_replace((string)$input->get('from')),
+            'form_fee' => $leadM->sample_fee(),
+            'form_paid' => (int)$input->get('paid') === 1,
         ]);
         \Phpcmf\Service::V()->display('form.html');
+    }
+
+    /**
+     * 邮费 mock 回调（仅 IS_DEV）—— 与真实微信回调走同一函数 Pay::paysuccess
+     * 用法：/index.php?s=zybiz&c=lead&m=mock_fee&id={咨询ID}
+     */
+    public function mock_fee() {
+
+        if (!IS_DEV) {
+            $this->_json(0, 'mock 仅限开发环境');
+        }
+
+        $id = (int)\Phpcmf\Service::L('input')->get('id');
+        $M = \Phpcmf\Service::M('lead', 'zybiz');
+        $lead = $M->find_by_id($id);
+        if (!$lead) {
+            $this->_json(0, '咨询记录不存在');
+        }
+        if ((int)$lead['pay_status'] !== \Phpcmf\Model\Zybiz\Lead::PAY_WAIT) {
+            $this->_json(0, '非待付邮费状态（当前：'.\Phpcmf\Model\Zybiz\Lead::$payStatusName[$lead['pay_status']].'）');
+        }
+
+        $paySn = \Phpcmf\Service::M('Pay', 'pay')->get_pay_sn(['id' => (int)$lead['pay_id']]);
+        $transId = 'MOCK'.date('YmdHis').str_pad((string)random_int(0, 999), 3, '0', STR_PAD_LEFT);
+        $rt = \Phpcmf\Service::M('Pay', 'pay')->paysuccess($paySn, $transId);
+
+        $after = $M->find_by_id($id);
+        $this->_json((int)$rt['code'], (string)$rt['msg'], [
+            'pay_status' => (int)$after['pay_status'],
+            'transaction_id' => $after['transaction_id'],
+            'paid_time' => (int)$after['paid_time'],
+        ]);
     }
 }

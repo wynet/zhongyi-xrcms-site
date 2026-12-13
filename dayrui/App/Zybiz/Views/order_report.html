@@ -21,28 +21,34 @@
 
     <!-- 三方对账总览 -->
     <div class="row" style="margin:15px 0;">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="tile_info" style="background:#f5f7fa;border:1px solid #e3e9f2;border-radius:4px;padding:15px;">
                 <h5>订单有效收款（未退款）</h5>
                 <p style="font-size:22px;margin:0;"><b>¥{$paidAmount}</b> <small style="color:#888">/ {$orders['paid']['count'] ?? 0} 笔</small></p>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="tile_info" style="background:#f5f7fa;border:1px solid #e3e9f2;border-radius:4px;padding:15px;">
-                <h5>官方成功流水（paylog）</h5>
-                <p style="font-size:22px;margin:0;"><b>¥{$paylogAmount}</b> <small style="color:#888">/ {$paylog.c} 笔</small></p>
+                <h5>寄样邮费收入</h5>
+                <p style="font-size:22px;margin:0;"><b>¥{$feeAmount}</b> <small style="color:#888">/ {$fee.c} 笔</small></p>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
+            <div class="tile_info" style="background:#f5f7fa;border:1px solid #e3e9f2;border-radius:4px;padding:15px;">
+                <h5>官方成功流水（合计）</h5>
+                <p style="font-size:22px;margin:0;"><b>¥{$totalPaylog}</b> <small style="color:#888">/ {$paylogCount} 笔</small></p>
+            </div>
+        </div>
+        <div class="col-md-3">
             <div class="tile_info" style="background:#f5f7fa;border:1px solid #e3e9f2;border-radius:4px;padding:15px;">
                 <h5>回调日志入账</h5>
-                <p style="font-size:22px;margin:0;"><b>¥{$notifyAmount}</b> <small style="color:#888">/ {$notify.c} 笔</small></p>
+                <p style="font-size:22px;margin:0;"><b>¥{$notifyAmount}</b> <small style="color:#888">/ {$notify.c} 笔（仅订单）</small></p>
             </div>
         </div>
     </div>
 
     <div style="padding:10px 15px;margin-bottom:15px;border-radius:4px;{if abs($diff) < 0.01}background:#e8f5e9;border:1px solid #a5d6a7;color:#2e7d32;{else}background:#fff3e0;border:1px solid #ffcc80;color:#e65100;{/if}">
-        <b>对账差额：</b>订单有效收款 − 官方流水 = ¥{$diff}
+        <b>对账差额：</b>（订单有效收款 ¥{$paidAmount} + 寄样邮费 ¥{$feeAmount}）− 官方流水合计 ¥{$totalPaylog} = <b>¥{$diff}</b>
         {if abs($diff) < 0.01}✅ 账实相符
         {else}⚠️ 存在差异
             {if isset($orders['refunded']) && $orders['refunded']['count']}
@@ -94,6 +100,37 @@
             </tbody>
         </table>
     </div>
+
+    <!-- 寄样邮费明细 -->
+    {if $fee.c}
+    <h5 style="margin:20px 0 10px;">寄样邮费明细（当日支付成功 {$fee.c} 笔 / ¥{$feeAmount}）</h5>
+    <div class="table-scrollable">
+        <table class="table table-striped table-bordered table-hover">
+            <thead>
+            <tr class="heading">
+                <th width="80" style="text-align:center">ID</th>
+                <th width="100">联系人</th>
+                <th width="120">手机号</th>
+                <th width="80" style="text-align:right">邮费</th>
+                <th width="180">微信流水号</th>
+                <th width="130">支付时间</th>
+            </tr>
+            </thead>
+            <tbody>
+            {loop $fee.rows $t}
+            <tr>
+                <td style="text-align:center">{$t.id}</td>
+                <td>{dr_strcut($t.name, 8)}</td>
+                <td>{$t.phone}</td>
+                <td style="text-align:right">¥{$t.fee_amount}</td>
+                <td style="font-size:12px">{$t.transaction_id}</td>
+                <td>{dr_date($t.paid_time, 'H:i:s')}</td>
+            </tr>
+            {/loop}
+            </tbody>
+        </table>
+    </div>
+    {/if}
 </div>
 
 {template "footer.html"}

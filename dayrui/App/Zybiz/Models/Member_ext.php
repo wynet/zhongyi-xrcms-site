@@ -108,12 +108,15 @@ class Member_ext extends \Phpcmf\Model {
                 'last_order_time' => $paytime,
                 'updatetime' => SYS_TIME,
             ]);
+        if ($ok) {
+            $this->refresh_layer($phone);
+        }
         return (bool)$ok;
     }
 
     /**
      * 表单线索回写（FR-MEMBER-01/02，T2-07 表单钩子调用）
-     * 同手机号归并建档 + 更新最近表单时间（线索计数 T3 画像再做）
+     * 同手机号归并建档 + 累计咨询次数 + 更新最近表单时间 + 刷新分层（T3）
      */
     public function record_form($phone, $uid = 0, $name = '') {
         $phone = (string)$phone;
@@ -125,10 +128,112 @@ class Member_ext extends \Phpcmf\Model {
             return false;
         }
         $this->tb()->where('id', $ext['id'])->update([
+            'form_count' => (int)$ext['form_count'] + 1,
             'last_form_time' => SYS_TIME,
             'updatetime' => SYS_TIME,
         ]);
+        $this->refresh_layer($phone);
         return true;
+    }
+
+    /**
+     * RFM 简化分层（T3 画像）—— 规则动态计算并落库 rfm_layer
+     *   活跃成交：有成交且 90 天内有下单
+     *   沉睡客户：有成交但 90 天内无下单
+     *   潜在客户：无成交但有咨询
+     *   新档案  ：无成交无咨询
+     * 标签（labels）不做静态落库，展示层按需计算，避免标签过期
+     */
+    public function refresh_layer($phone) {
+        $ext = $this->by_phone($phone);
+        if (!$ext) {
+            return '';
+        }
+        $layer = $this->calc_layer($ext);
+        if ($layer !== $ext['rfm_layer']) {
+            $this->tb()->where('id', $ext['id'])->update([
+                'rfm_layer' => $layer,
+                'updatetime' => SYS_TIME,
+            ]);
+        }
+        return $layer;
+    }
+
+    /** 分层规则（可单独用于展示层动态计算） */
+    public function calc_layer($ext) {
+        $orderCount = (int)($ext['order_count'] ?? 0);
+        $formCount = (int)($ext['form_count'] ?? 0);
+        if ($orderCount > 0) {
+            $idle = SYS_TIME - (int)($ext['last_order_time'] ?? 0);
+            return $idle <= 86400 * 90 ? '活跃成交' : '沉睡客户';
+        }
+        if ($formCount > 0) {
+            return '潜在客户';
+        }
+        return '新档案';
+    }
+
+    /**
+     * 展示层动态标签（不落库，实时计算）
+     * @return array
+     */
+    public function calc_labels($ext) {
+        $labels = [];
+        $orderCount = (int)($ext['order_count'] ?? 0);
+        $formCount = (int)($ext['form_count'] ?? 0);
+        if ($orderCount > 0) {
+            $labels[] = '已下单 ' . $orderCount . ' 次';
+        }
+        if ((float)($ext['total_amount'] ?? 0) >= 10000) {
+            $labels[] = '大额客户';
+        }
+        if ($formCount > 0) {
+            $labels[] = '咨询 ' . $formCount . ' 次';
+        }
+        if ($orderCount > 0 && (int)($ext['last_order_time'] ?? 0) && SYS_TIME - (int)$ext['last_order_time'] <= 86400 * 30) {
+            $labels[] = '近30天回购';
+        }
+        if ($formCount > 0 && $orderCount == 0 && (int)($ext['first_order_time'] ?? 0) == 0 && $ext['last_form_time'] && SYS_TIME - $ext['last_form_time'] <= 86400 * 7) {
+            $labels[] = '本周新询盘';
+        }
+        return $labels;
+    }
+
+    /** 客户档案列表（后台 T3）：分层/关键词筛选 */
+    public function list_ext($where = [], $page = 1, $size = 20) {
+        $db = $this->tb();
+        if (!empty($where['layer'])) {
+            $db->where('rfm_layer', $where['layer']);
+        }
+        if (!empty($where['keyword'])) {
+            $db->groupStart()
+                ->like('phone', $where['keyword'])
+                ->orLike('name', $where['keyword'])
+                ->groupEnd();
+        }
+        $total = $db->countAllResults(false);
+        $list = $db->orderBy('updatetime', 'desc')->limit($size, ($page - 1) * $size)->get()->getResultArray();
+        return [$total, $list];
+    }
+
+    /** 客户详情：档案 + 订单历史 + 咨询历史 */
+    public function detail($phone) {
+        $ext = $this->by_phone($phone);
+        if (!$ext) {
+            return null;
+        }
+        return [
+            'ext' => $ext,
+            'layer' => $this->calc_layer($ext),
+            'labels' => $this->calc_labels($ext),
+            'orders' => $this->db->table('zy_order')
+                ->whereIn('status', [1, 2, 3])
+                ->where('contact_phone', $phone)
+                ->orderBy('paytime', 'desc')->get()->getResultArray(),
+            'leads' => $this->db->table('zy_lead')
+                ->where('phone', $phone)
+                ->orderBy('inputtime', 'desc')->get()->getResultArray(),
+        ];
     }
 
     /** 按 member_id 取档案 */

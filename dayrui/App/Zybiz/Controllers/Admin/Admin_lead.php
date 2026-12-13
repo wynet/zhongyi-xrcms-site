@@ -12,12 +12,12 @@ class Admin_lead extends \Phpcmf\Common {
         parent::__construct();
         \Phpcmf\Service::V()->assign([
             'menu' => \Phpcmf\Service::M('auth')->_admin_menu_top([
-                'name' => '线索管理',
+                'name' => '客户咨询管理',
                 'icon' => 'fa fa-handshake-o',
-                'tips' => '寄样/报价表单线索跟进',
+                'tips' => '寄样/报价表单咨询跟进',
             ]),
             'menu_btn' => \Phpcmf\Service::M('auth')->_admin_menu([
-                '线索列表' => ['zybiz/admin_lead/index', 'fa fa-handshake-o'],
+                '咨询记录' => ['zybiz/admin_lead/index', 'fa fa-handshake-o'],
             ]),
             'followName' => \Phpcmf\Service::M('lead', 'zybiz')::$followName,
             'typeName' => \Phpcmf\Service::M('lead', 'zybiz')::$typeName,
@@ -95,7 +95,7 @@ class Admin_lead extends \Phpcmf\Common {
 
         $lead = \Phpcmf\Service::M('lead', 'zybiz')->find_by_id($id);
         if (!$lead) {
-            $this->_json(0, '线索不存在');
+            $this->_json(0, '咨询记录不存在');
         }
         \Phpcmf\Service::V()->assign(['lead' => $lead]);
         \Phpcmf\Service::V()->display('lead_follow.html');

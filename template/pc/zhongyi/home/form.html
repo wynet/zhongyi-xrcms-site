@@ -7,9 +7,14 @@
         <h2 style="font-size:22px;color:#1a2b45;margin:0 0 8px;">
             {if $form_type == 'sample'}申请寄样{else}申请报价{/if}
         </h2>
+        {if $form_paid}
+        <div style="font-size:14px;color:#2e7d32;margin:0 0 20px;padding:12px 16px;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:4px;">
+            <i class="fa fa-check-circle"></i> 邮费支付成功，我们已收到您的寄样申请，将尽快安排寄出并与您联系。
+        </div>
+        {/if}
         {if $form_type == 'sample'}
         <p style="font-size:13px;color:#e67e22;margin:0 0 20px;">
-            <i class="fa fa-info-circle"></i> 快递费由客户承担；确认合作后下单，运费可协商抵扣。
+            <i class="fa fa-info-circle"></i> 寄样需先在线支付邮费 ¥{number_format($form_fee, 2)}；确认合作后下单，邮费可协商抵扣货款。
         </p>
         {else}
         <p style="font-size:13px;color:#667;margin:0 0 20px;">
@@ -95,6 +100,12 @@
                 if (j.code == 1) {
                     show(true, j.msg);
                     btn.textContent = '已提交 ✓';
+                    // 寄样：拉起收银台支付邮费
+                    var payUrl = (j.data && j.data.pay_url) || '';
+                    if (payUrl) {
+                        btn.textContent = '跳转支付…';
+                        setTimeout(function () { location.href = payUrl; }, 800);
+                    }
                 } else {
                     show(false, j.msg || '提交失败');
                     btn.disabled = false;

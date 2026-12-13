@@ -1,0 +1,85 @@
+{template "header.html"}
+
+<div class="right-card-bar">
+    <ul class="right-card-breadcrumb">
+        {$menu_btn}
+    </ul>
+</div>
+
+<div class="right-card-box">
+
+    <!-- 分层 Tab -->
+    <div class="table-search-tool" style="margin-bottom:10px;">
+        <label style="margin-right:10px;">
+            <a href="{dr_url('zybiz/admin_member_ext/index', ['keyword' => $keyword])}" class="btn {if !$layer}blue{else}default{/if} btn-sm">全部</a>
+        </label>
+        {loop $layers $ly}
+        <label style="margin-right:10px;">
+            <a href="{dr_url('zybiz/admin_member_ext/index', ['layer' => $ly, 'keyword' => $keyword])}" class="btn {if $layer == $ly}blue{else}default{/if} btn-sm">
+                {$ly}{if isset($layerCount[$ly])} ({$layerCount[$ly]}){/if}
+            </a>
+        </label>
+        {/loop}
+    </div>
+
+    <!-- 搜索 -->
+    <form action="{SELF}" method="get" class="row table-search-tool">
+        {dr_form_search_hidden()}
+        <div class="col-md-4">
+            <input type="text" class="form-control" placeholder="手机号 / 姓名" value="{$keyword}" name="keyword" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn blue btn-sm onloading"><i class="fa fa-search"></i> 搜索</button>
+        </div>
+    </form>
+
+    <div class="table-scrollable">
+        <table class="table table-striped table-bordered table-hover">
+            <thead>
+            <tr class="heading">
+                <th width="100">姓名</th>
+                <th width="120">手机号</th>
+                <th width="90" style="text-align:center">分层</th>
+                <th width="70" style="text-align:center">订单数</th>
+                <th width="90" style="text-align:right">累计金额</th>
+                <th width="70" style="text-align:center">咨询数</th>
+                <th width="110">最近下单</th>
+                <th width="110">最近咨询</th>
+                <th width="80" style="text-align:center">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {loop $list $t}
+            <tr>
+                <td>{dr_strcut($t.name, 8)}</td>
+                <td><b>{$t.phone}</b></td>
+                <td style="text-align:center">
+                    {if $t.rfm_layer == '活跃成交'}<span class="badge badge-success">活跃成交</span>
+                    {elseif $t.rfm_layer == '沉睡客户'}<span class="badge badge-warning">沉睡客户</span>
+                    {elseif $t.rfm_layer == '潜在客户'}<span class="badge badge-info">潜在客户</span>
+                    {else}<span class="badge badge-default">新档案</span>{/if}
+                </td>
+                <td style="text-align:center">{$t.order_count}</td>
+                <td style="text-align:right">¥{$t.total_amount}</td>
+                <td style="text-align:center">{$t.form_count}</td>
+                <td>{if $t.last_order_time}{dr_date($t.last_order_time, 'Y-m-d')}{else}<span style="color:#999">-</span>{/if}</td>
+                <td>{if $t.last_form_time}{dr_date($t.last_form_time, 'Y-m-d')}{else}<span style="color:#999">-</span>{/if}</td>
+                <td style="text-align:center">
+                    <a href="javascript:dr_iframe('客户详情 — {$t.phone}', '{dr_url('zybiz/admin_member_ext/detail', ['phone' => $t.phone])}');" class="btn btn-xs blue"><i class="fa fa-user"></i> 详情</a>
+                </td>
+            </tr>
+            {/loop}
+            {if !$list}
+            <tr><td colspan="9" style="text-align:center;padding:30px;color:#999">暂无客户档案</td></tr>
+            {/if}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row fc-list-footer">
+        <div class="col-md-5">共 {$total} 位客户</div>
+        <div class="col-md-7" style="text-align:right">{$mypages}</div>
+    </div>
+</div>
+
+{template "footer.html"}

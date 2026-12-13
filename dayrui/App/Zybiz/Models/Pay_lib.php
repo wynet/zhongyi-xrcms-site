@@ -113,7 +113,8 @@ class Pay_lib extends \Phpcmf\Model {
 
     /**
      * 日终对账（文档：日终订单金额合计与微信账单一致；测试期用官方流水核对）
-     * @return array [order_total, notify_total, paylog_total, diff]
+     * 口径：订单（zy_order 有效收款）+ 寄样邮费（zy_lead 已付）vs 官方流水（订单+邮费前缀）
+     * @return array [order_total, fee_total, notify_total, paylog_total, diff]
      */
     public function reconcile($day = null) {
 
@@ -131,26 +132,37 @@ class Pay_lib extends \Phpcmf\Model {
             ->where('paytime >=', $start)->where('paytime <=', $end)
             ->get()->getRowArray()['t'] ?? 0);
 
-        // 我方回调幂等日志合计（对账源）
+        // 已付寄样邮费合计（paid_time 口径）
+        $feeTotal = (float)($db->table('zy_lead')
+            ->select('SUM(fee_amount) AS t', false)
+            ->where('pay_status', 2)
+            ->where('paid_time >=', $start)->where('paid_time <=', $end)
+            ->get()->getRowArray()['t'] ?? 0);
+
+        // 我方回调幂等日志合计（对账源，仅订单回调）
         $notifyTotal = (float)($db->table('my_pay_notify_log')
             ->select('SUM(amount) AS t', false)
             ->where('inputtime >=', $start)->where('inputtime <=', $end)
             ->get()->getRowArray()['t'] ?? 0);
 
-        // 官方流水合计（status=1 且 mid 前缀为我方）
+        // 官方流水合计（status=1 且 mid 前缀为我方订单+邮费）
         $paylogTotal = (float)($db->table('member_paylog')
             ->select('SUM(ABS(value)) AS t', false)
             ->where('status', 1)
-            ->like('mid', 'my-zybiz_pay_order-', 'after')
+            ->groupStart()
+                ->like('mid', 'my-zybiz_pay_order-', 'after')
+                ->orLike('mid', 'my-zybiz_lead_fee-', 'after')
+            ->groupEnd()
             ->where('paytime >=', $start)->where('paytime <=', $end)
             ->get()->getRowArray()['t'] ?? 0);
 
         return [
             'day' => $day,
             'order_total' => round($orderTotal, 2),
+            'fee_total' => round($feeTotal, 2),
             'notify_total' => round($notifyTotal, 2),
             'paylog_total' => round($paylogTotal, 2),
-            'diff' => round($orderTotal - $paylogTotal, 2),
+            'diff' => round($orderTotal + $feeTotal - $paylogTotal, 2),
         ];
     }
 }

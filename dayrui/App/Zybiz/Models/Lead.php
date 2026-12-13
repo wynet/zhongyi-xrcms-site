@@ -29,6 +29,15 @@ class Lead extends \Phpcmf\Model {
         'sample' => '寄样', 'quote' => '报价',
     ];
 
+    /** 邮费支付状态 */
+    const PAY_NONE = 0; // 无需支付（报价）
+    const PAY_WAIT = 1; // 待付邮费（寄样）
+    const PAY_PAID = 2; // 已付邮费（寄样）
+
+    public static $payStatusName = [
+        0 => '无需支付', 1 => '待付邮费', 2 => '已付邮费',
+    ];
+
     protected function tb() {
         return $this->db->table($this->tbl);
     }
@@ -55,6 +64,15 @@ class Lead extends \Phpcmf\Model {
         }
 
         $now = SYS_TIME;
+
+        // 寄样需先付邮费（金额取 config/custom.php zy_sample_fee），报价免费
+        $fee = 0.0;
+        $payStatus = self::PAY_NONE;
+        if ($type === 'sample') {
+            $fee = $this->sample_fee();
+            $payStatus = self::PAY_WAIT;
+        }
+
         try {
             $this->tb()->insert([
                 'type' => $type,
@@ -63,6 +81,8 @@ class Lead extends \Phpcmf\Model {
                 'product_model' => $model,
                 'source_page' => mb_substr($source, 0, 255),
                 'note' => mb_substr($note, 0, 500),
+                'fee_amount' => $fee,
+                'pay_status' => $payStatus,
                 'follow_status' => self::WAIT,
                 'follow_note' => '',
                 'uid' => (int)($in['uid'] ?? 0),
@@ -95,7 +115,94 @@ class Lead extends \Phpcmf\Model {
             'source' => $source,
         ]);
 
+        // 寄样：发起官方支付流水（mark=my-zybiz_lead_fee-{id}），返回收银台地址
+        if ($type === 'sample') {
+            $rt = \Phpcmf\Service::M('Pay', 'pay')->post([
+                'mark' => \Phpcmf\Service::M('lead_fee', 'zybiz')->mid($leadId),
+                'uid' => (int)($in['uid'] ?? 0),
+                'username' => '',
+                'type' => 'weixin', // 与 Pay_lib::PAY_TYPE 一致
+                'url' => dr_url('zybiz/lead/index', ['type' => 'sample', 'paid' => 1]),
+                'money' => $fee,
+                'title' => '寄样邮费 - '.$name.' '.$phone,
+            ]);
+            if (!$rt['code']) {
+                return [1, '提交成功，收银台拉起失败，请联系客服处理', [
+                    'id' => $leadId, 'pay_url' => '', 'notify' => $notify,
+                ]];
+            }
+            $this->tb()->where('id', $leadId)->update([
+                'pay_id' => (int)$rt['code'],
+                'updatetime' => SYS_TIME,
+            ]);
+            return [1, '提交成功，请支付寄样邮费 ¥'.number_format($fee, 2), [
+                'id' => $leadId,
+                'pay_url' => PAY_URL.'index.php?s=pay&id='.(int)$rt['code'],
+                'fee' => $fee,
+                'notify' => $notify,
+            ]];
+        }
+
         return [1, '提交成功，我们会尽快联系您', ['id' => $leadId, 'notify' => $notify]];
+    }
+
+    /** 寄样邮费（config/custom.php zy_sample_fee，默认 10 元） */
+    public function sample_fee() {
+        static $fee = null;
+        if ($fee === null) {
+            $fee = 10.0;
+            $custom = WEBPATH.'config/custom.php';
+            if (is_file($custom)) {
+                $arr = require $custom;
+                if (is_array($arr) && isset($arr['zy_sample_fee']) && (float)$arr['zy_sample_fee'] > 0) {
+                    $fee = (float)$arr['zy_sample_fee'];
+                }
+            }
+        }
+        return $fee;
+    }
+
+    /**
+     * 邮费支付成功回调（官方桥接 Pay_lead_fee::success 唯一触发点）
+     * 幂等：pay_status 条件更新 1→2，重复回调/重放均只生效一次
+     * @return array [code, msg]
+     */
+    public function mark_fee_paid($leadId, $paylog) {
+
+        $lead = $this->find_by_id($leadId);
+        if (!$lead) {
+            return [0, '寄样记录不存在'];
+        }
+        if ((int)$lead['pay_status'] === self::PAY_NONE) {
+            return [0, '该记录无需支付邮费'];
+        }
+        if ((int)$lead['pay_status'] === self::PAY_PAID) {
+            return [1, '邮费已支付（幂等跳过）'];
+        }
+
+        $transId = (string)($paylog['result'] ?? '');
+        $this->tb()->where('id', (int)$leadId)->where('pay_status', self::PAY_WAIT)->update([
+            'pay_status' => self::PAY_PAID,
+            'transaction_id' => $transId,
+            'paid_time' => SYS_TIME,
+            'updatetime' => SYS_TIME,
+        ]);
+        if (!$this->db->affectedRows()) {
+            // 并发翻转失败 → 说明已被其他回调处理
+            return [1, '邮费已支付（并发幂等跳过）'];
+        }
+
+        // 邮费到账通知业务员（失败不阻塞，落重试日志）
+        $this->notify_salesman($leadId, [
+            'type' => $lead['type'],
+            'name' => $lead['name'],
+            'phone' => $lead['phone'],
+            'model' => $lead['product_model'],
+            'note' => '【邮费已支付 ¥'.$lead['fee_amount'].'，流水号 '.$transId.'】'.($lead['note'] ? '；原始备注：'.$lead['note'] : ''),
+            'source' => $lead['source_page'],
+        ]);
+
+        return [1, '邮费支付成功'];
     }
 
     /**
@@ -110,8 +217,8 @@ class Lead extends \Phpcmf\Model {
             return [0, '未配置业务员邮箱，已落重试日志'];
         }
 
-        $subject = '【中亿泰昌】新线索：'.self::$typeName[$d['type']].' - '.$d['name'].' '.$d['phone'];
-        $body = "新线索提交\r\n"
+        $subject = '【中亿泰昌】新咨询：'.self::$typeName[$d['type']].' - '.$d['name'].' '.$d['phone'];
+        $body = "新咨询提交\r\n"
             . '类型：'.self::$typeName[$d['type']]."\r\n"
             . '联系人：'.$d['name']."\r\n"
             . '手机号：'.$d['phone']."\r\n"
@@ -172,7 +279,7 @@ class Lead extends \Phpcmf\Model {
         }
         $lead = $this->find_by_id($log['lead_id']);
         if (!$lead) {
-            return [0, '关联线索不存在'];
+            return [0, '关联记录不存在'];
         }
         $rt = $this->notify_salesman($lead['id'], [
             'type' => $lead['type'],

@@ -1,0 +1,67 @@
+{template "header.html", "/"}
+
+<div class="zy-page" style="padding:15px;">
+
+    <!-- 基本信息 + 标签 -->
+    <div style="background:#f6f8fb;border:1px solid #e5e9ef;border-radius:6px;padding:16px 18px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h4 style="margin:0;font-size:16px;color:#17325c;">{$ext.name} {$ext.phone}</h4>
+            <span class="label {if $layer == '活跃成交'}label-success{elseif $layer == '沉睡客户'}label-warning{elseif $layer == '潜在客户'}label-info{else}label-default{/if}">{$layer}</span>
+        </div>
+        <div style="margin-bottom:8px;">
+            {loop $labels $ly}
+            <span class="badge badge-default" style="margin-right:6px;background:#eef3fa;color:#17325c;">{$ly}</span>
+            {/loop}
+        </div>
+        <div style="font-size:13px;color:#6b7a90;line-height:1.9;">
+            累计下单 <b style="color:#d4380d;">{$ext.order_count}</b> 次 / <b style="color:#d4380d;">¥{$ext.total_amount}</b>
+            　·　咨询 <b>{$ext.form_count}</b> 次
+            　·　首次下单 {if $ext.first_order_time}{dr_date($ext.first_order_time, 'Y-m-d')}{else}-{/if}
+            　·　建档 {dr_date($ext.inputtime, 'Y-m-d')}
+        </div>
+    </div>
+
+    <!-- 订单历史 -->
+    <h5 style="font-size:14px;color:#17325c;margin:0 0 8px;">订单记录（有效收款 {$orders|count} 笔）</h5>
+    <table class="table table-striped table-bordered">
+        <thead><tr class="heading">
+            <th width="160">订单号</th><th>产品</th><th width="90" style="text-align:right">金额</th>
+            <th width="90" style="text-align:center">状态</th><th width="100">支付时间</th>
+        </tr></thead>
+        <tbody>
+        {loop $orders $t}
+        <tr>
+            <td style="font-size:12px">{$t.order_sn}</td>
+            <td>{dr_strcut($t.title, 24)}</td>
+            <td style="text-align:right">¥{$t.amount}</td>
+            <td style="text-align:center">{php echo \Phpcmf\Service::M('order', 'zybiz')::$statusName[$t['status']] ?? '-';}</td>
+            <td>{if $t.paytime}{dr_date($t.paytime, 'm-d H:i')}{else}-{/if}</td>
+        </tr>
+        {/loop}
+        {if !$orders}<tr><td colspan="5" style="text-align:center;color:#999;padding:16px;">暂无有效订单</td></tr>{/if}
+        </tbody>
+    </table>
+
+    <!-- 咨询历史 -->
+    <h5 style="font-size:14px;color:#17325c;margin:16px 0 8px;">咨询记录（{$leads|count} 条）</h5>
+    <table class="table table-striped table-bordered">
+        <thead><tr class="heading">
+            <th width="70" style="text-align:center">类型</th><th>需求产品</th><th>备注</th>
+            <th width="90" style="text-align:center">跟进状态</th><th width="100">提交时间</th>
+        </tr></thead>
+        <tbody>
+        {loop $leads $t}
+        <tr>
+            <td style="text-align:center">{$typeName[$t['type']] ?? $t['type']}</td>
+            <td>{dr_strcut($t.product_model, 20)}</td>
+            <td style="color:#666">{dr_strcut($t.note, 24)}</td>
+            <td style="text-align:center">{$followName[$t['follow_status']] ?? '-'}</td>
+            <td>{dr_date($t.inputtime, 'm-d H:i')}</td>
+        </tr>
+        {/loop}
+        {if !$leads}<tr><td colspan="5" style="text-align:center;color:#999;padding:16px;">暂无咨询记录</td></tr>{/if}
+        </tbody>
+    </table>
+</div>
+
+{template "footer.html", "/"}

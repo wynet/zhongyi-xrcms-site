@@ -35,9 +35,15 @@ template/*
 !template/pc
 template/pc/*
 !template/pc/zhongyi
+!template/mobile
+template/mobile/*
+!template/mobile/zhongyi
 !/static
 static/*
 !static/zhongyi
+
+# ---- 项目文档（画像规则/流程图等，全部自有内容） ----
+!/docs
 
 # 运行时产物（钩子日志等）将来即使落在白名单路径下也忽略
 *.log

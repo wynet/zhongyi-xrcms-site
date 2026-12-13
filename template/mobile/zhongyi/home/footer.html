@@ -1,0 +1,15 @@
+</div>
+<footer class="m-foot">
+    <div>
+        {date('Y')} &copy; {SITE_NAME}
+        {if SITE_ICP} · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{SITE_ICP}</a>{/if}
+    </div>
+    <div style="margin-top:6px;">
+        {category module=share pid=0 return=fcat}
+        <a href="{$fcat.url}">{$fcat.name}</a>
+        {/category}
+    </div>
+    {SITE_TONGJI}
+</footer>
+</body>
+</html>
