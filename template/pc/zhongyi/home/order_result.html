@@ -32,6 +32,25 @@
         <div style="margin-top:32px;">
           <a href="/" style="display:inline-block;padding:10px 32px;background:#0a58ce;color:#fff;border-radius:4px;text-decoration:none;font-size:14px;">返回首页</a>
         </div>
+
+        {if $order['status'] == 0}
+        <script>
+        (function(){
+          var sn = '{$order.order_sn}';
+          var times = 0;
+          var timer = setInterval(function(){
+            times++;
+            if (times > 100) { clearInterval(timer); return; }
+            fetch('/index.php?s=zybiz&c=order&m=status&sn=' + sn)
+              .then(function(r){ return r.json(); })
+              .then(function(j){
+                if (j.code == 1 && j.data.status > 0) { clearInterval(timer); location.reload(); }
+              })
+              .catch(function(){});
+          }, 3000);
+        })();
+        </script>
+        {/if}
       {else}
         <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">订单不存在</h1>
         <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">请核对订单编号是否正确</p>

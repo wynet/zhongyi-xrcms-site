@@ -65,6 +65,19 @@ class Lead extends \Phpcmf\Model {
 
         $now = SYS_TIME;
 
+        // 防刷（公网表单）：同 IP 每小时最多 5 条；同手机号 10 分钟内视为重复提交
+        // IS_DEV 下跳过，方便本地 mock 测试；上线 IS_DEV=0 自动生效
+        if (!IS_DEV) {
+            $ip = \Phpcmf\Service::L('input')->ip_address();
+            if ((int)$this->db->table('zy_lead')->where('ip', $ip)->where('inputtime >=', $now - 3600)->countAllResults() >= 5) {
+                return [0, '提交过于频繁，请一小时后再试', []];
+            }
+            $lastPhone = $this->db->table('zy_lead')->select('inputtime')->where('phone', $phone)->orderBy('inputtime', 'desc')->limit(1)->get()->getRowArray();
+            if ($lastPhone && (int)$lastPhone['inputtime'] > $now - 600) {
+                return [0, '该手机号刚刚已提交，我们会尽快联系您，请勿重复提交', []];
+            }
+        }
+
         // 寄样需先付邮费（金额取 config/custom.php zy_sample_fee），报价免费
         $fee = 0.0;
         $payStatus = self::PAY_NONE;

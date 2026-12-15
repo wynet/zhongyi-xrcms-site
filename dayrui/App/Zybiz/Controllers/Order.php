@@ -61,6 +61,22 @@ class Order extends \Phpcmf\Common {
     }
 
     /**
+     * 订单支付状态查询（结果页轮询 AJAX，只回状态不回敏感字段）
+     */
+    public function status() {
+
+        $sn = dr_safe_replace((string)\Phpcmf\Service::L('input')->get('sn'));
+        $order = $sn ? \Phpcmf\Service::M('order', 'zybiz')->find_by_sn($sn) : null;
+        if (!$order) {
+            $this->_json(0, '订单不存在');
+        }
+        $this->_json(1, 'ok', [
+            'status' => (int)$order['status'],
+            'paytime' => (int)$order['paytime'],
+        ]);
+    }
+
+    /**
      * 取消待支付订单
      */
     public function cancel() {
