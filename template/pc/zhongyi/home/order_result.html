@@ -17,6 +17,15 @@
         <div style="width:64px;height:64px;line-height:64px;border-radius:50%;background:#9aa7b8;color:#fff;font-size:32px;margin:0 auto 20px;">×</div>
         <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">订单已取消</h1>
         <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">该订单未支付并已取消</p>
+        {elseif $order['status'] == 2}
+        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">已发货</h1>
+        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">您的订单已发货，请留意物流信息</p>
+        {elseif $order['status'] == 3}
+        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">已完成</h1>
+        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">订单已完成，感谢您的支持</p>
+        {elseif $order['status'] == 4}
+        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">已退款</h1>
+        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">该订单已退款</p>
         {else}
         <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">{$status_name}</h1>
         <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">&nbsp;</p>

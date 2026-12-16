@@ -50,7 +50,7 @@
                         {if $payable}
                         <a class="zy-btn-quote zy-buy-spec" style="padding:5px 14px;font-size:12px;" href="javascript:;" data-spec="{htmlspecialchars($row['1'])}">购买</a>
                         {else}
-                        <a class="zy-btn-quote" style="padding:5px 14px;font-size:12px;" href="javascript:;">询价</a>
+                        <a class="zy-btn-quote" style="padding:5px 14px;font-size:12px;" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">询价</a>
                         {/if}
                     </td>
                 </tr>

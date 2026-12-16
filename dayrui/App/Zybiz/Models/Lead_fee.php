@@ -87,6 +87,6 @@ class Lead_fee extends \Phpcmf\Model {
 
     /** 支付后跳转地址（官方协议） */
     public function call_url($id, $paylog) {
-        return dr_url('zybiz/lead/index', ['type' => 'sample', 'paid' => 1]);
+        return dr_url('zybiz/lead/index', ['type' => 'sample', 'paid' => 1, 'id' => (int)$id]);
     }
 }

@@ -11,7 +11,7 @@
                 var url = "/index.php?s=api&c=api&m=search&dir={MOD_DIR}&{php if (isset($params['keyword'])) unset($params['keyword']); echo $params ? http_build_query($params): '';}";
                 var value = $("#" + name).val();
                 if (value) {
-                    location.href = url + "&keyword=" + value;
+                    location.href = url + "&keyword=" + encodeURIComponent(value);
                 }
                 return false;
             }
@@ -34,7 +34,7 @@
         <div class="zy-empty">
             <p>未找到与「{$keyword}」相关的内容</p>
             <p>您可以换一个关键词，或直接联系我们的业务人员为您推荐合适的产品</p>
-            <a class="zy-btn-quote" href="javascript:;">申请报价</a>
+            <a class="zy-btn-quote" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote">申请报价</a>
         </div>
         {/if}
         <div class="zy-pagination">{$pages}</div>

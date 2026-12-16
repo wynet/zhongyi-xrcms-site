@@ -39,7 +39,7 @@
             </select>
         </div>
         <div class="col-md-4">
-            <input type="text" class="form-control" placeholder="手机号 / 姓名 / 产品型号" value="{$keyword}" name="keyword" />
+            <input type="text" class="form-control" placeholder="手机号 / 姓名 / 产品型号" value="{php echo htmlspecialchars((string)$keyword, ENT_QUOTES, 'UTF-8');}" name="keyword" />
         </div>
         <div class="col-md-2">
             <button type="submit" class="btn blue btn-sm onloading"><i class="fa fa-search"></i> 搜索</button>
@@ -67,10 +67,10 @@
             {loop $list $t}
             <tr id="dr_row_{$t.id}">
                 <td style="text-align:center">{if $t.type == 'sample'}<span class="badge badge-primary">寄样</span>{else}<span class="badge badge-success">报价</span>{/if}</td>
-                <td>{dr_strcut($t.name, 8)}</td>
-                <td><b>{$t.phone}</b></td>
-                <td>{dr_strcut($t.product_model, 20)}</td>
-                <td style="color:#666">{dr_strcut($t.note, 24)}</td>
+                <td>{php echo htmlspecialchars((string)dr_strcut($t['name'], 8), ENT_QUOTES, 'UTF-8');}</td>
+                <td><b>{php echo htmlspecialchars((string)$t['phone'], ENT_QUOTES, 'UTF-8');}</b></td>
+                <td>{php echo htmlspecialchars((string)dr_strcut($t['product_model'], 20), ENT_QUOTES, 'UTF-8');}</td>
+                <td style="color:#666">{php echo htmlspecialchars((string)dr_strcut($t['note'], 24), ENT_QUOTES, 'UTF-8');}</td>
                 <td style="text-align:center">
                     {if $t.follow_status == 0}<span class="badge badge-warning">待跟进</span>
                     {elseif $t.follow_status == 1}<span class="badge badge-info">已联系</span>
@@ -79,7 +79,7 @@
                     {else}<span class="badge badge-default">无效</span>{/if}
                 </td>
                 <td style="text-align:center">
-                    {if $t.pay_status == 2}<span class="badge badge-success" title="流水号 {$t.transaction_id}">¥{$t.fee_amount} 已付</span>
+                    {if $t.pay_status == 2}<span class="badge badge-success" title="流水号 {php echo htmlspecialchars((string)$t['transaction_id'], ENT_QUOTES, 'UTF-8');}">¥{$t.fee_amount} 已付</span>
                     {elseif $t.pay_status == 1}<span class="badge badge-warning">¥{$t.fee_amount} 待付</span>
                     {else}<span style="color:#999">—</span>{/if}
                 </td>
@@ -88,7 +88,7 @@
                     {if $zy_ext}<span style="color:#2e7d32">{$zy_ext.order_count}单 ¥{$zy_ext.total_amount}</span>
                     {else}<span style="color:#999">新客</span>{/if}
                 </td>
-                <td style="font-size:12px">{dr_strcut($t.source_page, 16)}</td>
+                <td style="font-size:12px">{php echo htmlspecialchars((string)dr_strcut($t['source_page'], 16), ENT_QUOTES, 'UTF-8');}</td>
                 <td>{dr_date($t.inputtime, 'm-d H:i')}</td>
                 <td>
                     <a href="javascript:dr_iframe('咨询跟进', '{dr_url('zybiz/admin_lead/follow', ['id' => $t.id])}');" class="btn btn-xs blue"><i class="fa fa-edit"></i> 跟进</a>

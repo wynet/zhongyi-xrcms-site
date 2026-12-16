@@ -244,7 +244,10 @@ class Order extends \Phpcmf\Model {
                 if ($errCode === 1062) {
                     $dup = true;
                 } elseif ($errCode !== 0) {
-                    $dbErr = new \RuntimeException('DB err '.$errCode.': '.$err['message']);
+                    $dbErr = new \RuntimeException('DB err '.$errCode.': '.($err['message'] ?? ''));
+                } else {
+                    // R-2：返回 false 但 error() 为空时不能当作成功继续执行
+                    $dbErr = new \RuntimeException('DB insert failed with empty error');
                 }
             }
         } catch (\Throwable $e) {
@@ -342,6 +345,13 @@ class Order extends \Phpcmf\Model {
         $st = (int)($cur['status'] ?? -1);
         if (in_array($st, [self::PAYED, self::SHIPPED, self::COMPLETED], true)) {
             return [1, '重复回调已忽略（幂等命中）', ['order_sn' => $outTradeNo, 'idempotent' => 1]];
+        }
+        // R-1：已退款单、已取消但已收款待退款的单，重复回调同样按幂等成功处理
+        if ($st === self::REFUNDED) {
+            return [1, '订单已退款（幂等忽略）', ['order_sn' => $outTradeNo, 'idempotent' => 1]];
+        }
+        if ($st === self::CANCELED && (int)($cur['refund_pending'] ?? 0) === 1) {
+            return [1, '订单已取消待退款（幂等命中）', ['order_sn' => $outTradeNo, 'refund_pending' => 1]];
         }
         log_message('error', 'Zybiz回调重复但订单未处于已支付态，需人工核对 order='.$outTradeNo.' status='.$st);
         return [0, '重复回调但订单状态异常，需人工核对', []];

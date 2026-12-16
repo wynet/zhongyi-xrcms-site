@@ -5,7 +5,7 @@
     <!-- 基本信息 + 标签 -->
     <div style="background:#f6f8fb;border:1px solid #e5e9ef;border-radius:6px;padding:16px 18px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h4 style="margin:0;font-size:16px;color:#17325c;">{$ext.name} {$ext.phone}</h4>
+            <h4 style="margin:0;font-size:16px;color:#17325c;">{php echo htmlspecialchars((string)$ext['name'], ENT_QUOTES, 'UTF-8');} {php echo htmlspecialchars((string)$ext['phone'], ENT_QUOTES, 'UTF-8');}</h4>
             <span class="label {if $layer == '活跃成交'}label-success{elseif $layer == '沉睡客户'}label-warning{elseif $layer == '潜在客户'}label-info{else}label-default{/if}">{$layer}</span>
         </div>
         <div style="margin-bottom:8px;">
@@ -32,7 +32,7 @@
         {loop $orders $t}
         <tr>
             <td style="font-size:12px">{$t.order_sn}</td>
-            <td>{dr_strcut($t.title, 24)}</td>
+            <td>{php echo htmlspecialchars((string)dr_strcut($t['title'], 24), ENT_QUOTES, 'UTF-8');}</td>
             <td style="text-align:right">¥{$t.amount}</td>
             <td style="text-align:center">{php echo \Phpcmf\Service::M('order', 'zybiz')::$statusName[$t['status']] ?? '-';}</td>
             <td>{if $t.paytime}{dr_date($t.paytime, 'm-d H:i')}{else}-{/if}</td>
@@ -53,8 +53,8 @@
         {loop $leads $t}
         <tr>
             <td style="text-align:center">{$typeName[$t['type']] ?? $t['type']}</td>
-            <td>{dr_strcut($t.product_model, 20)}</td>
-            <td style="color:#666">{dr_strcut($t.note, 24)}</td>
+            <td>{php echo htmlspecialchars((string)dr_strcut($t['product_model'], 20), ENT_QUOTES, 'UTF-8');}</td>
+            <td style="color:#666">{php echo htmlspecialchars((string)dr_strcut($t['note'], 24), ENT_QUOTES, 'UTF-8');}</td>
             <td style="text-align:center">{$followName[$t['follow_status']] ?? '-'}</td>
             <td>{dr_date($t.inputtime, 'm-d H:i')}</td>
         </tr>

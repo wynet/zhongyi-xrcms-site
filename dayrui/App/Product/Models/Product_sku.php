@@ -65,7 +65,9 @@ class Product_sku extends \Phpcmf\Model {
             $this->table_obj()->insert($data);
             return dr_return_data(1, 'ok', ['id' => $this->db->insertID()]);
         } catch (\Throwable $e) {
-            return dr_return_data(0, '规格新增失败（可能重复）：'.$e->getMessage());
+            // V-14：异常细节只写日志，不外泄给调用方/页面
+            log_message('error', 'Product_sku 新增失败 product='.$data['product_id'].' : '.$e->getMessage());
+            return dr_return_data(0, '规格新增失败（可能重复）');
         }
     }
 
@@ -91,7 +93,8 @@ class Product_sku extends \Phpcmf\Model {
             $this->table_obj()->where('id', $id)->update($update);
             return dr_return_data(1, 'ok');
         } catch (\Throwable $e) {
-            return dr_return_data(0, '规格更新失败（可能重复）：'.$e->getMessage());
+            log_message('error', 'Product_sku 更新失败 id='.$id.' : '.$e->getMessage());
+            return dr_return_data(0, '规格更新失败（可能重复）');
         }
     }
 
@@ -147,10 +150,12 @@ class Product_sku extends \Phpcmf\Model {
                 continue;
             }
             $spec = trim((string) ($row[1] ?? $row['spec'] ?? ''));
-            $price = (float) ($row[2] ?? $row['price'] ?? 0);
+            $price = round((float) ($row[2] ?? $row['price'] ?? 0), 2);
             if ($spec === '') {
                 continue;
             }
+            // spec 列为 varchar(64)：超长直接截断，避免插入异常打断整次保存
+            $spec = mb_substr($spec, 0, 64);
             if (isset($list[$spec])) {
                 $duplicates[] = $spec;
                 continue;
@@ -163,12 +168,26 @@ class Product_sku extends \Phpcmf\Model {
             ];
         }
         // 事务：先清后插，失败整体回滚
+        // V-14：钩子链路中插入抛异常不得穿透打断内容保存，统一捕获并回滚
         $this->db->transStart();
-        $this->delete_by_product($productId);
-        foreach ($list as $item) {
-            $this->table_obj()->insert($item);
+        try {
+            $this->delete_by_product($productId);
+            foreach ($list as $item) {
+                $res = $this->table_obj()->insert($item);
+                if ($res === false) {
+                    throw new \RuntimeException('规格插入返回 false');
+                }
+            }
+            $this->db->transComplete();
+        } catch (\Throwable $e) {
+            if (method_exists($this->db, 'transRollback')) {
+                $this->db->transRollback();
+            } elseif (method_exists($this->db, 'trans_rollback')) {
+                $this->db->trans_rollback();
+            }
+            log_message('error', 'Product_sku 同步异常 product='.$productId.' : '.$e->getMessage());
+            return dr_return_data(0, '规格同步失败（事务已回滚）');
         }
-        $this->db->transComplete();
         if ($this->db->transStatus() === false) {
             return dr_return_data(0, '规格同步失败（事务已回滚）');
         }

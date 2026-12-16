@@ -20,6 +20,21 @@
     <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">订单已取消</h1>
     <p style="color:#6b7a90;font-size:13px;margin:0 0 24px;">该订单未支付并已取消</p>
   </div>
+  {elseif $order['status'] == 2}
+  <div class="m-card" style="text-align:center;padding:30px 20px;">
+    <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">已发货</h1>
+    <p style="color:#6b7a90;font-size:13px;margin:0 0 24px;">您的订单已发货，请留意物流信息</p>
+  </div>
+  {elseif $order['status'] == 3}
+  <div class="m-card" style="text-align:center;padding:30px 20px;">
+    <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">已完成</h1>
+    <p style="color:#6b7a90;font-size:13px;margin:0 0 24px;">订单已完成，感谢您的支持</p>
+  </div>
+  {elseif $order['status'] == 4}
+  <div class="m-card" style="text-align:center;padding:30px 20px;">
+    <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">已退款</h1>
+    <p style="color:#6b7a90;font-size:13px;margin:0 0 24px;">该订单已退款</p>
+  </div>
   {else}
   <div class="m-card" style="text-align:center;padding:30px 20px;">
     <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">{$status_name}</h1>

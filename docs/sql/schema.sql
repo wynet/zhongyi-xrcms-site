@@ -1,3 +1,17 @@
+-- ============================================================
+-- 中亿泰昌 Zybiz 业务表结构（迅睿 CMS 4.7.4 大众版 / MySQL 5.7+）
+-- 生成日期：2026-12-16
+-- 说明：仅用于全新安装（不含 DROP TABLE，不会覆盖已有数据）；
+--       DBPrefix 需与站点 dr_ 一致。已有库增量升级请手工执行：
+--       ALTER TABLE `dr_zy_order`
+--         ADD COLUMN `cancel_token` varchar(32) NOT NULL DEFAULT '' COMMENT '取消凭据(V-04,游客防枚举)' AFTER `client_request_id`,
+--         ADD COLUMN `refund_pending` tinyint(1) NOT NULL DEFAULT '0' AFTER `cancel_token`,
+--         ADD KEY `idx_contact_phone` (`contact_phone`),
+--         ADD KEY `idx_status` (`status`),
+--         ADD KEY `idx_inputtime` (`inputtime`),
+--         ADD KEY `idx_paytime` (`paytime`);
+--       ALTER TABLE `dr_zy_lead` ADD KEY `idx_ip_time` (`ip`, `inputtime`);
+-- ============================================================
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `dr_zy_order` (
@@ -28,7 +42,11 @@ CREATE TABLE `dr_zy_order` (
   UNIQUE KEY `uk_order_sn` (`order_sn`),
   UNIQUE KEY `uk_client_req` (`client_request_id`),
   KEY `idx_uid_status` (`uid`,`status`),
-  KEY `idx_pay_id` (`pay_id`)
+  KEY `idx_pay_id` (`pay_id`),
+  KEY `idx_contact_phone` (`contact_phone`),
+  KEY `idx_status` (`status`),
+  KEY `idx_inputtime` (`inputtime`),
+  KEY `idx_paytime` (`paytime`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COMMENT='中亿订单表(T2-08)';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -69,7 +87,8 @@ CREATE TABLE `dr_zy_lead` (
   KEY `idx_status` (`follow_status`),
   KEY `idx_phone` (`phone`),
   KEY `idx_type` (`type`),
-  KEY `idx_pay_status` (`pay_status`)
+  KEY `idx_pay_status` (`pay_status`),
+  KEY `idx_ip_time` (`ip`,`inputtime`)
 ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COMMENT='线索表(T2-07,FR-FORM-01/02/04)';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;

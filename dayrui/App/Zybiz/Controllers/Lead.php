@@ -44,12 +44,17 @@ class Lead extends \Phpcmf\Common {
         $type = $input->get('type') === 'sample' ? 'sample' : 'quote';
         $leadM = \Phpcmf\Service::M('lead', 'zybiz');
 
+        // V-13：邮费支付成功提示按真实记录状态判断（不再仅凭 URL 参数 paid=1 展示）
+        $paidId = (int)$input->get('id');
+        $paidLead = ($type === 'sample' && $paidId > 0) ? $leadM->find_by_id($paidId) : null;
+        $formPaid = $paidLead && (int)$paidLead['pay_status'] === \Phpcmf\Model\Zybiz\Lead::PAY_PAID;
+
         \Phpcmf\Service::V()->assign([
             'form_type' => $type,
             'form_model' => dr_safe_replace((string)$input->get('model')),
             'form_source' => dr_safe_replace((string)$input->get('from')),
             'form_fee' => $leadM->sample_fee(),
-            'form_paid' => (int)$input->get('paid') === 1,
+            'form_paid' => (bool)$formPaid,
         ]);
         \Phpcmf\Service::V()->display('form.html');
     }

@@ -59,9 +59,14 @@ class Lead extends \Phpcmf\Model {
         if (!preg_match('/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/', $phone)) {
             return [0, '请填写正确的手机号', []];
         }
+        // V-12：姓名/需求产品服务端限长并剔除换行（防超长写入异常与邮件头注入）
+        $name = str_replace(["\r", "\n", "\0"], '', $name);
+        $model = str_replace(["\r", "\n", "\0"], ' ', $model);
         if ($name === '') {
             return [0, '请填写联系人姓名', []];
         }
+        $name = mb_substr($name, 0, 20);
+        $model = mb_substr($model, 0, 60);
 
         $now = SYS_TIME;
 
@@ -140,7 +145,7 @@ class Lead extends \Phpcmf\Model {
                 'uid' => (int)($in['uid'] ?? 0),
                 'username' => '',
                 'type' => 'weixin', // 与 Pay_lib::PAY_TYPE 一致
-                'url' => dr_url('zybiz/lead/index', ['type' => 'sample', 'paid' => 1]),
+                'url' => dr_url('zybiz/lead/index', ['type' => 'sample', 'paid' => 1, 'id' => $leadId]),
                 'money' => $fee,
                 'title' => '寄样邮费 - '.$name.' '.$phone,
             ]);
@@ -236,35 +241,48 @@ class Lead extends \Phpcmf\Model {
 
     /**
      * 通知业务员：邮件（FR-FORM-03）。失败/无SMTP配置均落 zy_notify_log 重试日志
+     * @param bool $logNew true=写新日志行（首次通知）；false=不写新行（后台重试时复用原日志行，见 V-15）
      * @return array [ok, msg]
      */
-    public function notify_salesman($leadId, $d) {
+    public function notify_salesman($leadId, $d, $logNew = true) {
+
+        // V-12：邮件头不信任换行/控制字符
+        foreach (['name', 'phone'] as $k) {
+            $d[$k] = str_replace(["\r", "\n", "\0"], ' ', (string)($d[$k] ?? ''));
+        }
+        $dType = (string)($d['type'] ?? '');
+        $typeName = self::$typeName[$dType] ?? $dType;
 
         $to = $this->salesman_email();
         if (!$to) {
-            $this->_log_notify($leadId, $to, 0, '未配置业务员邮箱（config/custom.php zy_salesman_email）');
+            if ($logNew) {
+                $this->_log_notify($leadId, $to, 0, '未配置业务员邮箱（config/custom.php zy_salesman_email）');
+            }
             return [0, '未配置业务员邮箱，已落重试日志'];
         }
 
-        $subject = '【中亿泰昌】新咨询：'.self::$typeName[$d['type']].' - '.$d['name'].' '.$d['phone'];
+        $subject = str_replace(["\r", "\n"], ' ', '【中亿泰昌】新咨询：'.$typeName.' - '.$d['name'].' '.$d['phone']);
         $body = "新咨询提交\r\n"
-            . '类型：'.self::$typeName[$d['type']]."\r\n"
+            . '类型：'.$typeName."\r\n"
             . '联系人：'.$d['name']."\r\n"
             . '手机号：'.$d['phone']."\r\n"
-            . '需求产品：'.($d['model'] ?: '-')."\r\n"
-            . '备注：'.($d['note'] ?: '-')."\r\n"
-            . '来源页：'.($d['source'] ?: '-')."\r\n"
+            . '需求产品：'.(($d['model'] ?? '') ?: '-')."\r\n"
+            . '备注：'.(($d['note'] ?? '') ?: '-')."\r\n"
+            . '来源页：'.(($d['source'] ?? '') ?: '-')."\r\n"
             . '时间：'.date('Y-m-d H:i:s')."（后台可跟进处理）";
 
         try {
-            $rt = \Phpcmf\Service::M('Email')->sendmail($to, $subject, nl2br($body));
+            // 正文先转义再换行：用户填写内容进入 HTML 邮件时不会被解释为标签
+            $rt = \Phpcmf\Service::M('Email')->sendmail($to, $subject, nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8')));
         } catch (\Throwable $e) {
             $rt = [0, '邮件异常：'.$e->getMessage()];
         }
 
         $ok = (int)($rt[0] ?? 0) === 1;
-        $this->_log_notify($leadId, $to, $ok ? 1 : 0, $ok ? '' : (string)($rt[1] ?? '发送失败'));
-        return $ok ? [1, '通知已发送'] : [0, '通知失败已落重试日志：'.($rt[1] ?? '')];
+        if ($logNew) {
+            $this->_log_notify($leadId, $to, $ok ? 1 : 0, $ok ? '' : (string)($rt[1] ?? '发送失败'));
+        }
+        return $ok ? [1, '通知已发送'] : [0, ($logNew ? '通知失败已落重试日志：' : '通知失败：').($rt[1] ?? '')];
     }
 
     /** 业务员邮箱（config/custom.php 返回数组键 zy_salesman_email） */
@@ -310,6 +328,7 @@ class Lead extends \Phpcmf\Model {
         if (!$lead) {
             return [0, '关联记录不存在'];
         }
+        // V-15：重试只更新原日志行，不新增日志行（避免待重试计数虚增）
         $rt = $this->notify_salesman($lead['id'], [
             'type' => $lead['type'],
             'name' => $lead['name'],
@@ -317,7 +336,7 @@ class Lead extends \Phpcmf\Model {
             'model' => $lead['product_model'],
             'note' => $lead['note'],
             'source' => $lead['source_page'],
-        ]);
+        ], false);
         if ((int)$rt[0] === 1) {
             $this->db->table('zy_notify_log')->where('id', (int)$logId)->update([
                 'status' => 1,

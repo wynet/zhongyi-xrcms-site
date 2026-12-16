@@ -10,7 +10,7 @@
             var url = "/index.php?s=api&c=api&m=search&dir={MOD_DIR}&{php if (isset($params['keyword'])) unset($params['keyword']); echo $params ? http_build_query($params): '';}";
             var value = $("#" + name).val();
             if (value) {
-                location.href = url + "&keyword=" + value;
+                location.href = url + "&keyword=" + encodeURIComponent(value);
             }
             return false;
         }

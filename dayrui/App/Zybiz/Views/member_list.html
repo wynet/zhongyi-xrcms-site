@@ -26,7 +26,7 @@
     <form action="{SELF}" method="get" class="row table-search-tool">
         {dr_form_search_hidden()}
         <div class="col-md-4">
-            <input type="text" class="form-control" placeholder="手机号 / 姓名" value="{$keyword}" name="keyword" />
+            <input type="text" class="form-control" placeholder="手机号 / 姓名" value="{php echo htmlspecialchars((string)$keyword, ENT_QUOTES, 'UTF-8');}" name="keyword" />
         </div>
         <div class="col-md-2">
             <button type="submit" class="btn blue btn-sm onloading"><i class="fa fa-search"></i> 搜索</button>
@@ -51,8 +51,8 @@
             <tbody>
             {loop $list $t}
             <tr>
-                <td>{dr_strcut($t.name, 8)}</td>
-                <td><b>{$t.phone}</b></td>
+                <td>{php echo htmlspecialchars((string)dr_strcut($t['name'], 8), ENT_QUOTES, 'UTF-8');}</td>
+                <td><b>{php echo htmlspecialchars((string)$t['phone'], ENT_QUOTES, 'UTF-8');}</b></td>
                 <td style="text-align:center">
                     {if $t.rfm_layer == '活跃成交'}<span class="badge badge-success">活跃成交</span>
                     {elseif $t.rfm_layer == '沉睡客户'}<span class="badge badge-warning">沉睡客户</span>
@@ -65,7 +65,7 @@
                 <td>{if $t.last_order_time}{dr_date($t.last_order_time, 'Y-m-d')}{else}<span style="color:#999">-</span>{/if}</td>
                 <td>{if $t.last_form_time}{dr_date($t.last_form_time, 'Y-m-d')}{else}<span style="color:#999">-</span>{/if}</td>
                 <td style="text-align:center">
-                    <a href="javascript:dr_iframe('客户详情 — {$t.phone}', '{dr_url('zybiz/admin_member_ext/detail', ['phone' => $t.phone])}');" class="btn btn-xs blue"><i class="fa fa-user"></i> 详情</a>
+                    <a href="javascript:dr_iframe('客户详情', '{dr_url('zybiz/admin_member_ext/detail', ['phone' => $t.phone])}');" class="btn btn-xs blue"><i class="fa fa-user"></i> 详情</a>
                 </td>
             </tr>
             {/loop}
