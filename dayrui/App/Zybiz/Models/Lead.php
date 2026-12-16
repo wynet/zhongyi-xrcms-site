@@ -67,8 +67,13 @@ class Lead extends \Phpcmf\Model {
 
         // 防刷（公网表单）：同 IP 每小时最多 5 条；同手机号 10 分钟内视为重复提交
         // IS_DEV 下跳过，方便本地 mock 测试；上线 IS_DEV=0 自动生效
+        // V-06：只用 REMOTE_ADDR（不可伪造头）。若上线部署在可信反代后面，
+        // 需在 nginx 配置 realip 模块把真实 IP 写回 REMOTE_ADDR，而不是在代码里信任 XFF
         if (!IS_DEV) {
-            $ip = \Phpcmf\Service::L('input')->ip_address();
+            $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+            if ($ip === '') {
+                return [0, '无法识别请求来源，提交失败', []];
+            }
             if ((int)$this->db->table('zy_lead')->where('ip', $ip)->where('inputtime >=', $now - 3600)->countAllResults() >= 5) {
                 return [0, '提交过于频繁，请一小时后再试', []];
             }
@@ -99,7 +104,7 @@ class Lead extends \Phpcmf\Model {
                 'follow_status' => self::WAIT,
                 'follow_note' => '',
                 'uid' => (int)($in['uid'] ?? 0),
-                'ip' => \Phpcmf\Service::L('input')->ip_address(),
+                'ip' => $_SERVER['REMOTE_ADDR'] ?? '', // V-06：只记录不可伪造的 REMOTE_ADDR
                 'inputtime' => $now,
                 'updatetime' => $now,
             ]);
@@ -191,6 +196,17 @@ class Lead extends \Phpcmf\Model {
         }
         if ((int)$lead['pay_status'] === self::PAY_PAID) {
             return [1, '邮费已支付（幂等跳过）'];
+        }
+
+        // V-05：桥接流水必须指向本记录 + 金额双向校验（同订单回调同标准）
+        if ((string)($paylog['mid'] ?? '') !== 'my-zybiz_lead_fee-'.(int)$leadId) {
+            log_message('error', 'Zybiz邮费回调mid不匹配 lead='.$leadId.' mid='.dr_safe_replace((string)($paylog['mid'] ?? '')));
+            return [0, '回调流水与寄样记录不匹配'];
+        }
+        $payValue = abs((float)($paylog['value'] ?? 0));
+        if ($payValue <= 0 || abs($payValue - (float)$lead['fee_amount']) > 0.001) {
+            log_message('error', 'Zybiz邮费回调金额不一致 lead='.$leadId.' paylog_value='.$payValue.' fee='.$lead['fee_amount']);
+            return [0, '回调金额与邮费不一致'];
         }
 
         $transId = (string)($paylog['result'] ?? '');

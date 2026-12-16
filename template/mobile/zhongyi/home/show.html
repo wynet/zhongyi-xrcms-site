@@ -52,8 +52,8 @@
     <div style="margin-bottom:12px;">
         <label style="display:block;font-size:13px;color:#6b7a90;margin-bottom:6px;">选择规格</label>
         <div id="zy-sku-list">
-            {if $zy_sku_rows}
             {php $zy_sku_rows = \Phpcmf\Service::M('product_sku', 'product')->get_by_product($id);}
+            {if $zy_sku_rows}
             {loop $zy_sku_rows $i $sku}
             <label class="m-sku-item">
                 <input type="radio" name="zy_sku" value="{$sku['id']}" data-price="{$sku['price']}" data-spec="{htmlspecialchars($sku['spec'])}" {if $i == 0}checked{/if}>
@@ -203,6 +203,11 @@
             body: body.toString()
         }).then(function (res) { return res.json(); }).then(function (data) {
             if (data.code === 1) {
+                try {
+                    if (data.data.order_sn && data.data.cancel_token) {
+                        sessionStorage.setItem('zytok_' + data.data.order_sn, data.data.cancel_token);
+                    }
+                } catch (e) {}
                 window.location.href = data.data.pay_url;
             } else {
                 showMsg(data.msg || '下单失败，请稍后重试');

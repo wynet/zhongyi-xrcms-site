@@ -45,6 +45,7 @@ class Pay_lib extends \Phpcmf\Model {
             return [1, '订单已存在，重新拉起收银台', [
                 'order_sn' => $order['order_sn'],
                 'pay_url' => PAY_URL.'index.php?s=pay&id='.(int)$order['pay_id'],
+                'cancel_token' => (string)$order['cancel_token'],
             ]];
         }
 
@@ -69,6 +70,7 @@ class Pay_lib extends \Phpcmf\Model {
             'order_sn' => $order['order_sn'],
             'pay_id' => (int)$rt['code'],
             'pay_url' => PAY_URL.'index.php?s=pay&id='.(int)$rt['code'],
+            'cancel_token' => (string)$order['cancel_token'],
         ]];
     }
 

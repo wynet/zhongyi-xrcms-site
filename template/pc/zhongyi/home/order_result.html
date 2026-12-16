@@ -31,6 +31,7 @@
 
         <div style="margin-top:32px;">
           <a href="/" style="display:inline-block;padding:10px 32px;background:#0a58ce;color:#fff;border-radius:4px;text-decoration:none;font-size:14px;">返回首页</a>
+          <button id="zy-cancel-btn" type="button" style="display:none;margin-left:12px;padding:10px 32px;background:#fff;color:#6b7a90;border:1px solid #d7dde6;border-radius:4px;font-size:14px;cursor:pointer;">取消订单</button>
         </div>
 
         {if $order['status'] == 0}
@@ -48,6 +49,27 @@
               })
               .catch(function(){});
           }, 3000);
+
+          // 取消订单：凭建单时下发的 cancel_token（V-04），无 token 不显示按钮
+          var btn = document.getElementById('zy-cancel-btn');
+          var token = '';
+          try { token = sessionStorage.getItem('zytok_' + sn) || ''; } catch (e) {}
+          if (token) {
+            btn.style.display = 'inline-block';
+            btn.addEventListener('click', function(){
+              if (!confirm('确定取消该订单吗？')) { return; }
+              btn.disabled = true;
+              var body = new URLSearchParams({ order_sn: sn, token: token });
+              fetch('/index.php?s=zybiz&c=order&m=cancel', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString()
+              }).then(function(r){ return r.json(); }).then(function(j){
+                if (j.code == 1) { location.reload(); }
+                else { alert(j.msg || '取消失败'); btn.disabled = false; }
+              }).catch(function(){ alert('网络异常'); btn.disabled = false; });
+            });
+          }
         })();
         </script>
         {/if}

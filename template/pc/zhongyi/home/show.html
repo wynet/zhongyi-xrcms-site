@@ -252,6 +252,11 @@
             body: body.toString()
         }).then(function (res) { return res.json(); }).then(function (data) {
             if (data.code === 1) {
+                try {
+                    if (data.data.order_sn && data.data.cancel_token) {
+                        sessionStorage.setItem('zytok_' + data.data.order_sn, data.data.cancel_token);
+                    }
+                } catch (e) {}
                 window.location.href = data.data.pay_url;
             } else {
                 msgEl.textContent = data.msg || '下单失败，请稍后重试';

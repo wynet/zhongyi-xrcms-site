@@ -25,12 +25,12 @@ class Order extends \Phpcmf\Common {
         }
 
         $in = \Phpcmf\Service::L('input');
+        // V-03：type/amount 不接受客户端传入（前台仅产品直购，金额服务端计价）
         $rt = \Phpcmf\Service::M('pay_lib', 'zybiz')->create_and_pay([
-            'type' => dr_safe_replace((string)$in->post('type')),
+            'type' => 'product',
             'product_id' => (int)$in->post('product_id'),
             'sku_id' => (int)$in->post('sku_id'),
-            'num' => max(1, (int)$in->post('num')),
-            'amount' => (float)$in->post('amount'),
+            'num' => (int)$in->post('num'),
             'contact_name' => (string)$in->post('contact_name'),
             'contact_phone' => (string)$in->post('contact_phone'),
             'client_request_id' => (string)$in->post('client_request_id'),
@@ -86,6 +86,7 @@ class Order extends \Phpcmf\Common {
         }
         $in = \Phpcmf\Service::L('input');
         $sn = (string)$in->post('order_sn');
+        $token = (string)$in->post('token');
         $order = $sn ? \Phpcmf\Service::M('order', 'zybiz')->find_by_sn($sn) : null;
         if (!$order) {
             $this->_json(0, '订单不存在');
@@ -93,7 +94,11 @@ class Order extends \Phpcmf\Common {
         if ((int)$order['status'] !== 0) {
             $this->_json(0, '仅待支付订单可取消');
         }
-        $rt = \Phpcmf\Service::M('order', 'zybiz')->cancel($order['id'], $this->uid !== null ? (int)$this->uid : null);
+        // V-04：游客订单取消必须凭建单时下发的 cancel_token（防枚举单号取消他人订单）
+        if ($token === '' || !hash_equals((string)$order['cancel_token'], $token)) {
+            $this->_json(0, '取消凭据无效');
+        }
+        $rt = \Phpcmf\Service::M('order', 'zybiz')->cancel($order['id'], $token, $this->uid !== null ? (int)$this->uid : null);
         $this->_json($rt ? 1 : 0, $rt ? '订单已取消' : '取消失败');
     }
 

@@ -33,7 +33,8 @@ class Member_ext extends \Phpcmf\Model {
 
         $row = $this->tb()->where('phone', $phone)->get()->getRowArray();
         if ($row) {
-            // 已有档案：补齐 member_id（入参优先，其次会员表 phone 匹配）/ name
+            // 已有档案：补齐 member_id（入参优先，其次会员表 phone 匹配）
+            // V-08：不再覆盖已有姓名，仅补空姓名（防止后来者改写客户档案称呼）
             $upd = [];
             if (!$row['member_id']) {
                 $mid = (int)$uid ?: (int)$this->db->table('member')->select('id')->where('phone', $phone)->get()->getRow('id');
@@ -41,7 +42,7 @@ class Member_ext extends \Phpcmf\Model {
                     $upd['member_id'] = $mid;
                 }
             }
-            if ($name !== '' && $row['name'] !== $name) {
+            if ($name !== '' && (string)$row['name'] === '') {
                 $upd['name'] = dr_safe_replace($name);
             }
             if ($upd) {
@@ -99,15 +100,17 @@ class Member_ext extends \Phpcmf\Model {
             return false;
         }
 
+        // V-10：原子 SQL 累计（read-then-update 在并发回调下会互相覆盖丢失计数）
+        $paytime = (int)$paytime;
+        $amount = round((float)$amount, 2);
         $ok = $this->tb()
             ->where('id', $ext['id'])
-            ->update([
-                'order_count' => (int)$ext['order_count'] + 1,
-                'total_amount' => round((float)$ext['total_amount'] + (float)$amount, 2),
-                'first_order_time' => $ext['first_order_time'] ?: $paytime,
-                'last_order_time' => $paytime,
-                'updatetime' => SYS_TIME,
-            ]);
+            ->set('order_count', 'order_count+1', false)
+            ->set('total_amount', 'total_amount+'.$amount, false)
+            ->set('first_order_time', 'IF(first_order_time=0,'.$paytime.',first_order_time)', false)
+            ->set('last_order_time', $paytime)
+            ->set('updatetime', SYS_TIME)
+            ->update();
         if ($ok) {
             $this->refresh_layer($phone);
         }
@@ -127,11 +130,12 @@ class Member_ext extends \Phpcmf\Model {
         if (!$ext) {
             return false;
         }
-        $this->tb()->where('id', $ext['id'])->update([
-            'form_count' => (int)$ext['form_count'] + 1,
-            'last_form_time' => SYS_TIME,
-            'updatetime' => SYS_TIME,
-        ]);
+        // V-10：原子 SQL 累计（并发提交下不丢计数）
+        $this->tb()->where('id', $ext['id'])
+            ->set('form_count', 'form_count+1', false)
+            ->set('last_form_time', SYS_TIME)
+            ->set('updatetime', SYS_TIME)
+            ->update();
         $this->refresh_layer($phone);
         return true;
     }

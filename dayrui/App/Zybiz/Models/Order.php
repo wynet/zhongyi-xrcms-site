@@ -60,15 +60,25 @@ class Order extends \Phpcmf\Model {
             return [false, 0, '该产品不可在线支付，请联系销售人员询价'];
         }
 
-        // 计价语义：有规格行走 sku.price，无规格行走 product.price
+        // 计价语义（V-01 修复）：是否有规格以 zy_product_sku 实际数据为准，
+        // 有规格产品必须传有效 sku_id（堵 sku_id=0 走 product.price 的低价绕过）
+        $skuCount = (int)$this->db->table('zy_product_sku')
+            ->where('product_id', (int)$productId)->countAllResults();
         $price = 0;
-        if ($skuId > 0) {
+        if ($skuCount > 0) {
+            if ($skuId <= 0) {
+                return [false, 0, '该产品有多个规格，请选择规格后购买'];
+            }
             $sku = $this->db->table('zy_product_sku')->where('id', (int)$skuId)->where('product_id', (int)$productId)->get()->getRowArray();
             if (!$sku) {
                 return [false, 0, '规格不存在'];
             }
             $price = (float)$sku['price'];
         } else {
+            // 无规格产品：拒绝携带 sku_id，防止错挂
+            if ($skuId > 0) {
+                return [false, 0, '该产品无规格选项，请直接购买'];
+            }
             $price = (float)$product['price'];
         }
 
@@ -86,11 +96,25 @@ class Order extends \Phpcmf\Model {
      */
     public function create($in) {
 
-        $type = in_array($in['type'] ?? '', [self::TYPE_PRODUCT, self::TYPE_FREIGHT]) ? $in['type'] : self::TYPE_PRODUCT;
+        // V-03：前台仅允许产品直购；sample_freight 运费单通道收口为内部专用（无前台入口）
+        if (($in['type'] ?? '') !== self::TYPE_PRODUCT) {
+            return [0, '不支持的订单类型', []];
+        }
+        $type = self::TYPE_PRODUCT;
         $productId = (int)($in['product_id'] ?? 0);
         $skuId = (int)($in['sku_id'] ?? 0);
-        $num = max(1, (int)($in['num'] ?? 1));
+        $num = max(1, min(999, (int)($in['num'] ?? 1))); // V-03：数量上限，防大额异常单
         $clientReqId = trim((string)($in['client_request_id'] ?? ''));
+
+        // V-03：联系方式服务端校验（客户端校验仅为体验，此处为准）
+        $contactName = trim((string)($in['contact_name'] ?? ''));
+        $contactPhone = trim((string)($in['contact_phone'] ?? ''));
+        if (mb_strlen($contactName) < 2 || mb_strlen($contactName) > 20) {
+            return [0, '请填写正确的联系人姓名（2-20字）', []];
+        }
+        if (!preg_match('/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/', $contactPhone)) {
+            return [0, '请填写正确的手机号', []];
+        }
 
         // 幂等：client_request_id 命中直接返回原订单
         if ($clientReqId !== '') {
@@ -100,37 +124,26 @@ class Order extends \Phpcmf\Model {
             }
         }
 
-        // 标准品直购必须带产品；寄样运费单不含产品（金额由业务侧定）
-        if ($type === self::TYPE_PRODUCT && !$productId) {
+        if (!$productId) {
             return [0, '缺少产品参数', []];
         }
 
-        if ($type === self::TYPE_PRODUCT) {
-            list($ok, $price, $msg) = $this->resolve_price($productId, $skuId);
-            if (!$ok) {
-                return [0, $msg, []];
-            }
-            $amount = round($price * $num, 2);
-        } else {
-            // 寄样运费单：金额由调用方按业务规则传入（固定小额），服务端再校验上限
-            $amount = round((float)($in['amount'] ?? 0), 2);
-            if ($amount <= 0 || $amount > 1000) {
-                return [0, '运费金额不规范', []];
-            }
+        list($ok, $price, $msg) = $this->resolve_price($productId, $skuId);
+        if (!$ok) {
+            return [0, $msg, []];
         }
+        $amount = round($price * $num, 2);
 
-        $title = '';
-        if ($type === self::TYPE_PRODUCT && $productId) {
-            $p = $this->db->table(SITE_ID.'_product')->where('id', $productId)->get()->getRowArray();
-            $title = $p ? '产品直购 - '.$p['title'] : '产品直购';
-        } else {
-            $title = '寄样快递费';
-        }
+        $p = $this->db->table(SITE_ID.'_product')->where('id', $productId)->get()->getRowArray();
+        $title = $p ? '产品直购 - '.$p['title'] : '产品直购';
 
         // 建单（order_sn 唯一索引兜底，冲突重试）
         $now = SYS_TIME;
         for ($i = 0; $i < 3; $i++) {
-            $orderSn = 'ZY'.date('YmdHis', $now).str_pad((string)random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+            // V-07：单号随机段加长到 8 位，降低枚举猜测风险
+            $orderSn = 'ZY'.date('YmdHis', $now).str_pad((string)random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
+            // V-04：取消凭据（游客无 uid 归属，取消须凭此 token）
+            $cancelToken = bin2hex(random_bytes(16));
             try {
                 $this->tb()->insert([
                     'order_sn' => $orderSn,
@@ -142,13 +155,14 @@ class Order extends \Phpcmf\Model {
                     'num' => $num,
                     'amount' => $amount,
                     'title' => $title,
-                    'contact_name' => dr_safe_replace((string)($in['contact_name'] ?? '')),
-                    'contact_phone' => dr_safe_replace((string)($in['contact_phone'] ?? '')),
+                    'contact_name' => dr_safe_replace($contactName),
+                    'contact_phone' => dr_safe_replace($contactPhone),
                     'status' => self::WAIT_PAY,
                     'pay_id' => 0,
                     'transaction_id' => '',
                     // 空幂等键存 NULL：MySQL 唯一索引允许多个 NULL，空串会互相冲突
                     'client_request_id' => $clientReqId !== '' ? $clientReqId : null,
+                    'cancel_token' => $cancelToken,
                     'inputtime' => $now,
                     'paytime' => 0,
                     'updatetime' => $now,
@@ -187,33 +201,55 @@ class Order extends \Phpcmf\Model {
         $payId = (int)($paylog['id'] ?? 0);
         $outTradeNo = $order['order_sn'];
 
-        // 金额一致性校验（对账口径：回调金额必须等于订单应付金额）
-        if (isset($paylog['value']) && abs((float)$paylog['value']) - (float)$order['amount'] > 0.001) {
-            log_message('error', 'Zybiz回调金额不一致 order='.$outTradeNo.' paylog_value='.abs((float)$paylog['value']).' amount='.$order['amount']);
+        // V-05a：桥接流水必须指向本订单（防错单/伪造桥接参数）
+        if ((string)($paylog['mid'] ?? '') !== 'my-zybiz_pay_order-'.$orderId) {
+            log_message('error', 'Zybiz回调mid不匹配 order='.$outTradeNo.' mid='.dr_safe_replace((string)($paylog['mid'] ?? '')));
+            return [0, '回调流水与订单不匹配', []];
+        }
+
+        // V-05b：金额双向校验（多付/少付都拦，等值才放行）
+        $payValue = abs((float)($paylog['value'] ?? 0));
+        if ($payValue <= 0 || abs($payValue - (float)$order['amount']) > 0.001) {
+            log_message('error', 'Zybiz回调金额不一致 order='.$outTradeNo.' paylog_value='.$payValue.' amount='.$order['amount']);
             return [0, '回调金额与订单不一致', []];
         }
 
-        // 幂等层①：notify log 唯一索引，重复回调插入失败即视为已处理
+        // V-02 修复：notify log + 状态翻转 + 档案累计收进同一事务。
+        // 任一环节失败即整体回滚并返回失败 → 官方收银台会对微信返回失败 → 微信重试回调，
+        // 从机制上杜绝「日志已落但订单没翻」（掉单）。
+        $this->db->transStart();
+        $dup = false;
+        $dbErr = null;
         try {
             $this->db->table('my_pay_notify_log')->insert([
                 'pay_id' => $payId,
                 'out_trade_no' => $outTradeNo,
                 'transaction_id' => $transactionId,
                 'order_sn' => $order['order_sn'],
-                'amount' => abs((float)($paylog['value'] ?? $order['amount'])),
+                'amount' => $payValue,
                 'raw' => json_encode($paylog, JSON_UNESCAPED_UNICODE),
                 'inputtime' => SYS_TIME,
             ]);
         } catch (\Throwable $e) {
-            // 唯一索引(out_trade_no+transaction_id)冲突 → 重复回调，直接确认幂等
-            return [1, '重复回调已忽略（幂等命中）', ['order_sn' => $order['order_sn'], 'idempotent' => 1]];
+            // 只认唯一索引冲突为「重复回调」，其余异常按失败处理
+            if (self::_is_duplicate_key($e)) {
+                $dup = true;
+            } else {
+                $dbErr = $e;
+            }
+        }
+        if ($dup || $dbErr) {
+            $this->db->transComplete(); // 回滚（事务内无其他写入）
+            if ($dup) {
+                return $this->_idempotent_reply($orderId, $outTradeNo);
+            }
+            log_message('error', 'Zybiz回调日志写入异常(已回滚) order='.$outTradeNo.' : '.$dbErr->getMessage());
+            return [0, '回调处理异常，请稍后重试', []];
         }
 
-        // 幂等层② + 会员档案累计（FR-MEMBER-02）：事务内原子完成
+        // 幂等层②：条件翻转（重复回调/并发下 affectedRows=0）
         // 累计仅在「本次翻转成功」时执行——同单二次回调（不同 transaction_id）
         // 虽能过幂等层①，但翻转 affectedRows=0，不会重复累计
-        $this->db->transStart();
-
         $this->tb()
             ->where('id', $orderId)
             ->where('status', self::WAIT_PAY)
@@ -225,9 +261,6 @@ class Order extends \Phpcmf\Model {
                 'updatetime' => SYS_TIME,
             ]);
         $flipped = (bool)$this->db->affectedRows();
-        if (!$flipped) {
-            log_message('error', 'Zybiz订单翻转失败（可能已翻转） order='.$outTradeNo);
-        }
 
         // 会员档案累计：手机号唯一归并，游客建档待归并（T2-10）
         if ($flipped) {
@@ -242,12 +275,54 @@ class Order extends \Phpcmf\Model {
 
         $this->db->transComplete();
         if ($this->db->transStatus() === false) {
-            log_message('error', 'Zybiz回调事务失败 order='.$outTradeNo);
+            // 整体回滚（含 notify log）→ 官方重试回调，不会掉单
+            log_message('error', 'Zybiz回调事务失败(已回滚，待官方重试) order='.$outTradeNo);
+            return [0, '订单状态更新失败', []];
+        }
+
+        if (!$flipped) {
+            // V-02/V-04：翻转 0 行时按订单真实状态决定语义，不再一律返回成功
+            $cur = $this->find_by_id($orderId);
+            $st = (int)($cur['status'] ?? -1);
+            if (in_array($st, [self::PAYED, self::SHIPPED, self::COMPLETED], true)) {
+                return [1, '订单此前已支付（幂等命中）', ['order_sn' => $outTradeNo, 'idempotent' => 1]];
+            }
+            if ($st === self::CANCELED) {
+                // 已取消单收到回调 = 钱已收但订单无效 → 留痕 + 告警，人工走退款
+                log_message('error', 'Zybiz已取消订单收到支付回调，需人工退款 order='.$outTradeNo.' trans='.$transactionId.' value='.$payValue);
+                return [1, '订单已取消但收到回调，已记录待人工退款', ['order_sn' => $outTradeNo, 'refund_pending' => 1]];
+            }
+            if ($st === self::REFUNDED) {
+                log_message('error', 'Zybiz已退款订单收到重复回调 order='.$outTradeNo.' trans='.$transactionId);
+                return [1, '订单已退款（幂等忽略）', ['order_sn' => $outTradeNo, 'idempotent' => 1]];
+            }
+            // 仍处于 WAIT_PAY 却翻转失败（罕见：锁冲突无异常）→ 返回失败让官方重试
+            log_message('error', 'Zybiz订单翻转异常(仍待支付) order='.$outTradeNo);
             return [0, '订单状态更新失败', []];
         }
 
         log_message('debug', 'Zybiz订单已支付 order='.$outTradeNo.' pay_id='.$payId.' trans='.$transactionId);
-        return [1, '订单已支付', ['order_sn' => $order['order_sn'], 'idempotent' => 0]];
+        return [1, '订单已支付', ['order_sn' => $outTradeNo, 'idempotent' => 0]];
+    }
+
+    /** 唯一索引冲突判定（仅 1062 视为幂等命中） */
+    protected function _is_duplicate_key($e) {
+        $m = (string)$e->getMessage();
+        return strpos($m, '1062') !== false || stripos($m, 'Duplicate entry') !== false;
+    }
+
+    /**
+     * 幂等命中时的回复：回查订单真实状态，确认已支付才返回成功；
+     * 状态异常（历史掉单）则返回失败并告警
+     */
+    protected function _idempotent_reply($orderId, $outTradeNo) {
+        $cur = $this->find_by_id($orderId);
+        $st = (int)($cur['status'] ?? -1);
+        if (in_array($st, [self::PAYED, self::SHIPPED, self::COMPLETED], true)) {
+            return [1, '重复回调已忽略（幂等命中）', ['order_sn' => $outTradeNo, 'idempotent' => 1]];
+        }
+        log_message('error', 'Zybiz回调重复但订单未处于已支付态，需人工核对 order='.$outTradeNo.' status='.$st);
+        return [0, '重复回调但订单状态异常，需人工核对', []];
     }
 
     /**
@@ -283,14 +358,23 @@ class Order extends \Phpcmf\Model {
     }
 
     /**
-     * 用户取消待支付订单（仅 WAIT_PAY 可取消）
+     * 取消待支付订单（仅 WAIT_PAY 可取消）
+     * V-04：游客订单 uid 恒为 0 无法区分归属，取消必须凭建单时下发的 cancel_token
      */
-    public function cancel($orderId, $uid = null) {
-        $q = $this->tb()->where('id', (int)$orderId)->where('status', self::WAIT_PAY);
-        if ($uid !== null) {
+    public function cancel($orderId, $token, $uid = null) {
+        $token = (string)$token;
+        if ($token === '') {
+            return false;
+        }
+        $q = $this->tb()
+            ->where('id', (int)$orderId)
+            ->where('status', self::WAIT_PAY)
+            ->where('cancel_token', $token);
+        if ($uid !== null && (int)$uid > 0) {
             $q->where('uid', (int)$uid);
         }
-        return $q->update(['status' => self::CANCELED, 'updatetime' => SYS_TIME]);
+        $q->update(['status' => self::CANCELED, 'updatetime' => SYS_TIME]);
+        return (bool)$this->db->affectedRows();
     }
 
     /* ================= 后台状态流转（T2-09 / ADM-03） =================
