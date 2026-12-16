@@ -21,7 +21,7 @@ class Member_ext extends \Phpcmf\Model {
 
     /**
      * 按手机号归并取档案，不存在则建档（FR-MEMBER-01）
-     * member_id 归并优先级：入参 uid > member 表 phone 匹配 > 0（游客待归并）
+     * member_id 归并优先级：手机号验证过的 uid > member 表 phone 匹配 > 0（游客待归并）
      * @return array 档案行
      */
     public function find_or_create_by_phone($phone, $uid = 0, $name = '') {
@@ -33,11 +33,11 @@ class Member_ext extends \Phpcmf\Model {
 
         $row = $this->tb()->where('phone', $phone)->get()->getRowArray();
         if ($row) {
-            // 已有档案：补齐 member_id（入参优先，其次会员表 phone 匹配）
+            // 已有档案：补齐 member_id（仅补空，已绑定的不改动）
             // V-08：不再覆盖已有姓名，仅补空姓名（防止后来者改写客户档案称呼）
             $upd = [];
             if (!$row['member_id']) {
-                $mid = (int)$uid ?: (int)$this->db->table('member')->select('id')->where('phone', $phone)->get()->getRow('id');
+                $mid = $this->_resolve_member_id($phone, $uid);
                 if ($mid) {
                     $upd['member_id'] = $mid;
                 }
@@ -53,14 +53,12 @@ class Member_ext extends \Phpcmf\Model {
             return $row;
         }
 
-        // 新建档：尝试会员表 phone 匹配
-        if (!$uid) {
-            $uid = (int)$this->db->table('member')->select('id')->where('phone', $phone)->get()->getRow('id');
-        }
+        // 新建档：解析会员绑定（V-08：不再直接信任入参 uid，须经手机号验证）
+        $mid = $this->_resolve_member_id($phone, $uid);
 
         try {
             $this->tb()->insert([
-                'member_id' => (int)$uid,
+                'member_id' => $mid,
                 'phone' => $phone,
                 'name' => dr_safe_replace((string)$name),
                 'order_count' => 0,
@@ -79,6 +77,17 @@ class Member_ext extends \Phpcmf\Model {
             // 唯一索引冲突 → 并发建档，回读
             return $this->tb()->where('phone', $phone)->get()->getRowArray() ?: [];
         }
+    }
+
+    /** V-08 复核：member_id 绑定须经手机号验证——uid 仅在其会员表 phone 与档案 phone 一致时采用；否则按手机号匹配会员 */
+    protected function _resolve_member_id($phone, $uid = 0) {
+        if ((int)$uid > 0) {
+            $mphone = (string)$this->db->table('member')->select('phone')->where('id', (int)$uid)->get()->getRow('phone');
+            if ($mphone === $phone) {
+                return (int)$uid;
+            }
+        }
+        return (int)$this->db->table('member')->select('id')->where('phone', $phone)->get()->getRow('id');
     }
 
     /**
@@ -102,7 +111,7 @@ class Member_ext extends \Phpcmf\Model {
 
         // V-10：原子 SQL 累计（read-then-update 在并发回调下会互相覆盖丢失计数）
         $paytime = (int)$paytime;
-        $amount = round((float)$amount, 2);
+        $amount = number_format(round((float)$amount, 2), 2, '.', '');
         $ok = $this->tb()
             ->where('id', $ext['id'])
             ->set('order_count', 'order_count+1', false)

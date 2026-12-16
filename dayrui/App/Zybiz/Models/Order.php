@@ -103,7 +103,11 @@ class Order extends \Phpcmf\Model {
         $type = self::TYPE_PRODUCT;
         $productId = (int)($in['product_id'] ?? 0);
         $skuId = (int)($in['sku_id'] ?? 0);
-        $num = max(1, min(999, (int)($in['num'] ?? 1))); // V-03：数量上限，防大额异常单
+        $num = (int)($in['num'] ?? 1);
+        // 复核 2.4-1：超限直接报错而非静默钳制（避免前端显示金额与实际订单不一致）
+        if ($num < 1 || $num > 999) {
+            return [0, '购买数量超出上限（1-999）', []];
+        }
         $clientReqId = trim((string)($in['client_request_id'] ?? ''));
 
         // V-03：联系方式服务端校验（客户端校验仅为体验，此处为准）
@@ -221,7 +225,10 @@ class Order extends \Phpcmf\Model {
         $dup = false;
         $dbErr = null;
         try {
-            $this->db->table('my_pay_notify_log')->insert([
+            // 本机框架实测（复核 2.1）：事务内唯一键冲突会抛 DatabaseException，catch 生效；
+            // 双保险：部分 CI4 版本 query() 失败不抛异常只置 transStatus=false，
+            // 故同时检查返回值 resultID（失败时为 false），两种框架行为都覆盖。
+            $res = $this->db->table('my_pay_notify_log')->insert([
                 'pay_id' => $payId,
                 'out_trade_no' => $outTradeNo,
                 'transaction_id' => $transactionId,
@@ -230,6 +237,16 @@ class Order extends \Phpcmf\Model {
                 'raw' => json_encode($paylog, JSON_UNESCAPED_UNICODE),
                 'inputtime' => SYS_TIME,
             ]);
+            if ($res === false || (is_object($res) && $res->resultID === false)) {
+                // 未抛异常但插入失败 → 按 error code 区分幂等/异常
+                $err = $this->db->error();
+                $errCode = (int)($err['code'] ?? 0);
+                if ($errCode === 1062) {
+                    $dup = true;
+                } elseif ($errCode !== 0) {
+                    $dbErr = new \RuntimeException('DB err '.$errCode.': '.$err['message']);
+                }
+            }
         } catch (\Throwable $e) {
             // 只认唯一索引冲突为「重复回调」，其余异常按失败处理
             if (self::_is_duplicate_key($e)) {
@@ -288,7 +305,12 @@ class Order extends \Phpcmf\Model {
                 return [1, '订单此前已支付（幂等命中）', ['order_sn' => $outTradeNo, 'idempotent' => 1]];
             }
             if ($st === self::CANCELED) {
-                // 已取消单收到回调 = 钱已收但订单无效 → 留痕 + 告警，人工走退款
+                // 已取消单收到回调 = 钱已收但订单无效 → 落库标记待退款 + 告警，人工走退款
+                // 复核 2.2：refund_pending 落库，后台订单可识别并直接标记退款
+                $this->tb()->where('id', $orderId)->update([
+                    'refund_pending' => 1,
+                    'updatetime' => SYS_TIME,
+                ]);
                 log_message('error', 'Zybiz已取消订单收到支付回调，需人工退款 order='.$outTradeNo.' trans='.$transactionId.' value='.$payValue);
                 return [1, '订单已取消但收到回调，已记录待人工退款', ['order_sn' => $outTradeNo, 'refund_pending' => 1]];
             }
@@ -418,18 +440,30 @@ class Order extends \Phpcmf\Model {
 
     /**
      * 退款标记：PAYED/SHIPPED → REFUNDED
+     * 复核 2.2：CANCELED 且已收款（refund_pending=1，支付回调晚于取消到达）也允许标记退款
      * 实际资金退回在微信商户后台操作（ADM-03），此处仅后台同步状态留痕
      */
     public function refund($orderId, $note = '') {
         $order = $this->find_by_id($orderId);
-        if (!$order || !in_array((int)$order['status'], [self::PAYED, self::SHIPPED], true)) {
+        if (!$order) {
+            return [0, '订单不存在', []];
+        }
+        $st = (int)$order['status'];
+        $okSet = [self::PAYED, self::SHIPPED];
+        if ($st === self::CANCELED) {
+            if (!(int)$order['refund_pending']) {
+                return [0, '退款失败：该订单未收款，无需退款', []];
+            }
+            $okSet[] = self::CANCELED; // 已取消但已收款 → 允许标记退款
+        } elseif (!in_array($st, $okSet, true)) {
             return [0, '退款失败：仅「已支付/已发货」订单可退款', []];
         }
         $this->tb()
             ->where('id', (int)$orderId)
-            ->whereIn('status', [self::PAYED, self::SHIPPED])
+            ->whereIn('status', $okSet)
             ->update([
                 'status' => self::REFUNDED,
+                'refund_pending' => 0,
                 'updatetime' => SYS_TIME,
             ]);
         if (!$this->db->affectedRows()) {
