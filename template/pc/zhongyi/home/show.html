@@ -36,12 +36,29 @@
         </div>
 
         {php $zy_skus = dr_string2array($sku_specs);}
-        {if $payable}{php $zy_sku_rows = \Phpcmf\Service::M('product_sku', 'product')->get_by_product($id);}{/if}
-        {if $zy_skus}
+        {php $zy_sku_rows = \Phpcmf\Service::M('product_sku', 'product')->get_by_product($id);}
+        {if $zy_sku_rows || $zy_skus}
         <div class="zy-sec-block">
             <h3>规格与售价</h3>
             <table class="zy-spec-table">
                 <tr><th>规格</th><th>售价</th><th>操作</th></tr>
+                {if $zy_sku_rows}
+                <!-- B-08：可购产品规格以子表 zy_product_sku 为准（与购买面板同源） -->
+                {loop $zy_sku_rows $sku}
+                <tr>
+                    <td>{htmlspecialchars($sku['spec'])}</td>
+                    <td>{if $payable}¥{floatval($sku['price'])}{else}询价{/if}</td>
+                    <td>
+                        {if $payable}
+                        <a class="zy-btn-quote zy-buy-spec" style="padding:5px 14px;font-size:12px;" href="javascript:;" data-spec="{htmlspecialchars($sku['spec'])}">购买</a>
+                        {else}
+                        <a class="zy-btn-quote" style="padding:5px 14px;font-size:12px;" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">询价</a>
+                        {/if}
+                    </td>
+                </tr>
+                {/loop}
+                {else}
+                <!-- B-08：子表无数据时回退主表 JSON（历史未同步产品），仅展示 -->
                 {loop $zy_skus $row}
                 <tr>
                     <td>{htmlspecialchars($row['1'])}</td>
@@ -55,6 +72,7 @@
                     </td>
                 </tr>
                 {/loop}
+                {/if}
             </table>
         </div>
         {/if}

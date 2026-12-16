@@ -5,6 +5,28 @@
  *
  */
 
+/**
+ * N-5：钩子日志统一写入（LOCK_EX 防并发穿插 + try/catch 隔离 + 按日轮转）
+ * 文件：cache/zy_sku_sync_YYYYMMDD.log，7 天前的自动清理
+ */
+if (!function_exists('zy_hook_log')) {
+    function zy_hook_log($line) {
+        try {
+            $dir = ROOTPATH . 'cache/';
+            $file = $dir . 'zy_sku_sync_' . date('Ymd') . '.log';
+            file_put_contents($file, date('Y-m-d H:i:s') . ' ' . $line . PHP_EOL, FILE_APPEND | LOCK_EX);
+            // 轮转：清理 7 天前的日志（低频写入，直接 glob 扫）
+            foreach (glob($dir . 'zy_sku_sync_*.log') ?: [] as $old) {
+                if (strlen(basename($old)) === strlen('zy_sku_sync_20260101.log') && basename($old) < 'zy_sku_sync_' . date('Ymd', SYS_TIME - 86400 * 7)) {
+                    @unlink($old);
+                }
+            }
+        } catch (\Throwable $e) {
+            // 日志失败不影响业务
+        }
+    }
+}
+
 /*
 \Phpcmf\Hooks::on('cms_init', function() {
     // cms 初始化后的运行
@@ -33,13 +55,12 @@
         return;
     }
     $rt = \Phpcmf\Service::M('product_sku', 'product')->sync_from_ftable($id, $data[1]['sku_specs'] ?? '');
-    $log = date('Y-m-d H:i:s')
-        . ' product_id=' . $id
+    $log = ' product_id=' . $id
         . ' code=' . $rt['code']
         . ' msg=' . $rt['msg']
         . ' detail=' . json_encode($rt['data'] ?? [], JSON_UNESCAPED_UNICODE)
         . PHP_EOL;
-    file_put_contents(ROOTPATH . 'cache/zy_sku_sync.log', $log, FILE_APPEND);
+    zy_hook_log($log);
 });
 
 /**
@@ -66,10 +87,9 @@
     }
     $m = \Phpcmf\Service::M('product_sku', 'product');
     $m->delete_by_product($id);
-    $log = date('Y-m-d H:i:s')
-        . ' product_id=' . $id
+    $log = ' product_id=' . $id
         . ' action=recycle'
         . ' msg=sku_subtable_cleared'
         . PHP_EOL;
-    file_put_contents(ROOTPATH . 'cache/zy_sku_sync.log', $log, FILE_APPEND);
+    zy_hook_log($log);
 });

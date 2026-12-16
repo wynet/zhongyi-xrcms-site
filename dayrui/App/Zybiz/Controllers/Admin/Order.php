@@ -103,10 +103,14 @@ class Order extends \Phpcmf\Common {
         $this->_json((int)$rt[0], $rt[1]);
     }
 
-    /** 退款标记 */
+    /** 退款标记（B-03：备注+操作人一并落库留痕） */
     public function refund() {
         $id = (int)\Phpcmf\Service::L('input')->post('id');
-        $rt = \Phpcmf\Service::M('order', 'zybiz')->refund($id, (string)\Phpcmf\Service::L('input')->post('note'));
+        $rt = \Phpcmf\Service::M('order', 'zybiz')->refund(
+            $id,
+            (string)\Phpcmf\Service::L('input')->post('note'),
+            (string)($this->member['username'] ?? '')
+        );
         $this->_json((int)$rt[0], $rt[1]);
     }
 

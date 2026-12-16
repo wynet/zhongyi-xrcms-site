@@ -84,7 +84,7 @@
                     {else}<span style="color:#999">—</span>{/if}
                 </td>
                 <td>
-                    {php $zy_ext = \Phpcmf\Service::M('member_ext', 'zybiz')->by_phone($t['phone']);}
+                    {php $zy_ext = isset($extMap[$t['phone']]) ? $extMap[$t['phone']] : null;}
                     {if $zy_ext}<span style="color:#2e7d32">{$zy_ext.order_count}单 ¥{$zy_ext.total_amount}</span>
                     {else}<span style="color:#999">新客</span>{/if}
                 </td>

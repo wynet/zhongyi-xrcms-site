@@ -55,6 +55,15 @@ class Admin_lead extends \Phpcmf\Common {
         // 通知失败待重试数
         $notifyFail = $M->db->table('zy_notify_log')->where('status', 0)->countAllResults();
 
+        // O-01：批量取客户档案（替代模板逐行 by_phone 的 N+1 查询）
+        $extMap = [];
+        $extPhones = array_values(array_unique(array_filter(array_column($list, 'phone'))));
+        if ($extPhones) {
+            foreach ($M->db->table('zy_member_ext')->whereIn('phone', $extPhones)->get()->getResultArray() as $e) {
+                $extMap[$e['phone']] = $e;
+            }
+        }
+
         $statusCount = [];
         foreach ($M->db->table('zy_lead')->select('follow_status, COUNT(*) c')->groupBy('follow_status')->get()->getResultArray() as $r) {
             $statusCount[(int)$r['follow_status']] = (int)$r['c'];
@@ -74,6 +83,7 @@ class Admin_lead extends \Phpcmf\Common {
             'keyword' => $keyword,
             'statusCount' => $statusCount,
             'notifyFail' => $notifyFail,
+            'extMap' => $extMap,
         ]);
         \Phpcmf\Service::V()->display('lead_list.html');
     }

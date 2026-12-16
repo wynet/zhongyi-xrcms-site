@@ -127,6 +127,27 @@ class Member_ext extends \Phpcmf\Model {
     }
 
     /**
+     * N-2：退款回冲画像（原子扣减，不为负）
+     * 口径与客户详情一致：退款单不计入成交（detail() 排除已退款单）
+     * 仅对支付成功时已累计过的单回冲（CANCELED+回调单未累计过，refund() 已区分）
+     */
+    public function revoke_order($phone, $amount) {
+        $phone = dr_safe_replace((string)$phone);
+        $amount = number_format(round((float)$amount, 2), 2, '.', '');
+        if ($phone === '' || (float)$amount <= 0) {
+            return false;
+        }
+        $this->tb()
+            ->where('phone', $phone)
+            ->set('order_count', 'GREATEST(order_count-1, 0)', false)
+            ->set('total_amount', 'GREATEST(total_amount-'.$amount.', 0)', false)
+            ->set('updatetime', SYS_TIME)
+            ->update();
+        $this->refresh_layer($phone);
+        return true;
+    }
+
+    /**
      * 表单线索回写（FR-MEMBER-01/02，T2-07 表单钩子调用）
      * 同手机号归并建档 + 累计咨询次数 + 更新最近表单时间 + 刷新分层（T3）
      */
@@ -212,22 +233,7 @@ class Member_ext extends \Phpcmf\Model {
         return $labels;
     }
 
-    /** 客户档案列表（后台 T3）：分层/关键词筛选 */
-    public function list_ext($where = [], $page = 1, $size = 20) {
-        $db = $this->tb();
-        if (!empty($where['layer'])) {
-            $db->where('rfm_layer', $where['layer']);
-        }
-        if (!empty($where['keyword'])) {
-            $db->groupStart()
-                ->like('phone', $where['keyword'])
-                ->orLike('name', $where['keyword'])
-                ->groupEnd();
-        }
-        $total = $db->countAllResults(false);
-        $list = $db->orderBy('updatetime', 'desc')->limit($size, ($page - 1) * $size)->get()->getResultArray();
-        return [$total, $list];
-    }
+    /** O-13：list_ext 已删（无引用死方法；后台列表控制器自行分页） */
 
     /** 客户详情：档案 + 订单历史 + 咨询历史 */
     public function detail($phone) {
@@ -249,10 +255,7 @@ class Member_ext extends \Phpcmf\Model {
         ];
     }
 
-    /** 按 member_id 取档案 */
-    public function by_member($memberId) {
-        return $this->tb()->where('member_id', (int)$memberId)->get()->getRowArray();
-    }
+    /** O-13：by_member 已删（无引用死方法；档案归并统一走 phone） */
 
     /** 按 phone 取档案 */
     public function by_phone($phone) {

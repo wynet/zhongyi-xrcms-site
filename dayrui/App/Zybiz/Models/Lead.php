@@ -82,8 +82,12 @@ class Lead extends \Phpcmf\Model {
             if ((int)$this->db->table('zy_lead')->where('ip', $ip)->where('inputtime >=', $now - 3600)->countAllResults() >= 5) {
                 return [0, '提交过于频繁，请一小时后再试', []];
             }
-            $lastPhone = $this->db->table('zy_lead')->select('inputtime')->where('phone', $phone)->orderBy('inputtime', 'desc')->limit(1)->get()->getRowArray();
+            $lastPhone = $this->db->table('zy_lead')->where('phone', $phone)->orderBy('inputtime', 'desc')->limit(1)->get()->getRowArray();
             if ($lastPhone && (int)$lastPhone['inputtime'] > $now - 600) {
+                // B-04：刚提交的是「寄样待付邮费」线索 → 不拦截，重拉收银台（否则线索卡死且无法重试）
+                if ((int)$lastPhone['pay_status'] === self::PAY_WAIT && (float)$lastPhone['fee_amount'] > 0) {
+                    return $this->_resume_fee_payment($lastPhone, (int)($in['uid'] ?? 0));
+                }
                 return [0, '该手机号刚刚已提交，我们会尽快联系您，请勿重复提交', []];
             }
         }
@@ -150,8 +154,9 @@ class Lead extends \Phpcmf\Model {
                 'title' => '寄样邮费 - '.$name.' '.$phone,
             ]);
             if (!$rt['code']) {
-                return [1, '提交成功，收银台拉起失败，请联系客服处理', [
-                    'id' => $leadId, 'pay_url' => '', 'notify' => $notify,
+                // N-3：pay_failed 标记，前端据此恢复提交按钮并提示重试
+                return [1, '提交成功，收银台拉起失败，请稍后重试或联系客服处理', [
+                    'id' => $leadId, 'pay_url' => '', 'pay_failed' => 1, 'notify' => $notify,
                 ]];
             }
             $this->tb()->where('id', $leadId)->update([
@@ -167,6 +172,49 @@ class Lead extends \Phpcmf\Model {
         }
 
         return [1, '提交成功，我们会尽快联系您', ['id' => $leadId, 'notify' => $notify]];
+    }
+
+    /**
+     * B-04：待付寄样线索重拉收银台（pay_id 已有则复用原流水；无则重新发起）
+     * N-3：拉起失败返回 pay_failed 标记，前端据此恢复提交按钮
+     */
+    protected function _resume_fee_payment($lead, $uid = 0) {
+        $leadId = (int)$lead['id'];
+        $fee = (float)$lead['fee_amount'];
+
+        if ((int)$lead['pay_id'] > 0) {
+            return [1, '该手机号刚提交过，请继续支付寄样邮费 ¥'.number_format($fee, 2), [
+                'id' => $leadId,
+                'pay_url' => PAY_URL.'index.php?s=pay&id='.(int)$lead['pay_id'],
+                'fee' => $fee,
+                'resume' => 1,
+            ]];
+        }
+
+        $rt = \Phpcmf\Service::M('Pay', 'pay')->post([
+            'mark' => \Phpcmf\Service::M('lead_fee', 'zybiz')->mid($leadId),
+            'uid' => $uid,
+            'username' => '',
+            'type' => 'weixin',
+            'url' => dr_url('zybiz/lead/index', ['type' => 'sample', 'paid' => 1, 'id' => $leadId]),
+            'money' => $fee,
+            'title' => '寄样邮费 - '.$lead['name'].' '.$lead['phone'],
+        ]);
+        if (!$rt['code']) {
+            return [1, '提交成功，收银台拉起失败，请稍后重试或联系客服', [
+                'id' => $leadId, 'pay_url' => '', 'pay_failed' => 1, 'resume' => 1,
+            ]];
+        }
+        $this->tb()->where('id', $leadId)->update([
+            'pay_id' => (int)$rt['code'],
+            'updatetime' => SYS_TIME,
+        ]);
+        return [1, '请继续支付寄样邮费 ¥'.number_format($fee, 2), [
+            'id' => $leadId,
+            'pay_url' => PAY_URL.'index.php?s=pay&id='.(int)$rt['code'],
+            'fee' => $fee,
+            'resume' => 1,
+        ]];
     }
 
     /** 寄样邮费（config/custom.php zy_sample_fee，默认 10 元） */

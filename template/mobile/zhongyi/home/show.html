@@ -30,17 +30,29 @@
 </div>
 
 {php $zy_skus = dr_string2array($sku_specs);}
-{if $zy_skus}
+{php $zy_sku_rows = \Phpcmf\Service::M('product_sku', 'product')->get_by_product($id);}
+{if $zy_sku_rows || $zy_skus}
 <div class="m-sec">
     <h3 style="font-size:15px;color:#17325c;margin:0 0 8px;">规格与售价</h3>
     <table class="m-table">
         <tr><th>规格</th><th>售价</th></tr>
+        {if $zy_sku_rows}
+        <!-- B-08：可购产品规格以子表 zy_product_sku 为准（与购买面板同源） -->
+        {loop $zy_sku_rows $sku}
+        <tr>
+            <td>{htmlspecialchars($sku['spec'])}</td>
+            <td>{if $payable}¥{floatval($sku['price'])}{else}询价{/if}</td>
+        </tr>
+        {/loop}
+        {else}
+        <!-- B-08：子表无数据时回退主表 JSON（历史未同步产品），仅展示 -->
         {loop $zy_skus $row}
         <tr>
             <td>{htmlspecialchars($row['1'])}</td>
             <td>{if $payable}¥{floatval($row['2'])}{else}询价{/if}</td>
         </tr>
         {/loop}
+        {/if}
     </table>
 </div>
 {/if}

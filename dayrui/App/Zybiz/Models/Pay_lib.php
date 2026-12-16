@@ -39,8 +39,30 @@ class Pay_lib extends \Phpcmf\Model {
             return [0, $msg, []];
         }
         $order = $data['order'];
+        $orderStatusM = '\Phpcmf\Model\Zybiz\Order';
+        $status = (int)$order['status'];
 
-        // 已有 pay_id 的待支付单（重新拉起支付）
+        // N-1：非待支付单一律不再拉起收银台（防重复支付/已取消单复活）
+        if ($status !== $orderStatusM::WAIT_PAY) {
+            if (in_array($status, [$orderStatusM::PAYED, $orderStatusM::SHIPPED, $orderStatusM::COMPLETED], true)) {
+                return [1, '订单已支付，无需再次支付', [
+                    'order_sn' => $order['order_sn'],
+                    'pay_url' => dr_url('zybiz/order/result', ['sn' => $order['order_sn']]), // 指向结果页
+                    'idempotent' => 1,
+                ]];
+            }
+            if ($status === $orderStatusM::REFUNDED) {
+                return [1, '订单已退款', [
+                    'order_sn' => $order['order_sn'],
+                    'pay_url' => dr_url('zybiz/order/result', ['sn' => $order['order_sn']]),
+                    'idempotent' => 1,
+                ]];
+            }
+            // CANCELED：取消单不允许支付（若已收款会由 mark_paid 落 refund_pending 走人工退款）
+            return [0, '订单已取消，请重新下单', ['order_sn' => $order['order_sn']]];
+        }
+
+        // 待支付单已有 pay_id：重新拉起收银台
         if ((int)$order['pay_id'] > 0) {
             return [1, '订单已存在，重新拉起收银台', [
                 'order_sn' => $order['order_sn'],

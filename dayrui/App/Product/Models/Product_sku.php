@@ -36,79 +36,7 @@ class Product_sku extends \Phpcmf\Model {
         return $builder->get()->getResultArray();
     }
 
-    /**
-     * 取单个规格
-     */
-    public function get_one($id) {
-        $id = (int) $id;
-        if ($id <= 0) {
-            return null;
-        }
-        return $this->table_obj()->where('id', $id)->get()->getRowArray();
-    }
-
-    /**
-     * 新增规格；重复规格（product_id + spec）由数据库唯一索引拦截
-     * 返回 ['code'=>1/0, 'msg'=>..., 'id'=>...]
-     */
-    public function add($productId, $spec, $price, $sort = 0) {
-        $data = [
-            'product_id' => (int) $productId,
-            'spec'       => trim((string) $spec),
-            'price'      => (float) $price,
-            'sort'       => (int) $sort,
-        ];
-        if ($data['product_id'] <= 0 || $data['spec'] === '') {
-            return dr_return_data(0, '产品ID与规格名称不能为空');
-        }
-        try {
-            $this->table_obj()->insert($data);
-            return dr_return_data(1, 'ok', ['id' => $this->db->insertID()]);
-        } catch (\Throwable $e) {
-            // V-14：异常细节只写日志，不外泄给调用方/页面
-            log_message('error', 'Product_sku 新增失败 product='.$data['product_id'].' : '.$e->getMessage());
-            return dr_return_data(0, '规格新增失败（可能重复）');
-        }
-    }
-
-    /**
-     * 更新规格
-     */
-    public function edit($id, $data) {
-        $id = (int) $id;
-        if ($id <= 0) {
-            return dr_return_data(0, '规格ID无效');
-        }
-        $allow = ['spec', 'price', 'sort', 'product_id'];
-        $update = [];
-        foreach ($allow as $k) {
-            if (array_key_exists($k, $data)) {
-                $update[$k] = $data[$k];
-            }
-        }
-        if (!$update) {
-            return dr_return_data(0, '无可更新字段');
-        }
-        try {
-            $this->table_obj()->where('id', $id)->update($update);
-            return dr_return_data(1, 'ok');
-        } catch (\Throwable $e) {
-            log_message('error', 'Product_sku 更新失败 id='.$id.' : '.$e->getMessage());
-            return dr_return_data(0, '规格更新失败（可能重复）');
-        }
-    }
-
-    /**
-     * 删除单个规格
-     */
-    public function delete($id = 0, $where = '') {
-        $id = (int) $id;
-        if ($id <= 0) {
-            return dr_return_data(0, '规格ID无效');
-        }
-        $this->table_obj()->where('id', $id)->delete();
-        return dr_return_data(1, 'ok');
-    }
+    /** O-05：get_one/add/edit/delete 已删（无引用死方法；规格维护走 sync_from_ftable + delete_by_product） */
 
     /**
      * 按产品 ID 删除全部规格（导入重跑时先清后插）
@@ -136,6 +64,16 @@ class Product_sku extends \Phpcmf\Model {
         }
         if (is_string($skuSpecs)) {
             $rows = dr_string2array($skuSpecs);
+            // B-08：非空输入但解析不出规格 → 视为 JSON 解析失败，保留旧数据不清空子表
+            // （旧逻辑解析失败与"无规格"同走清空分支，后台字段填错一次就清空全部规格）
+            $raw = trim((string)$skuSpecs);
+            if ((!is_array($rows) || count($rows) === 0) && $raw !== '' && $raw !== '[]') {
+                log_message('error', 'Product_sku sku_specs解析失败(保留旧规格) product='.$productId.' raw='.dr_safe_replace(mb_substr($raw, 0, 200)));
+                return dr_return_data(0, '规格JSON解析失败，已保留原有规格');
+            }
+            if (!is_array($rows)) {
+                $rows = [];
+            }
         } elseif (is_array($skuSpecs)) {
             $rows = $skuSpecs;
         } else {

@@ -98,10 +98,17 @@
                 body: body.toString()
             }).then(function (r) { return r.json(); }).then(function (j) {
                 if (j.code == 1) {
+                    var payUrl = (j.data && j.data.pay_url) || '';
+                    // N-3/B-04：收银台拉起失败 → 恢复按钮提示重试，而非停留在"已提交 ✓"
+                    if (j.data && j.data.pay_failed) {
+                        show(false, j.msg || '收银台拉起失败，请重试');
+                        btn.disabled = false;
+                        btn.textContent = '重新拉起支付';
+                        return;
+                    }
                     show(true, j.msg);
                     btn.textContent = '已提交 ✓';
                     // 寄样：拉起收银台支付邮费
-                    var payUrl = (j.data && j.data.pay_url) || '';
                     if (payUrl) {
                         btn.textContent = '跳转支付…';
                         setTimeout(function () { location.href = payUrl; }, 800);

@@ -20,7 +20,7 @@ class Order extends \Phpcmf\Common {
      */
     public function create() {
 
-        if (!IS_POST && !IS_AJAX) {
+        if (!IS_POST) {
             $this->_json(0, '请求方式不正确');
         }
 
@@ -81,7 +81,7 @@ class Order extends \Phpcmf\Common {
      */
     public function cancel() {
 
-        if (!IS_POST && !IS_AJAX) {
+        if (!IS_POST) {
             $this->_json(0, '请求方式不正确');
         }
         $in = \Phpcmf\Service::L('input');
@@ -110,7 +110,7 @@ class Order extends \Phpcmf\Common {
         if (!IS_DEV) {
             $this->_json(0, 'mock 仅限开发环境');
         }
-        if (!IS_POST && !IS_AJAX) {
+        if (!IS_POST) {
             $this->_json(0, '请求方式不正确');
         }
         $sn = (string)\Phpcmf\Service::L('input')->post('order_sn');

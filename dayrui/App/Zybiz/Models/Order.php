@@ -109,6 +109,10 @@ class Order extends \Phpcmf\Model {
             return [0, '购买数量超出上限（1-999）', []];
         }
         $clientReqId = trim((string)($in['client_request_id'] ?? ''));
+        // V-11：幂等键格式校验（字母/数字/下划线/中划线，≤64），非法直接报参数错误
+        if ($clientReqId !== '' && !preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $clientReqId)) {
+            return [0, '请求参数不合法，请刷新页面后重试', []];
+        }
 
         // V-03：联系方式服务端校验（客户端校验仅为体验，此处为准）
         $contactName = trim((string)($in['contact_name'] ?? ''));
@@ -451,9 +455,11 @@ class Order extends \Phpcmf\Model {
     /**
      * 退款标记：PAYED/SHIPPED → REFUNDED
      * 复核 2.2：CANCELED 且已收款（refund_pending=1，支付回调晚于取消到达）也允许标记退款
+     * B-03：退款时间/备注/操作人一并落库留痕
+     * N-2：退款回冲会员画像（口径与客户详情一致：退款单不计入成交）
      * 实际资金退回在微信商户后台操作（ADM-03），此处仅后台同步状态留痕
      */
-    public function refund($orderId, $note = '') {
+    public function refund($orderId, $note = '', $operator = '') {
         $order = $this->find_by_id($orderId);
         if (!$order) {
             return [0, '订单不存在', []];
@@ -474,12 +480,22 @@ class Order extends \Phpcmf\Model {
             ->update([
                 'status' => self::REFUNDED,
                 'refund_pending' => 0,
+                'refund_time' => SYS_TIME,
+                'refund_note' => dr_safe_replace((string)$note),
+                'refund_operator' => dr_safe_replace((string)$operator),
                 'updatetime' => SYS_TIME,
             ]);
         if (!$this->db->affectedRows()) {
             return [0, '退款失败：状态已变化，请刷新后重试', []];
         }
-        log_message('debug', 'Zybiz订单退款标记 order='.$order['order_sn'].' trans='.$order['transaction_id'].' note='.dr_safe_replace((string)$note));
+        // N-2：回冲画像（仅对已累计过的支付单回冲，退款单不再计入成交）
+        if (in_array($st, [self::PAYED, self::SHIPPED], true)) {
+            \Phpcmf\Service::M('member_ext', 'zybiz')->revoke_order(
+                (string)$order['contact_phone'],
+                (float)$order['amount']
+            );
+        }
+        log_message('debug', 'Zybiz订单退款标记 order='.$order['order_sn'].' trans='.$order['transaction_id'].' operator='.dr_safe_replace((string)$operator).' note='.dr_safe_replace((string)$note));
         return [1, '已标记退款（请确认微信商户后台已执行原路退回）', []];
     }
 
@@ -496,27 +512,42 @@ class Order extends \Phpcmf\Model {
             return [[], [], [], []];
         }
 
-        // ① 订单按状态汇总（支付完成以 paytime 为口径，建单以 inputtime 为口径）
+        // ① 建单口径（inputtime）：当日新单数/金额 + 当前状态分布（仅展示用，不可重放口径）
+        // ② 收款口径（paytime，B-02/O-12）：当日完成支付的有效收款，与 Pay_lib::reconcile() 完全同口径，
+        //    历史可重放（paytime/refund_time 落库后不变）
+        // ③ 退款口径（refund_time，B-02/B-03）：当日标记退款的单，单列一行
         $orders = [];
         $rows = $this->tb()->where('inputtime >=', $from)->where('inputtime <=', $to)->get()->getResultArray();
         foreach ($rows as $r) {
             $st = (int)$r['status'];
             $orders['total']['count'] = ($orders['total']['count'] ?? 0) + 1;
             $orders['total']['amount'] = round(($orders['total']['amount'] ?? 0) + (float)$r['amount'], 2);
-            if ($st === self::PAYED || $st === self::SHIPPED || $st === self::COMPLETED) {
-                // 有效收款口径：已支付未退款
-                $orders['paid']['count'] = ($orders['paid']['count'] ?? 0) + 1;
-                $orders['paid']['amount'] = round(($orders['paid']['amount'] ?? 0) + (float)$r['amount'], 2);
-            }
-            if ($st === self::REFUNDED) {
-                // 退款口径：当日建单且当前状态已退款（资金原路退回走微信商户后台）
-                $orders['refunded']['count'] = ($orders['refunded']['count'] ?? 0) + 1;
-                $orders['refunded']['amount'] = round(($orders['refunded']['amount'] ?? 0) + (float)$r['amount'], 2);
-            }
             $key = 'status_'.$st;
             $orders[$key]['count'] = ($orders[$key]['count'] ?? 0) + 1;
             $orders[$key]['amount'] = round(($orders[$key]['amount'] ?? 0) + (float)$r['amount'], 2);
         }
+
+        // 收款口径：paytime 落在当日的有效收款（status 1/2/3，同 reconcile）
+        $paidRow = $this->db->table('zy_order')
+            ->select('COUNT(*) c, SUM(amount) s', false)
+            ->whereIn('status', [self::PAYED, self::SHIPPED, self::COMPLETED])
+            ->where('paytime >=', $from)->where('paytime <=', $to)
+            ->get()->getRowArray();
+        $orders['paid'] = [
+            'count' => (int)($paidRow['c'] ?? 0),
+            'amount' => round((float)($paidRow['s'] ?? 0), 2),
+        ];
+
+        // 退款口径：refund_time 落在当日的退款单
+        $refundRow = $this->db->table('zy_order')
+            ->select('COUNT(*) c, SUM(amount) s', false)
+            ->where('status', self::REFUNDED)
+            ->where('refund_time >=', $from)->where('refund_time <=', $to)
+            ->get()->getRowArray();
+        $orders['refunded'] = [
+            'count' => (int)($refundRow['c'] ?? 0),
+            'amount' => round((float)($refundRow['s'] ?? 0), 2),
+        ];
 
         // ② 回调日志（以回调落账日为口径）
         $notify = $this->db->table('my_pay_notify_log')
