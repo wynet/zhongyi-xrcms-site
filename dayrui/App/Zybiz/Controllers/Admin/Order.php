@@ -138,9 +138,19 @@ class Order extends \Phpcmf\Common {
                 ->get()->getRowArray() ?: [];
         }
 
+        // 下单会员信息（展示用户名，uid 是内部字段不直接露出）
+        $member = [];
+        if ((int)$order['uid']) {
+            $member = $M->db->table('member')
+                ->select('id,username,name,phone')
+                ->where('id', (int)$order['uid'])
+                ->get()->getRowArray() ?: [];
+        }
+
         \Phpcmf\Service::V()->assign([
             'order' => $order,
             'paylog' => $paylog,
+            'member' => $member,
             'statusName' => $M::$statusName,
         ]);
         \Phpcmf\Service::V()->display('order_detail.html');
