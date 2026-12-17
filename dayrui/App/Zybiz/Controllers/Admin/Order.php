@@ -23,6 +23,7 @@ class Order extends \Phpcmf\Common {
             'menu_btn' => \Phpcmf\Service::M('auth')->_admin_menu([
                 '订单列表' => ['zybiz/order/index', 'fa fa-file-text-o'],
                 '对账日报' => ['zybiz/order/report', 'fa fa-line-chart'],
+                '对账核对' => ['zybiz/order/reconcile', 'fa fa-balance-scale'],
             ]),
             'statusName' => \Phpcmf\Service::M('order', 'zybiz')::$statusName,
         ]);
@@ -154,5 +155,25 @@ class Order extends \Phpcmf\Common {
             'diff' => $diff,
         ]);
         \Phpcmf\Service::V()->display('order_report.html');
+    }
+
+    /**
+     * 对账核对（F-2 生产入口之一）：管理员手动跑任意日期，口径与 reconcile() / cron 一致
+     */
+    public function reconcile() {
+
+        $day = (string)\Phpcmf\Service::L('input')->get('day');
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
+            $day = date('Y-m-d', SYS_TIME - 3600 * 24); // 默认昨日
+        }
+        $r = \Phpcmf\Service::M('pay_lib', 'zybiz')->reconcile($day);
+        $r['diff_txt'] = round((float)$r['diff'], 2);
+        $r['has_diff'] = abs((float)$r['diff']) > 0.01;
+
+        \Phpcmf\Service::V()->assign([
+            'r' => $r,
+            'meta_title' => '对账核对',
+        ]);
+        \Phpcmf\Service::V()->display('order_reconcile.html');
     }
 }

@@ -1,0 +1,67 @@
+{template "header.html", "/"}
+
+<!-- 我的订单（移动端，F-7） -->
+<div class="m-wrap">
+  <div style="padding:16px 12px;">
+    <h1 style="font-size:18px;color:#17325c;margin:0 0 12px;">我的订单 <small style="font-size:12px;color:#6b7a90;">共 {$total} 笔</small></h1>
+
+    {if $list}
+      {loop $list $t}
+      <div style="background:#fff;border:1px solid #e5e9ef;border-radius:8px;padding:14px 16px;margin-bottom:10px;font-size:13px;color:#3c4a5f;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-family:monospace;">{$t.order_sn}</span>
+          <span style="color:#0a58ce;font-weight:bold;">{$t.status_name}</span>
+        </div>
+        <div style="margin-bottom:6px;">{$t.title}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span>下单：{$t.inputtime_txt}</span>
+          <span style="color:#d4380d;font-size:16px;font-weight:bold;">¥{$t.amount}</span>
+        </div>
+        {if $t.ship_no}
+        <div style="margin-top:6px;color:#6b7a90;">物流：{$t.ship_company} {$t.ship_no}</div>
+        {/if}
+        <div style="margin-top:10px;">
+          <a href="{dr_url('zybiz/order/result', ['sn' => $t.order_sn])}" class="m-btn" style="display:inline-block;padding:6px 16px;border:1px solid #d7dde6;border-radius:4px;color:#3c4a5f;text-decoration:none;">详情</a>
+          {if $t.can_pay}
+          <a href="javascript:;" class="m-pay-again" data-sn="{$t.order_sn}" style="display:inline-block;padding:6px 16px;background:#d4380d;border-radius:4px;color:#fff;text-decoration:none;margin-left:8px;">继续支付</a>
+          {/if}
+        </div>
+      </div>
+      {/loop}
+
+      {if $pages > 1}
+      <div style="text-align:center;font-size:13px;padding:8px 0 16px;">
+        第 {$page_html} 页（{$page}/{$pages}）
+      </div>
+      {/if}
+    {else}
+      <div style="background:#fff;border:1px dashed #d7dde6;border-radius:8px;padding:40px 16px;text-align:center;color:#6b7a90;">
+        暂无订单。<a href="/" style="color:#0a58ce;">去逛逛</a>
+      </div>
+    {/if}
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.m-pay-again').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    var sn = btn.getAttribute('data-sn');
+    fetch('{dr_url("zybiz/order/repay")}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+      body: 'order_sn=' + encodeURIComponent(sn)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.code == 1 && j.data && j.data.pay_url) {
+        location.href = j.data.pay_url;
+      } else {
+        alert(j.msg || '操作失败');
+        btn.disabled = false;
+      }
+    }).catch(function () { alert('网络异常'); btn.disabled = false; });
+  });
+});
+</script>
+
+{template "footer.html", "/"}

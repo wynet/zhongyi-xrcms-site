@@ -1,0 +1,90 @@
+{template "header.html"}
+
+<div class="right-card-bar">
+    <ul class="right-card-breadcrumb">
+        {$menu_btn}
+    </ul>
+</div>
+
+<div class="right-card-box">
+
+    <!-- 说明 -->
+    <div class="alert alert-info" style="margin-bottom:15px;">
+        <b>对账核对</b>：我方有效收款（订单 + 寄样邮费）与官方支付流水核对，与每日计划任务（m=reconcile）同一口径。
+        差额不为 0 时优先核对退款/异常单，必要时联系技术排查回调日志。
+    </div>
+
+    <!-- 日期选择 -->
+    <form action="{SELF}" method="get" class="row table-search-tool">
+        {dr_form_search_hidden()}
+        <div class="col-md-3">
+            <input type="text" class="form-control" value="{$r.day}" name="day" placeholder="YYYY-MM-DD" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn blue btn-sm onloading"><i class="fa fa-search"></i> 核对该日</button>
+        </div>
+    </form>
+
+    <!-- 四方金额 -->
+    <div class="row" style="margin:15px 0;">
+        <div class="col-md-3">
+            <div class="tile_info" style="background:#f5f7fa;border:1px solid #e3e9f2;border-radius:4px;padding:15px;">
+                <h5>订单有效收款（paytime 口径）</h5>
+                <p style="font-size:22px;margin:0;"><b>¥{$r.order_total}</b></p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="tile_info" style="background:#f5f7fa;border:1px solid #e3e9f2;border-radius:4px;padding:15px;">
+                <h5>寄样邮费收入</h5>
+                <p style="font-size:22px;margin:0;"><b>¥{$r.fee_total}</b></p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="tile_info" style="background:#f5f7fa;border:1px solid #e3e9f2;border-radius:4px;padding:15px;">
+                <h5>回调日志入账</h5>
+                <p style="font-size:22px;margin:0;"><b>¥{$r.notify_total}</b></p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="tile_info" style="background:#f5f7fa;border:1px solid #e3e9f2;border-radius:4px;padding:15px;">
+                <h5>官方成功流水</h5>
+                <p style="font-size:22px;margin:0;"><b>¥{$r.paylog_total}</b></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 差额结论 -->
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <tr>
+                <th style="width:180px;">日期</th>
+                <td>{$r.day}</td>
+            </tr>
+            <tr>
+                <th>差额（我方合计 − 官方流水）</th>
+                <td>
+                    {if $r.has_diff}
+                    <b style="color:#d4380d;font-size:18px;">¥{$r.diff_txt} —— 存在差异，需人工核对</b>
+                    {else}
+                    <b style="color:#2e7d32;font-size:18px;">¥{$r.diff_txt} —— 平账</b>
+                    {/if}
+                </td>
+            </tr>
+            <tr>
+                <th>排查建议</th>
+                <td>
+                    差额 &gt; 0：有我方入账但官方流水缺失（重点查回调日志 vs paylog 是否掉单）；<br />
+                    差额 &lt; 0：官方流水多于我方入账（重点查已退款单归属日、寄样邮费回调是否正常落库）。
+                </td>
+            </tr>
+            <tr>
+                <th>每日自动巡检</th>
+                <td>
+                    服务器计划任务调用 <code>index.php?s=zybiz&amp;c=cron&amp;m=reconcile&amp;key=（config/custom.php zy_cron_key）</code>，<br />
+                    差异超 0.01 元自动邮件告警业务员邮箱；详见 <code>docs/上线清单.md</code> 计划任务一节。
+                </td>
+            </tr>
+        </table>
+    </div>
+
+</div>

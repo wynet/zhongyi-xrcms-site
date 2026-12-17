@@ -62,8 +62,11 @@ class Order extends \Phpcmf\Common {
 
     /**
      * 订单支付状态查询（结果页轮询 AJAX，只回状态不回敏感字段）
+     * V-07：IP 限流 30 次/分钟（合法轮询 3 秒一次绰绰有余）
      */
     public function status() {
+
+        $this->_rate_limit('order_status', 30, 60);
 
         $sn = dr_safe_replace((string)\Phpcmf\Service::L('input')->get('sn'));
         $order = $sn ? \Phpcmf\Service::M('order', 'zybiz')->find_by_sn($sn) : null;
@@ -74,6 +77,96 @@ class Order extends \Phpcmf\Common {
             'status' => (int)$order['status'],
             'paytime' => (int)$order['paytime'],
         ]);
+    }
+
+    /**
+     * 简易 IP 限流（文件计数，V-07 / Cron 共用风格）
+     * @return bool 是否放行；超限时直接输出 JSON 终止
+     */
+    protected function _rate_limit($key, $max, $window) {
+
+        $dir = ROOTPATH.'cache/zy_rate/';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'; // REMOTE_ADDR-only：迅睿 ip_address() 优先读可伪造头
+        $f = $dir.md5($key.'|'.$ip).'.json';
+        $now = SYS_TIME;
+        $data = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null;
+        if (!is_array($data) || ($now - (int)($data['start'] ?? 0)) >= $window) {
+            $data = ['start' => $now, 'n' => 0];
+        }
+        $data['n']++;
+        @file_put_contents($f, json_encode($data), LOCK_EX);
+        if ($data['n'] > $max) {
+            $this->_json(0, '请求过于频繁，请稍后再试');
+        }
+    }
+
+    /**
+     * 我的订单（F-7 会员订单中心）：登录会员按 uid 查列表，含状态/物流/再次支付入口
+     */
+    public function my() {
+
+        $uid = (int)($this->uid ?? 0);
+        if (!$uid) {
+            // 未登录 → 跳会员登录，登录后回跳本页（dr_url 内部会做 urlencode，勿提前编码）
+            dr_redirect(dr_url('member/login/index', ['back' => dr_url('zybiz/order/my')]));
+            exit;
+        }
+
+        $db = \Phpcmf\Service::M('order', 'zybiz')->db->table('zy_order')->where('uid', $uid);
+        $total = $db->countAllResults(false);
+        $page = max(1, (int)\Phpcmf\Service::L('input')->get('page'));
+        $size = 10;
+        $list = $db->orderBy('id', 'desc')->limit($size, ($page - 1) * $size)->get()->getResultArray();
+
+        foreach ($list as $k => $r) {
+            // 模板编译器不支持复杂表达式，PHP 侧先算好展示字段
+            $list[$k]['status_name'] = \Phpcmf\Model\Zybiz\Order::$statusName[$r['status']] ?? '未知';
+            $list[$k]['can_pay'] = ((int)$r['status'] === \Phpcmf\Model\Zybiz\Order::WAIT_PAY);
+            $list[$k]['can_cancel'] = ((int)$r['status'] === \Phpcmf\Model\Zybiz\Order::WAIT_PAY);
+            $list[$k]['inputtime_txt'] = date('Y-m-d H:i', (int)$r['inputtime']);
+            $list[$k]['paytime_txt'] = (int)$r['paytime'] ? date('Y-m-d H:i', (int)$r['paytime']) : '-';
+        }
+
+        // 分页 HTML（迅睿模板编译器对 for 循环支持不稳，控制器生成）
+        $pageHtml = '';
+        for ($i = 1; $i <= (int)ceil($total / $size); $i++) {
+            $pageHtml .= ($i == $page)
+                ? '<b style="margin:0 6px;color:#0a58ce;">'.$i.'</b>'
+                : '<a style="margin:0 6px;" href="'.dr_url('zybiz/order/my', ['page' => $i]).'">'.$i.'</a>';
+        }
+
+        \Phpcmf\Service::V()->assign([
+            'list' => $list,
+            'total' => $total,
+            'page' => $page,
+            'pages' => (int)ceil($total / $size),
+            'page_html' => $pageHtml,
+            'meta_title' => '我的订单'.SITE_SEOJOIN.SITE_NAME,
+        ]);
+        \Phpcmf\Service::V()->display('order_my.html');
+    }
+
+    /**
+     * 再次拉起支付（F-7）：会员单凭登录 uid，游客单凭 cancel_token
+     */
+    public function repay() {
+
+        if (!IS_POST) {
+            $this->_json(0, '请求方式不正确');
+        }
+        $in = \Phpcmf\Service::L('input');
+        $sn = (string)$in->post('order_sn');
+        $token = (string)$in->post('token');
+        $rt = \Phpcmf\Service::M('pay_lib', 'zybiz')->repay(
+            $sn,
+            (int)($this->uid ?? 0),
+            $token,
+            (string)($this->member['username'] ?? '')
+        );
+        $this->_json((int)$rt[0], $rt[1], $rt[2]);
     }
 
     /**
@@ -116,17 +209,5 @@ class Order extends \Phpcmf\Common {
         $sn = (string)\Phpcmf\Service::L('input')->post('order_sn');
         $rt = \Phpcmf\Service::M('pay_lib', 'zybiz')->mock_notify($sn);
         $this->_json((int)$rt[0], $rt[1], $rt[2]);
-    }
-
-    /**
-     * 日终对账（仅 IS_DEV；正式版走后台计划任务 T2-09）
-     */
-    public function reconcile() {
-
-        if (!IS_DEV) {
-            $this->_json(0, '仅限开发环境');
-        }
-        $day = (string)\Phpcmf\Service::L('input')->get('day');
-        $this->_json(1, '对账完成', \Phpcmf\Service::M('pay_lib', 'zybiz')->reconcile($day ?: null));
     }
 }

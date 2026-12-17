@@ -136,6 +136,64 @@ class Pay_lib extends \Phpcmf\Model {
     }
 
     /**
+     * 再次拉起支付（F-7 会员订单中心 / 待支付单续付）
+     * 权限：登录会员 uid 匹配，或游客凭 cancel_token（与取消订单同凭据）
+     * 状态：仅待支付单真正拉起收银台，其余状态一律指向结果页（N-1 同口径）
+     * @return array [code, msg, data=[pay_url, order_sn]]
+     */
+    public function repay($orderSn, $uid = 0, $token = '', $username = '') {
+
+        $orderM = \Phpcmf\Service::M('order', 'zybiz');
+        $order = $orderM->find_by_sn(dr_safe_replace((string)$orderSn));
+        if (!$order) {
+            return [0, '订单不存在', []];
+        }
+
+        // 归属校验：uid 匹配（会员单）或 cancel_token 匹配（游客单）
+        $uid = (int)$uid;
+        $owned = ((int)$order['uid'] > 0 && (int)$order['uid'] === $uid)
+            || ($token !== '' && (string)$order['cancel_token'] !== '' && hash_equals((string)$order['cancel_token'], (string)$token));
+        if (!$owned) {
+            return [0, '无权操作该订单', []];
+        }
+
+        $resultUrl = dr_url('zybiz/order/result', ['sn' => $order['order_sn']]);
+        $statusCls = '\Phpcmf\Model\Zybiz\Order';
+
+        // 非待支付：不重复拉起，指向结果页（与 create_and_pay 的 N-1 分流同口径）
+        if ((int)$order['status'] !== $statusCls::WAIT_PAY) {
+            return [1, '订单非待支付状态', ['order_sn' => $order['order_sn'], 'pay_url' => $resultUrl, 'no_pay' => 1]];
+        }
+
+        // 已有官方流水：复用收银台地址
+        if ((int)$order['pay_id'] > 0) {
+            return [1, '重新拉起收银台', [
+                'order_sn' => $order['order_sn'],
+                'pay_url' => PAY_URL.'index.php?s=pay&id='.(int)$order['pay_id'],
+            ]];
+        }
+
+        // 无流水（Pay::post 曾失败）：重新发起官方支付
+        $rt = \Phpcmf\Service::M('Pay', 'pay')->post([
+            'mark' => \Phpcmf\Service::M('pay_order', 'zybiz')->mid($order['id']),
+            'uid' => (int)$order['uid'],
+            'username' => (string)$username,
+            'type' => self::PAY_TYPE,
+            'url' => $resultUrl,
+            'money' => (float)$order['amount'],
+            'title' => $order['title'],
+        ]);
+        if (!$rt['code']) {
+            return [0, $rt['msg'] ?: '支付下单失败', []];
+        }
+        $orderM->set_pay_id($order['id'], (int)$rt['code']);
+        return [1, '已重新发起支付', [
+            'order_sn' => $order['order_sn'],
+            'pay_url' => PAY_URL.'index.php?s=pay&id='.(int)$rt['code'],
+        ]];
+    }
+
+    /**
      * 日终对账（文档：日终订单金额合计与微信账单一致；测试期用官方流水核对）
      * 口径：订单（zy_order 有效收款）+ 寄样邮费（zy_lead 已付）vs 官方流水（订单+邮费前缀）
      * @return array [order_total, fee_total, notify_total, paylog_total, diff]
