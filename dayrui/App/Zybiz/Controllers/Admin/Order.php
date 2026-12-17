@@ -12,6 +12,8 @@
 
 class Order extends \Phpcmf\Common {
 
+    use Zy_export;
+
     public function __construct() {
         parent::__construct();
         \Phpcmf\Service::V()->assign([
@@ -175,5 +177,57 @@ class Order extends \Phpcmf\Common {
             'meta_title' => '对账核对',
         ]);
         \Phpcmf\Service::V()->display('order_reconcile.html');
+    }
+
+    /**
+     * 订单导出 CSV（F-11）：沿用列表筛选条件，手机号脱敏，限频
+     * 导出文件不含退款操作人/备注等内部留痕字段，手机号中间四位掩码
+     */
+    public function export() {
+
+        $this->_export_limit('order');
+
+        $input = \Phpcmf\Service::L('input');
+        $status = $input->get('status') !== null && $input->get('status') !== '' ? (int)$input->get('status') : null;
+        $keyword = trim((string)$input->get('keyword'));
+
+        $M = \Phpcmf\Service::M('order', 'zybiz');
+        $db = $M->db->table('zy_order');
+        if ($status !== null) {
+            $db->where('status', $status);
+        }
+        if ($keyword !== '') {
+            $db->groupStart()
+                ->like('order_sn', $keyword)
+                ->orLike('contact_phone', $keyword)
+                ->orLike('transaction_id', $keyword)
+                ->groupEnd();
+        }
+        $rows = $db->orderBy('id', 'desc')->limit(5000)->get()->getResultArray();
+
+        $statusName = $M::$statusName;
+        $typeName = ['product' => '标准品直购', 'sample_freight' => '寄样运费'];
+        $list = [];
+        foreach ($rows as $t) {
+            $list[] = [
+                $t['order_sn'],
+                $statusName[(int)$t['status']] ?? (string)$t['status'],
+                $typeName[$t['type']] ?? $t['type'],
+                $t['title'],
+                (int)$t['num'],
+                number_format((float)$t['amount'], 2, '.', ''),
+                $t['contact_name'],
+                $this->_mask_phone($t['contact_phone']),
+                $t['ship_company'],
+                $t['ship_no'],
+                $t['transaction_id'],
+                $t['inputtime'] ? dr_date($t['inputtime'], 'Y-m-d H:i:s') : '',
+                $t['paytime'] ? dr_date($t['paytime'], 'Y-m-d H:i:s') : '',
+            ];
+        }
+        $this->_csv_download('zy_orders_'.date('Ymd_His').'.csv', [
+            '订单号', '状态', '类型', '商品', '数量', '金额', '联系人', '手机号',
+            '物流公司', '物流单号', '微信交易号', '下单时间', '支付时间',
+        ], $list);
     }
 }

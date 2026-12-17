@@ -8,6 +8,8 @@
 
 class Admin_lead extends \Phpcmf\Common {
 
+    use Zy_export;
+
     public function __construct() {
         parent::__construct();
         \Phpcmf\Service::V()->assign([
@@ -116,5 +118,57 @@ class Admin_lead extends \Phpcmf\Common {
         $id = (int)\Phpcmf\Service::L('input')->post('id');
         $rt = \Phpcmf\Service::M('lead', 'zybiz')->retry_notify($id);
         $this->_json((int)$rt[0], $rt[1]);
+    }
+
+    /**
+     * 线索导出 CSV（F-11）：沿用列表筛选条件，手机号脱敏，限频
+     * 业务员跟进名单用，不含 ip / 来源页等内部归因字段
+     */
+    public function export() {
+
+        $this->_export_limit('lead');
+
+        $input = \Phpcmf\Service::L('input');
+        $status = $input->get('status') !== null && $input->get('status') !== '' ? (int)$input->get('status') : null;
+        $type = (string)$input->get('type');
+        $keyword = trim((string)$input->get('keyword'));
+
+        $M = \Phpcmf\Service::M('lead', 'zybiz');
+        $db = $M->db->table('zy_lead');
+        if ($status !== null) {
+            $db->where('follow_status', $status);
+        }
+        if ($type === 'sample' || $type === 'quote') {
+            $db->where('type', $type);
+        }
+        if ($keyword !== '') {
+            $db->groupStart()
+                ->like('phone', $keyword)
+                ->orLike('name', $keyword)
+                ->orLike('product_model', $keyword)
+                ->groupEnd();
+        }
+        $rows = $db->orderBy('id', 'desc')->limit(5000)->get()->getResultArray();
+
+        $payName = [0 => '无需支付', 1 => '待付邮费', 2 => '已付邮费'];
+        $list = [];
+        foreach ($rows as $t) {
+            $list[] = [
+                $M::$typeName[$t['type']] ?? $t['type'],
+                $t['name'],
+                $this->_mask_phone($t['phone']),
+                $t['product_model'],
+                $t['note'],
+                $M::$followName[(int)$t['follow_status']] ?? (string)$t['follow_status'],
+                $t['follow_note'],
+                number_format((float)$t['fee_amount'], 2, '.', ''),
+                $payName[(int)$t['pay_status']] ?? (string)$t['pay_status'],
+                $t['inputtime'] ? dr_date($t['inputtime'], 'Y-m-d H:i:s') : '',
+            ];
+        }
+        $this->_csv_download('zy_leads_'.date('Ymd_His').'.csv', [
+            '类型', '联系人', '手机号', '需求产品', '需求备注', '跟进状态', '跟进备注',
+            '邮费金额', '邮费状态', '提交时间',
+        ], $list);
     }
 }
