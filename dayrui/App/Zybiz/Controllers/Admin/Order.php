@@ -117,6 +117,35 @@ class Order extends \Phpcmf\Common {
         $this->_json((int)$rt[0], $rt[1]);
     }
 
+    /**
+     * 订单详情（iframe 只读）：整单完整留痕——基础/支付/物流/退款留痕/幂等凭据
+     * 含官方流水（member_paylog）回执原文，列表页不展示的字段都在这里看
+     */
+    public function detail() {
+
+        $id = (int)\Phpcmf\Service::L('input')->get('id');
+        $M = \Phpcmf\Service::M('order', 'zybiz');
+        $order = $M->find_by_id($id);
+        if (!$order) {
+            $this->_json(0, '订单不存在');
+        }
+
+        // 关联官方流水回执（pay_id → member_paylog），result 为支付网关回执原文
+        $paylog = [];
+        if ((int)$order['pay_id']) {
+            $paylog = $M->db->table('member_paylog')
+                ->where('id', (int)$order['pay_id'])
+                ->get()->getRowArray() ?: [];
+        }
+
+        \Phpcmf\Service::V()->assign([
+            'order' => $order,
+            'paylog' => $paylog,
+            'statusName' => $M::$statusName,
+        ]);
+        \Phpcmf\Service::V()->display('order_detail.html');
+    }
+
     /** 对账日报（ADM-05） */
     public function report() {
 
