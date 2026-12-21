@@ -50,8 +50,16 @@
     </div>
     {if $form_type == 'sample'}
     <div class="m-field">
-        <label>收货地址（选填）</label>
-        <input type="text" id="zy-f-addr" maxlength="120" placeholder="样品寄送地址，填写后寄样更快捷">
+        <label>收货地区 <span style="color:#d4380d;">*</span></label>
+        <div style="display:flex;gap:6px;">
+            <select id="zyf-p" style="flex:1;min-width:0;padding:8px 4px;border:1px solid #dce3ec;border-radius:4px;font-size:14px;background:#fff;"><option>省份</option></select>
+            <select id="zyf-c" style="flex:1;min-width:0;padding:8px 4px;border:1px solid #dce3ec;border-radius:4px;font-size:14px;background:#fff;" disabled></select>
+            <select id="zyf-a" style="flex:1;min-width:0;padding:8px 4px;border:1px solid #dce3ec;border-radius:4px;font-size:14px;background:#fff;" disabled></select>
+        </div>
+    </div>
+    <div class="m-field">
+        <label>详细地址 <span style="color:#d4380d;">*</span></label>
+        <input type="text" id="zy-f-addr" maxlength="120" placeholder="街道/乡镇、门牌号（样品寄送地址，必填）">
     </div>
     {/if}
 
@@ -64,10 +72,12 @@
     </p>
 </div>
 
+<script src="{SITE_URL}static/assets/js/zy-area.js"></script>
 <script>
     (function () {
         var btn = document.getElementById('zy-f-submit');
         var msg = document.getElementById('zy-form-msg');
+        {if $form_type == 'sample'}zyAreaInit('zyf');{/if}
 
         function show(ok, text) {
             msg.textContent = text;
@@ -87,6 +97,10 @@
             if (!/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(phone)) {
                 show(false, '请填写正确的手机号'); return;
             }
+            // 寄样必填收货地区+详细地址（报价表单无地址框，zyAreaValue 返回空不拦）
+            {if $form_type == 'sample'}
+            if (!zyAreaValue('zyf', 'zy-f-addr')) { show(false, '请选择收货地区并填写详细地址'); return; }
+            {/if}
 
             btn.disabled = true;
             btn.textContent = '提交中…';
@@ -97,7 +111,7 @@
                 phone: phone,
                 product_model: document.getElementById('zy-f-model').value.trim(),
                 note: document.getElementById('zy-f-note').value.trim(),
-                ship_address: (document.getElementById('zy-f-addr') ? document.getElementById('zy-f-addr').value.trim() : ''),
+                ship_address: zyAreaValue('zyf', 'zy-f-addr'),
                 source_page: '{htmlspecialchars($form_source)}' || location.href
             });
 

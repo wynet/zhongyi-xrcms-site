@@ -129,6 +129,10 @@ class Order extends \Phpcmf\Model {
         if (mb_strlen($shipAddress) > 255) {
             $shipAddress = mb_substr($shipAddress, 0, 255);
         }
+        if (mb_strlen($shipAddress) < 8) {
+            // 必填：至少要求「省市区+详细」的合理长度（联动选择后拼接不会低于此）
+            return [0, '请选择收货地区并填写详细地址', []];
+        }
 
         // 幂等：client_request_id 命中直接返回原订单
         if ($clientReqId !== '') {

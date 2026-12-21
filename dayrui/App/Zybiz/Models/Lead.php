@@ -68,10 +68,14 @@ class Lead extends \Phpcmf\Model {
         $name = mb_substr($name, 0, 20);
         $model = mb_substr($model, 0, 60);
 
-        // 收货地址（寄样寄送用，选填）：限长 255，剔除换行
+        // 收货地址（寄样寄送用，寄样必填 / 报价无此字段）：限长 255，剔除换行
         $shipAddress = str_replace(["\r", "\n", "\0"], ' ', dr_safe_replace(trim((string)($in['ship_address'] ?? ''))));
         if (mb_strlen($shipAddress) > 255) {
             $shipAddress = mb_substr($shipAddress, 0, 255);
+        }
+        if ($type === 'sample' && mb_strlen($shipAddress) < 8) {
+            // 寄样必填：至少「省市区+详细」的合理长度（联动选择后拼接不会低于此）
+            return [0, '请选择收货地区并填写详细地址', []];
         }
 
         $now = SYS_TIME;

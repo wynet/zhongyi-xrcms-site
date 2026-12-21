@@ -114,9 +114,17 @@
                         <input type="tel" id="zy-phone" maxlength="11" placeholder="用于订单通知" style="width:160px;padding:8px 10px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
                     </div>
                 </div>
+                <div style="margin-bottom:10px;">
+                    <label style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">收货地区 <span style="color:#d4380d;">*</span></label>
+                    <div style="display:flex;gap:8px;">
+                        <select id="zy-p" style="flex:1;min-width:0;padding:8px 6px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;"><option>加载中…</option></select>
+                        <select id="zy-c" style="flex:1;min-width:0;padding:8px 6px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;" disabled></select>
+                        <select id="zy-a" style="flex:1;min-width:0;padding:8px 6px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;" disabled></select>
+                    </div>
+                </div>
                 <div style="margin-bottom:14px;">
-                    <label style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">收货地址（选填）</label>
-                    <input type="text" id="zy-addr" maxlength="120" placeholder="省/市/区 + 详细地址，填写后发货更快捷" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
+                    <label style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">详细地址 <span style="color:#d4380d;">*</span></label>
+                    <input type="text" id="zy-addr" maxlength="120" placeholder="街道/乡镇、门牌号" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
                 </div>
                 <div style="display:flex;align-items:center;gap:16px;">
                     <button id="zy-buy-submit" type="button" style="padding:10px 36px;background:#0a58ce;color:#fff;border:0;border-radius:4px;font-size:15px;cursor:pointer;">立即购买</button>
@@ -204,6 +212,7 @@
 {/if}
 
 {if MOD_DIR == 'product' && $payable}
+<script src="{SITE_URL}static/assets/js/zy-area.js"></script>
 <script>
 (function () {
     // 页面级幂等键：固定一次，网络重试/双击不会重复建单
@@ -212,6 +221,7 @@
     var numEl = document.getElementById('zy-num');
     var amountEl = document.getElementById('zy-amount');
     var submitBtn = document.getElementById('zy-buy-submit');
+    zyAreaInit('zy');
     var msgEl = document.getElementById('zy-buy-msg');
 
     function currentSku() {
@@ -247,12 +257,17 @@
         var num = Math.max(1, parseInt(numEl.value || '1', 10));
         var name = document.getElementById('zy-name').value.trim();
         var phone = document.getElementById('zy-phone').value.trim();
-        var addr = document.getElementById('zy-addr').value.trim();
+        var addr = zyAreaValue('zy', 'zy-addr');
         msgEl.style.display = 'none';
 
         // 注意：迅睿模板会吃掉 JS 里的 {n} 量词，正则禁用花括号写法
         if (!/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(phone)) {
             msgEl.textContent = '请填写正确的手机号';
+            msgEl.style.display = 'block';
+            return;
+        }
+        if (!addr) {
+            msgEl.textContent = '请选择收货地区并填写详细地址';
             msgEl.style.display = 'block';
             return;
         }
