@@ -1,41 +1,56 @@
 {template "header.html", "/"}
 
-<!-- 订单查询页（移动端）：手机号+订单号双因子，游客可用；命中后复用结果页展示 -->
+<!-- 订单查询页（移动端）：单框智能识别——手机号 / 订单号(ZY开头) / 快递单号 -->
 <div class="m-card" style="padding:24px 16px;">
   <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">订单查询</h1>
-  <p style="color:#6b7a90;font-size:13px;margin:0 0 20px;">输入下单时填写的手机号和订单编号，查询订单状态与物流</p>
+  <p style="color:#6b7a90;font-size:13px;margin:0 0 16px;">输入手机号、订单编号或发货后的快递单号，均可查询</p>
+
+  <div style="display:flex;gap:8px;">
+    <input type="text" id="zy-q-kw" value="{$kw}" placeholder="手机号 / 订单编号 / 快递单号" style="flex:1;min-width:0;padding:10px 12px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
+    <button id="zy-q-go" type="button" class="m-btn m-btn-main" style="white-space:nowrap;">查 询</button>
+  </div>
+
+  <p style="font-size:12px;color:#9aa7b8;margin:12px 0 0;">注册会员可 <a href="{dr_url('member/login/index', ['back' => dr_url('zybiz/order/my')])}" style="color:#1a4f9c;">登录</a> 后查看名下全部订单</p>
 
   {if $err}
-  <p style="color:#d4380d;font-size:13px;margin:0 0 16px;">{$err}</p>
+  <p style="color:#d4380d;font-size:13px;margin:16px 0 0;">{$err}</p>
   {/if}
 
-  <div style="margin-bottom:14px;">
-    <label for="zy-q-phone" style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">手机号</label>
-    <input type="tel" id="zy-q-phone" maxlength="11" value="{$q_phone}" placeholder="下单时填写的手机号" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
+  {if $list}
+  <div style="margin-top:20px;">
+    {loop $list $t}
+    <div style="border:1px solid #e5e9ef;border-radius:6px;padding:14px 16px;margin-bottom:10px;font-size:14px;line-height:1.9;color:#3c4a5f;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:#17325c;">{$t['order_sn']}</strong>
+        <span style="font-size:12px;padding:2px 10px;border-radius:10px;background:#eef3fa;color:#1a4f9c;">{$t['status_name']}</span>
+      </div>
+      <div style="margin-top:4px;">{$t['title']}</div>
+      <div>
+        金额：<strong style="color:#d4380d;">¥{$t['amount']}</strong>
+        　下单：{$t['inputtime_txt']}
+      </div>
+      {if $t['ship_company'] || $t['ship_no']}
+      <div>物流：{$t['ship_company']} {$t['ship_no']}</div>
+      {/if}
+      <div style="margin-top:6px;">
+        <a href="{dr_url('zybiz/order/result', ['sn' => $t['order_sn']])}" style="color:#1a4f9c;font-size:13px;">查看详情 →</a>
+      </div>
+    </div>
+    {/loop}
   </div>
-  <div style="margin-bottom:20px;">
-    <label for="zy-q-sn" style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">订单编号</label>
-    <input type="text" id="zy-q-sn" value="{$q_sn}" placeholder="ZY 开头的订单编号" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
-  </div>
-
-  <button id="zy-q-go" type="button" class="m-btn m-btn-main" style="width:100%;">查 询</button>
-
-  <p style="font-size:12px;color:#9aa7b8;margin:16px 0 0;">注册会员可 <a href="{dr_url('member/login/index', ['back' => dr_url('zybiz/order/my')])}" style="color:#1a4f9c;">登录</a> 后查看名下全部订单</p>
+  {/if}
 </div>
 
 <script>
 (function(){
   var go = function(){
-    var p = document.getElementById('zy-q-phone').value.trim();
-    var s = document.getElementById('zy-q-sn').value.trim();
-    if (!p || !s) { alert('请填写手机号和订单编号'); return; }
-    location.href = '/index.php?s=zybiz&c=order&m=query&phone=' + encodeURIComponent(p) + '&sn=' + encodeURIComponent(s);
+    var v = document.getElementById('zy-q-kw').value.trim();
+    if (!v) { alert('请输入手机号、订单编号或快递单号'); return; }
+    location.href = '/index.php?s=zybiz&c=order&m=query&kw=' + encodeURIComponent(v);
   };
   document.getElementById('zy-q-go').addEventListener('click', go);
-  ['zy-q-phone', 'zy-q-sn'].forEach(function(id){
-    document.getElementById(id).addEventListener('keydown', function(e){
-      if (e.key === 'Enter') { go(); }
-    });
+  document.getElementById('zy-q-kw').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { go(); }
   });
 })();
 </script>

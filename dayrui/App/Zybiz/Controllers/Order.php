@@ -150,47 +150,65 @@ class Order extends \Phpcmf\Common {
     }
 
     /**
-     * 订单查询（游客可用）：手机号 + 订单号双因子，匹配才回显订单（复用结果页模板）
-     * 安全口径：任一因子错 / 单不存在 → 统一提示「不匹配」（防订单号枚举）；IP 限流 10 次/分钟
+     * 订单查询（游客可用）：单框智能识别——手机号 / 订单号(ZY开头) / 快递单号
+     * 安全口径：IP 限流 10 次/分钟；列表不展示联系人姓名（手机号半公开，防陌生人枚举他人信息）
      */
     public function query() {
 
         $this->_rate_limit('order_query', 10, 60);
 
         $input = \Phpcmf\Service::L('input');
-        $phone = preg_replace('/\D/', '', (string)$input->get('phone'));
-        $sn = dr_safe_replace((string)$input->get('sn'));
+        $kw = trim((string)$input->get('kw'));
 
-        $order = null;
+        $list = [];
         $err = '';
-        if ($phone !== '' || $sn !== '') {
-            if (!preg_match('/^1\d{10}$/', $phone) || $sn === '') {
-                $err = '请输入 11 位手机号和订单编号';
-            } else {
-                $o = \Phpcmf\Service::M('order', 'zybiz')->find_by_sn($sn);
-                if (!$o || preg_replace('/\D/', '', (string)$o['contact_phone']) !== $phone) {
-                    $err = '手机号与订单号不匹配';
-                } else {
-                    $order = $o;
+        $searched = ($kw !== '');
+
+        if ($searched) {
+            $M = \Phpcmf\Service::M('order', 'zybiz');
+            $digits = preg_replace('/\D/', '', $kw);
+
+            if (preg_match('/^1\d{10}$/', $digits)) {
+                // 手机号：SQL 归一化比对（去空格/横线/点），查该号码全部订单（新→旧）
+                $db = $M->db->table('zy_order');
+                $norm = "REPLACE(REPLACE(REPLACE(contact_phone, ' ', ''), '-', ''), '.', '')";
+                $list = $db->where($norm, $digits)
+                    ->orderBy('id', 'desc')->limit(50)
+                    ->get()->getResultArray();
+            } elseif (preg_match('/^ZY/i', $kw)) {
+                // 订单号：单笔精确查
+                $o = $M->find_by_sn(dr_safe_replace($kw));
+                if ($o) {
+                    $list[] = $o;
                 }
+            } else {
+                // 快递单号：已发货订单精确匹配
+                $shipNo = dr_safe_replace($kw);
+                if ($shipNo !== '') {
+                    $list = $M->db->table('zy_order')
+                        ->where('ship_no', $shipNo)
+                        ->orderBy('id', 'desc')->limit(50)
+                        ->get()->getResultArray();
+                }
+            }
+
+            if ($searched && !$list) {
+                $err = '没有找到相关订单，请核对后重试';
             }
         }
 
-        if ($order) {
-            // 命中：复用结果页展示（取消按钮需 sessionStorage token，查询路径天然无凭据不会出现）
-            \Phpcmf\Service::V()->assign([
-                'order' => $order,
-                'status_name' => \Phpcmf\Model\Zybiz\Order::$statusName[$order['status']] ?? '未知',
-                'meta_title' => '订单查询'.SITE_SEOJOIN.SITE_NAME,
-            ]);
-            \Phpcmf\Service::V()->display('order_result.html');
-            exit;
+        // 展示字段预处理（模板编译器不支持复杂表达式）
+        foreach ($list as $k => $r) {
+            $list[$k]['status_name'] = \Phpcmf\Model\Zybiz\Order::$statusName[$r['status']] ?? '未知';
+            $list[$k]['inputtime_txt'] = (int)$r['inputtime'] ? date('Y-m-d H:i', (int)$r['inputtime']) : '-';
+            $list[$k]['paytime_txt'] = (int)$r['paytime'] ? date('Y-m-d H:i', (int)$r['paytime']) : '-';
         }
 
         \Phpcmf\Service::V()->assign([
+            'kw' => $kw,
+            'searched' => $searched,
             'err' => $err,
-            'q_phone' => $phone,
-            'q_sn' => $sn,
+            'list' => $list,
             'meta_title' => '订单查询'.SITE_SEOJOIN.SITE_NAME,
         ]);
         \Phpcmf\Service::V()->display('order_query.html');
