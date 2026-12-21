@@ -221,7 +221,7 @@
     var numEl = document.getElementById('zy-num');
     var amountEl = document.getElementById('zy-amount');
     var submitBtn = document.getElementById('zy-buy-submit');
-    zyAreaInit('zy');
+    zyAreaInit('zy', 'zy-addr');
     var msgEl = document.getElementById('zy-buy-msg');
 
     function currentSku() {
@@ -296,6 +296,7 @@
                         sessionStorage.setItem('zytok_' + data.data.order_sn, data.data.cancel_token);
                     }
                 } catch (e) {}
+                zyAreaSave('zy', 'zy-addr');
                 window.location.href = data.data.pay_url;
             } else {
                 msgEl.textContent = data.msg || '下单失败，请稍后重试';

@@ -77,7 +77,7 @@
     (function () {
         var btn = document.getElementById('zy-f-submit');
         var msg = document.getElementById('zy-form-msg');
-        {if $form_type == 'sample'}zyAreaInit('zyf');{/if}
+        {if $form_type == 'sample'}zyAreaInit('zyf', 'zy-f-addr');{/if}
 
         function show(ok, text) {
             msg.textContent = text;
@@ -130,6 +130,7 @@
                         return;
                     }
                     show(true, j.msg);
+                    zyAreaSave('zyf', 'zy-f-addr');
                     btn.textContent = '已提交 ✓';
                     // 寄样：拉起收银台支付邮费
                     if (payUrl) {
