@@ -157,6 +157,29 @@ class Pay_lib extends \Phpcmf\Model {
             return [0, '无权操作该订单', []];
         }
 
+        return $this->_launch_pay($order, $username);
+    }
+
+    /**
+     * 查询页拉起支付（订单查询单框路径，能力 URL）
+     * 安全口径：订单号含随机段不可枚举；拉起收银台只允许「付正确的钱给这笔单」，
+     * 不泄露任何超出结果页（按单号公开）的信息；取消/退款仍需 token，不受影响
+     */
+    public function payq($orderSn) {
+
+        $order = \Phpcmf\Service::M('order', 'zybiz')->find_by_sn(dr_safe_replace((string)$orderSn));
+        if (!$order) {
+            return [0, '订单不存在', []];
+        }
+        return $this->_launch_pay($order);
+    }
+
+    /**
+     * 拉起支付公共尾部：仅待支付单拉收银台，其余状态指向结果页（N-1 同口径）
+     */
+    protected function _launch_pay($order, $username = '') {
+
+        $orderM = \Phpcmf\Service::M('order', 'zybiz');
         $resultUrl = dr_url('zybiz/order/result', ['sn' => $order['order_sn']]);
         $statusCls = '\Phpcmf\Model\Zybiz\Order';
 

@@ -50,6 +50,9 @@
 
   <div style="margin-top:16px;">
     <a href="/" class="m-btn m-btn-main">返回首页</a>
+    {if $order['status'] == 0}
+    <a href="{dr_url('zybiz/order/payq', ['sn' => $order['order_sn']])}" class="m-btn" style="background:#d4380d;color:#fff;">去支付</a>
+    {/if}
     <button id="zy-cancel-btn" type="button" class="m-btn m-btn-ghost" style="display:none;">取消订单</button>
   </div>
 

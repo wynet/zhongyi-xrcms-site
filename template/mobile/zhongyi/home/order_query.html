@@ -34,6 +34,9 @@
       {/if}
       <div style="margin-top:6px;">
         <a href="{dr_url('zybiz/order/result', ['sn' => $t['order_sn']])}" style="color:#1a4f9c;font-size:13px;">查看详情 →</a>
+        {if $t['status'] == 0}
+        <a href="{dr_url('zybiz/order/payq', ['sn' => $t['order_sn']])}" class="m-btn m-btn-main" style="margin-left:10px;padding:4px 18px;font-size:13px;background:#d4380d;">去支付</a>
+        {/if}
       </div>
     </div>
     {/loop}

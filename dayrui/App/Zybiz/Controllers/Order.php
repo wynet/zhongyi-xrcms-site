@@ -215,6 +215,25 @@ class Order extends \Phpcmf\Common {
     }
 
     /**
+     * 查询页/结果页拉起支付（GET 能力 URL）：按单号拉收银台
+     * 安全口径：单号含随机段不可枚举；拉起只允许付款不泄露额外信息；限流 10 次/分钟
+     */
+    public function payq() {
+
+        $this->_rate_limit('order_payq', 10, 60);
+
+        $sn = dr_safe_replace((string)\Phpcmf\Service::L('input')->get('sn'));
+        $rt = \Phpcmf\Service::M('pay_lib', 'zybiz')->payq($sn);
+        if (!$rt[0] || empty($rt[2]['pay_url'])) {
+            // 单不存在等异常 → 回查询页
+            dr_redirect(dr_url('zybiz/order/query'));
+            exit;
+        }
+        dr_redirect($rt[2]['pay_url']);
+        exit;
+    }
+
+    /**
      * 再次拉起支付（F-7）：会员单凭登录 uid，游客单凭 cancel_token
      */
     public function repay() {
