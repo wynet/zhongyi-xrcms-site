@@ -150,6 +150,53 @@ class Order extends \Phpcmf\Common {
     }
 
     /**
+     * 订单查询（游客可用）：手机号 + 订单号双因子，匹配才回显订单（复用结果页模板）
+     * 安全口径：任一因子错 / 单不存在 → 统一提示「不匹配」（防订单号枚举）；IP 限流 10 次/分钟
+     */
+    public function query() {
+
+        $this->_rate_limit('order_query', 10, 60);
+
+        $input = \Phpcmf\Service::L('input');
+        $phone = preg_replace('/\D/', '', (string)$input->get('phone'));
+        $sn = dr_safe_replace((string)$input->get('sn'));
+
+        $order = null;
+        $err = '';
+        if ($phone !== '' || $sn !== '') {
+            if (!preg_match('/^1\d{10}$/', $phone) || $sn === '') {
+                $err = '请输入 11 位手机号和订单编号';
+            } else {
+                $o = \Phpcmf\Service::M('order', 'zybiz')->find_by_sn($sn);
+                if (!$o || preg_replace('/\D/', '', (string)$o['contact_phone']) !== $phone) {
+                    $err = '手机号与订单号不匹配';
+                } else {
+                    $order = $o;
+                }
+            }
+        }
+
+        if ($order) {
+            // 命中：复用结果页展示（取消按钮需 sessionStorage token，查询路径天然无凭据不会出现）
+            \Phpcmf\Service::V()->assign([
+                'order' => $order,
+                'status_name' => \Phpcmf\Model\Zybiz\Order::$statusName[$order['status']] ?? '未知',
+                'meta_title' => '订单查询'.SITE_SEOJOIN.SITE_NAME,
+            ]);
+            \Phpcmf\Service::V()->display('order_result.html');
+            exit;
+        }
+
+        \Phpcmf\Service::V()->assign([
+            'err' => $err,
+            'q_phone' => $phone,
+            'q_sn' => $sn,
+            'meta_title' => '订单查询'.SITE_SEOJOIN.SITE_NAME,
+        ]);
+        \Phpcmf\Service::V()->display('order_query.html');
+    }
+
+    /**
      * 再次拉起支付（F-7）：会员单凭登录 uid，游客单凭 cancel_token
      */
     public function repay() {

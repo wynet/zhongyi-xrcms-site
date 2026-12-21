@@ -5,7 +5,7 @@
         {if SITE_ICP} · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{SITE_ICP}</a>{/if}
     </div>
     <div style="margin-top:6px;">
-        <a href="{dr_url('zybiz/order/my')}" style="margin-right:10px;">订单查询</a>
+        <a href="{dr_url('zybiz/order/query')}" style="margin-right:10px;">订单查询</a>
         {category module=share pid=0 return=fcat}
         <a href="{$fcat.url}">{$fcat.name}</a>
         {/category}
