@@ -124,6 +124,12 @@ class Order extends \Phpcmf\Model {
             return [0, '请填写正确的手机号', []];
         }
 
+        // 收货地址（选填）：限长 255，剔除换行
+        $shipAddress = str_replace(["\r", "\n", "\0"], ' ', trim((string)($in['ship_address'] ?? '')));
+        if (mb_strlen($shipAddress) > 255) {
+            $shipAddress = mb_substr($shipAddress, 0, 255);
+        }
+
         // 幂等：client_request_id 命中直接返回原订单
         if ($clientReqId !== '') {
             $exist = $this->tb()->where('client_request_id', $clientReqId)->get()->getRowArray();
@@ -165,6 +171,7 @@ class Order extends \Phpcmf\Model {
                     'title' => $title,
                     'contact_name' => dr_safe_replace($contactName),
                     'contact_phone' => dr_safe_replace($contactPhone),
+                    'ship_address' => dr_safe_replace($shipAddress),
                     'status' => self::WAIT_PAY,
                     'pay_id' => 0,
                     'transaction_id' => '',

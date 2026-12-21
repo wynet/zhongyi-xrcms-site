@@ -33,6 +33,7 @@ class Order extends \Phpcmf\Common {
             'num' => (int)$in->post('num'),
             'contact_name' => (string)$in->post('contact_name'),
             'contact_phone' => (string)$in->post('contact_phone'),
+            'ship_address' => (string)$in->post('ship_address'),
             'client_request_id' => (string)$in->post('client_request_id'),
             'uid' => (int)($this->uid ?? 0),
             'username' => (string)($this->member['username'] ?? ''),

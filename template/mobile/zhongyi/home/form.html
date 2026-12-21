@@ -48,6 +48,12 @@
         <label>需求说明（选填）</label>
         <textarea id="zy-f-note" rows="3" maxlength="500" placeholder="数量、用途、规格要求等"></textarea>
     </div>
+    {if $form_type == 'sample'}
+    <div class="m-field">
+        <label>收货地址（选填）</label>
+        <input type="text" id="zy-f-addr" maxlength="120" placeholder="样品寄送地址，填写后寄样更快捷">
+    </div>
+    {/if}
 
     <button id="zy-f-submit" type="button" class="m-btn m-btn-main" style="width:100%;">
         提交{if $form_type == 'sample'}寄样申请{else}报价申请{/if}
@@ -91,6 +97,7 @@
                 phone: phone,
                 product_model: document.getElementById('zy-f-model').value.trim(),
                 note: document.getElementById('zy-f-note').value.trim(),
+                ship_address: (document.getElementById('zy-f-addr') ? document.getElementById('zy-f-addr').value.trim() : ''),
                 source_page: '{htmlspecialchars($form_source)}' || location.href
             });
 

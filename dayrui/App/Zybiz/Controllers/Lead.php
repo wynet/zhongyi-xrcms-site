@@ -26,6 +26,7 @@ class Lead extends \Phpcmf\Common {
             'product_model' => (string)$input->post('product_model'),
             'source_page' => (string)$input->post('source_page'),
             'note' => (string)$input->post('note'),
+            'ship_address' => (string)$input->post('ship_address'),
         ];
         $in['uid'] = (int)($this->uid ?? 0);
         $rt = \Phpcmf\Service::M('lead', 'zybiz')->submit($in);

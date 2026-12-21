@@ -68,6 +68,12 @@ class Lead extends \Phpcmf\Model {
         $name = mb_substr($name, 0, 20);
         $model = mb_substr($model, 0, 60);
 
+        // 收货地址（寄样寄送用，选填）：限长 255，剔除换行
+        $shipAddress = str_replace(["\r", "\n", "\0"], ' ', dr_safe_replace(trim((string)($in['ship_address'] ?? ''))));
+        if (mb_strlen($shipAddress) > 255) {
+            $shipAddress = mb_substr($shipAddress, 0, 255);
+        }
+
         $now = SYS_TIME;
 
         // 防刷（公网表单）：同 IP 每小时最多 5 条；同手机号 10 分钟内视为重复提交
@@ -105,6 +111,7 @@ class Lead extends \Phpcmf\Model {
                 'type' => $type,
                 'name' => $name,
                 'phone' => $phone,
+                'ship_address' => $shipAddress,
                 'product_model' => $model,
                 'source_page' => mb_substr($source, 0, 255),
                 'note' => mb_substr($note, 0, 500),
