@@ -2,7 +2,7 @@
 <footer class="m-foot">
     <div>
         {date('Y')} &copy; {SITE_NAME}
-        {if SITE_ICP} · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{SITE_ICP}</a>{/if}
+        {if SITE_ICP} · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{SITE_ICP}</a>{else} · 粤ICP备XXXXXXXX号(待客户提供){/if}
     </div>
     <div style="margin-top:6px;">
         <a href="{dr_url('zybiz/order/query')}" style="margin-right:10px;">订单查询</a>

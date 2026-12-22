@@ -19,8 +19,8 @@
 <!-- 顶条:公司定位 | 工作时间 + 不留资承诺(电话只在主头/联系区出现,防重复) -->
 <div class="zy-topbar">
     <div class="zy-wrap zy-topbar-inner">
-        <span>深圳市中亿泰昌科技有限公司 — 表面处理化学品 · 环保添加剂一站式供应商</span>
-        <span>工作时间 <b>9:00–19:00</b> · 资料点击即下不留资</span>
+        <span>{dr_site_value('company')} — 表面处理化学品 · 环保添加剂一站式供应商</span>
+        <span>工作时间 <b>{dr_site_value('worktime')}</b> · 资料点击即下不留资</span>
     </div>
 </div>
 <!-- 主头:logo | category 导航循环 | 右侧竖组(上:热线 下:搜索) -->
@@ -53,7 +53,7 @@
             </ul>
         </nav>
         <div class="zy-head-right">
-            <div class="zy-hotline"><span class="zy-ic">✆</span> 全国服务热线 <b>0755-84067419</b></div>
+            <div class="zy-hotline"><span class="zy-ic">✆</span> 全国服务热线 <b>{dr_site_value('phone')}</b></div>
             <form class="zy-head-search" action="{dr_search_url([], '', '', 'product')}" method="get">
                 <input type="text" name="keyword" placeholder="如 TC-1601 / 代铬" />
                 <button type="submit">搜索 ⌕</button>

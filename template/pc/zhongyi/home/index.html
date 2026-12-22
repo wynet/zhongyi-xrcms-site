@@ -99,7 +99,7 @@
                         {if $t.payable}
                         <span class="zy-price lg"><small>¥</small>{floatval($t.price)}<small> 起</small></span>
                         {else}
-                        <span class="zy-noprice">热线询价<small>0755-84067419</small></span>
+                        <span class="zy-noprice">热线询价<small>{dr_site_value('phone')}</small></span>
                         {/if}
                         <span class="zy-feat-btns">
                             <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
@@ -143,7 +143,7 @@
                         {if $t.payable}
                         <span class="zy-price lg"><small>¥</small>{floatval($t.price)}<small> 起</small></span>
                         {else}
-                        <span class="zy-noprice">热线询价<small>0755-84067419</small></span>
+                        <span class="zy-noprice">热线询价<small>{dr_site_value('phone')}</small></span>
                         {/if}
                         <span class="zy-feat-btns">
                             <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
@@ -193,7 +193,7 @@
         <div class="zy-about-panel zy-glass">
             <div class="zy-about-main">
                 <h3>表面处理化学品 · 环保添加剂一站式供应商</h3>
-                <p>{if isset($zy_about_txt) && $zy_about_txt}{$zy_about_txt}{else}深圳市中亿泰昌科技有限公司是专业生产、研发、销售电镀耗材及设备的创新型企业,国内极少数自身拥有环保镀金工艺及耗材研发能力的企业之一;产品涉及半导体、首饰、医疗、电子、工艺品、航空航天、仪表及汽车内外饰改装等行业,并为国内航空、航天领域指定供货方,可针对不同材质为客户量身特调、定制各种表面处理添加剂。{/if}</p>
+                <p>{if isset($zy_about_txt) && $zy_about_txt}{$zy_about_txt}{else}{dr_site_value('company')}是专业生产、研发、销售电镀耗材及设备的创新型企业,国内极少数自身拥有环保镀金工艺及耗材研发能力的企业之一;产品涉及半导体、首饰、医疗、电子、工艺品、航空航天、仪表及汽车内外饰改装等行业,并为国内航空、航天领域指定供货方,可针对不同材质为客户量身特调、定制各种表面处理添加剂。{/if}</p>
                 <div class="zy-about-feats">
                     <div><b>博士领衔研发</b>美国 Brady 化学博士主持,化学家/物理学家/电子学家团队</div>
                     <div><b>环保无毒害配方</b>全线环保配方,操作简单,非专业人士亦可轻松实现专业效果</div>
@@ -209,8 +209,8 @@
                 </div>
             </div>
             <div class="zy-about-side">
-                <div class="row"><b>地址</b>广东省深圳市</div>
-                <div class="row"><b>热线</b>0755-84067419(工作时间 9:00–19:00)</div>
+                <div class="row"><b>地址</b>{dr_site_value('addr')}</div>
+                <div class="row"><b>热线</b>{dr_site_value('phone')}(工作时间 {dr_site_value('worktime')})</div>
                 <div class="side-lbl">R&D — 研发合作机构</div>
                 <div class="zy-cert-chips"><span>中国科学技术大学</span><span>中科院广州化学所</span><span>香港科技大学</span><span>东莞理工学院</span></div>
                 <div class="side-lbl">TESTING — 第三方检测机构</div>
