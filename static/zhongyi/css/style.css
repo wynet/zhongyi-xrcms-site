@@ -442,4 +442,26 @@ mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-ra
 .zy-show-prevnext{margin-top:26px;padding-top:16px;border-top:1px solid var(--zy-line);font-size:14px;color:var(--zy-muted);line-height:2}
 .zy-show-prevnext a{color:var(--zy-primary)}
 .zy-show-prevnext a:hover{color:var(--zy-cyan)}
+/* ===== 14. 寄样/报价表单页(玻璃卡 + 流程说明) ===== */
+.zy-form-wrap{max-width:660px;margin:44px auto 60px;background:var(--zy-surface-hi);backdrop-filter:blur(12px);border:1px solid var(--zy-line);border-radius:22px;padding:40px 44px;box-shadow:var(--zy-shadow-lg)}
+.zy-form-head{border-bottom:1px solid var(--zy-line);padding-bottom:18px;margin-bottom:24px}
+.zy-form-head h2{font-size:26px;color:var(--zy-text);font-weight:800}
+.zy-form-head .sub{font-size:13px;color:var(--zy-muted);margin-top:10px}
+.zy-notice{border:1px solid rgba(232,150,15,.4);background:rgba(232,150,15,.07);border-radius:16px;padding:14px 18px;font-size:13px;color:var(--zy-amber);line-height:1.9;margin-bottom:22px}
+.zy-notice b{font-weight:700}
+.zy-notice.quiet{border-color:var(--zy-line);background:rgba(43,108,184,.05);color:var(--zy-muted)}
+.zy-form-flow{margin-bottom:22px}
+.zy-form-model{font-size:14px;color:var(--zy-text);margin:0 0 16px;padding:10px 14px;background:rgba(43,108,184,.07);border:1px solid var(--zy-line);border-radius:12px}
+.zy-form-model b{font-family:var(--zy-mono);color:var(--zy-cyan)}
+.zy-f-row{margin-bottom:20px}
+.zy-f-row label{display:block;font-size:13px;margin-bottom:10px;color:var(--zy-text);font-weight:600}
+.zy-f-row label b{color:var(--zy-amber);margin-left:2px}
+.zy-f-row2{display:flex;gap:12px}
+.zy-f-row2 .zy-input{flex:1}
+.zy-f-row textarea.zy-input{resize:vertical}
+.zy-form-carry{font-size:11px;color:var(--zy-cyan);margin-top:8px;font-family:var(--zy-mono)}
+.zy-form-wrap select.zy-input{appearance:auto}
+.zy-f-submit{width:100%;background:var(--zy-grad);color:#fff;border:0;font-size:15px;padding:16px;cursor:pointer;margin-top:10px;border-radius:18px;font-weight:700;box-shadow:var(--zy-glow-b)}
+.zy-f-submit:disabled{opacity:.65;cursor:not-allowed}
+.zy-f-tip{font-size:12px;color:#8fa3c0;text-align:center;margin-top:16px;line-height:1.8}
 /* ===== APPEND ===== */
