@@ -26,8 +26,7 @@
                     {if $sp.payable}<span class="zy-prod-flag flag-pay">可直购</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
                     <span class="zy-cat-tag">{$c.name}</span>
                 </div>
-                {if $zy_model}<span class="zy-model">{$zy_model}</span>{/if}
-                <h4><a href="{$sp.url}">{$zy_ntitle}</a></h4>
+                <h4><a href="{$sp.url}">{$sp.title}</a></h4>
                 <div class="zy-scene">{if $sp.description}{dr_strcut($sp.description, 76)}{else}{dr_strcut($sp.tech_params, 60)}{/if}</div>
                 <div class="zy-prod-foot">
                     {if $sp.payable}
