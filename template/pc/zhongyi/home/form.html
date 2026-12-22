@@ -1,75 +1,74 @@
 {template "header.html"}
 
-<!-- 寄样/报价表单 (FR-FORM-01/02)：字段压缩 3 行 -->
-<div class="zy-container" style="max-width:640px;margin:40px auto;padding:0 20px;">
-    <div style="background:#fff;border:1px solid #d7dee8;border-radius:6px;padding:32px;">
-
-        <h2 style="font-size:22px;color:#1a2b45;margin:0 0 8px;">
-            {if $form_type == 'sample'}申请寄样{else}申请报价{/if}
-        </h2>
-        {if $form_paid}
-        <div style="font-size:14px;color:#2e7d32;margin:0 0 20px;padding:12px 16px;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:4px;">
-            <i class="fa fa-check-circle"></i> 邮费支付成功，我们已收到您的寄样申请，将尽快安排寄出并与您联系。
-        </div>
-        {/if}
-        {if $form_type == 'sample'}
-        <p style="font-size:13px;color:#e67e22;margin:0 0 20px;">
-            <i class="fa fa-info-circle"></i> 寄样需先在线支付邮费 ¥{number_format($form_fee, 2)}；确认合作后下单，邮费可协商抵扣货款。
-        </p>
-        {else}
-        <p style="font-size:13px;color:#667;margin:0 0 20px;">
-            <i class="fa fa-info-circle"></i> 提交后业务人员将尽快为您提供正式报价。
-        </p>
-        {/if}
-
-        {if $form_model}
-        <p style="font-size:14px;color:#1a2b45;margin:0 0 16px;padding:10px 14px;background:#f0f6ff;border-radius:4px;">
-            咨询产品：<b>{htmlspecialchars($form_model)}</b>
-        </p>
-        {/if}
-
-        <div id="zy-form-msg" style="display:none;padding:10px 14px;border-radius:4px;margin-bottom:14px;font-size:14px;"></div>
-
-        <!-- 第 1 行：联系方式 -->
-        <div style="display:flex;gap:12px;margin-bottom:14px;">
-            <input type="text" id="zy-f-name" maxlength="20" placeholder="您的姓名 *"
-                   style="flex:1;padding:10px 12px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
-            <input type="tel" id="zy-f-phone" maxlength="11" placeholder="手机号 *"
-                   style="flex:1;padding:10px 12px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
-        </div>
-
-        <!-- 第 2 行：需求产品 -->
-        <input type="text" id="zy-f-model" maxlength="60" placeholder="需求产品/型号（选填）" value="{htmlspecialchars($form_model)}"
-               style="width:100%;padding:10px 12px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;margin-bottom:14px;">
-
-        <!-- 第 3 行：备注 -->
-        <textarea id="zy-f-note" rows="3" maxlength="500" placeholder="需求说明（选填）：数量、用途、规格要求等"
-                  style="width:100%;padding:10px 12px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;margin-bottom:18px;resize:vertical;"></textarea>
-
-        {if $form_type == 'sample'}
-        <div style="margin-bottom:14px;">
-            <label style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">收货地区 <span style="color:#d4380d;">*</span></label>
-            <div style="display:flex;gap:8px;">
-                <select id="zyf-p" style="flex:1;min-width:0;padding:10px 6px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;background:#fff;"><option>加载中…</option></select>
-                <select id="zyf-c" style="flex:1;min-width:0;padding:10px 6px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;background:#fff;" disabled></select>
-                <select id="zyf-a" style="flex:1;min-width:0;padding:10px 6px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;background:#fff;" disabled></select>
-            </div>
-        </div>
-        <div style="margin-bottom:18px;">
-            <label style="display:block;font-size:13px;color:#3c4a5f;margin-bottom:6px;">详细地址 <span style="color:#d4380d;">*</span></label>
-            <input type="text" id="zy-f-addr" maxlength="120" placeholder="街道/乡镇、门牌号（样品寄送地址，必填）"
-                   style="width:100%;padding:10px 12px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
-        </div>
-        {/if}
-
-        <button id="zy-f-submit" style="width:100%;padding:12px;background:#1a4f9c;color:#fff;border:0;border-radius:4px;font-size:16px;cursor:pointer;">
-            提交{if $form_type == 'sample'}寄样申请{else}报价申请{/if}
-        </button>
-
-        <p style="font-size:12px;color:#99a;margin-top:14px;text-align:center;">
-            提交即视为同意我们通过手机号与您联系，信息仅用于业务沟通。
-        </p>
+<!-- 寄样/报价表单 (PG-PC-08, FR-FORM-01/02)：字段压缩 3 行,寄样流程 4 步说明 -->
+<div class="zy-form-wrap">
+    <div class="zy-form-head">
+        <h2>{if $form_type == 'sample'}申请寄样{else}申请报价{/if}</h2>
+        <div class="sub">填写下方信息，业务员将在 1 个工作日内联系您{if $form_type == 'sample'}确认寄样{else}提供正式报价{/if}</div>
     </div>
+
+    {if $form_paid}
+    <div class="zy-msg ok">✓ 邮费支付成功，我们已收到您的寄样申请，将尽快安排寄出并与您联系。</div>
+    {/if}
+
+    {if $form_type == 'sample'}
+    <div class="zy-notice">⚠ 快递费由客户承担（到付 ¥{number_format($form_fee, 2)}）；<b>后续下单可协商抵扣</b>该笔运费。</div>
+    <div class="zy-flow-strip zy-form-flow">
+        <div class="zy-flow-step"><small>STEP 01</small>提交申请</div>
+        <div class="zy-flow-step"><small>STEP 02</small>支付邮费</div>
+        <div class="zy-flow-step"><small>STEP 03</small>安排寄样</div>
+        <div class="zy-flow-step"><small>STEP 04</small>小试验证</div>
+    </div>
+    {else}
+    <div class="zy-notice quiet">提交后业务人员将尽快为您提供正式报价。</div>
+    {/if}
+
+    {if $form_model}
+    <p class="zy-form-model">咨询产品：<b>{htmlspecialchars($form_model)}</b></p>
+    {/if}
+
+    <div id="zy-form-msg" class="zy-msg"></div>
+
+    <!-- 第 1 行：联系方式 -->
+    <div class="zy-f-row">
+        <label>联系方式 <b>*</b></label>
+        <div class="zy-f-row2">
+            <input type="text" id="zy-f-name" class="zy-input" maxlength="20" placeholder="您的姓名 *" />
+            <input type="tel" id="zy-f-phone" class="zy-input" maxlength="11" placeholder="手机号 *" />
+        </div>
+    </div>
+
+    <!-- 第 2 行：需求产品 -->
+    <div class="zy-f-row">
+        <label>需求产品 <b>*</b></label>
+        <input type="text" id="zy-f-model" class="zy-input" maxlength="60" placeholder="需求产品/型号（选填）" value="{htmlspecialchars($form_model)}" />
+        {if $form_model}<div class="zy-form-carry">✓ 已从产品详情页自动带入型号（CTA 带参跳转）</div>{/if}
+    </div>
+
+    <!-- 第 3 行：备注 -->
+    <div class="zy-f-row">
+        <label>备注</label>
+        <textarea id="zy-f-note" class="zy-input" rows="3" maxlength="500" placeholder="需求说明（选填）：数量、用途、规格要求等"></textarea>
+    </div>
+
+    {if $form_type == 'sample'}
+    <div class="zy-f-row">
+        <label>收货地区 <b>*</b></label>
+        <div class="zy-area-row">
+            <select id="zyf-p" class="zy-input"><option>加载中…</option></select>
+            <select id="zyf-c" class="zy-input" disabled></select>
+            <select id="zyf-a" class="zy-input" disabled></select>
+        </div>
+    </div>
+    <div class="zy-f-row">
+        <label>详细地址 <b>*</b></label>
+        <input type="text" id="zy-f-addr" class="zy-input" maxlength="120" placeholder="街道/乡镇、门牌号（样品寄送地址，必填）" />
+    </div>
+    {/if}
+
+    <button id="zy-f-submit" class="zy-f-submit" type="button">提交{if $form_type == 'sample'}寄样申请{else}报价申请{/if}</button>
+
+    <p class="zy-f-tip">提交即视为同意我们通过手机号与您联系，信息仅用于业务沟通 · 30秒内不可重复提交</p>
 </div>
 
 <script src="{SITE_URL}static/assets/js/zy-area.js"></script>
@@ -77,20 +76,25 @@
     (function () {
         var btn = document.getElementById('zy-f-submit');
         var msg = document.getElementById('zy-form-msg');
+        var lastSubmit = 0;
         {if $form_type == 'sample'}zyAreaInit('zyf', 'zy-f-addr');{/if}
 
         function show(ok, text) {
             msg.textContent = text;
             msg.style.display = 'block';
-            msg.style.background = ok ? '#e8f5e9' : '#fdecea';
-            msg.style.border = '1px solid ' + (ok ? '#a5d6a7' : '#f5c6cb');
-            msg.style.color = ok ? '#2e7d32' : '#c0392b';
+            msg.className = ok ? 'zy-msg ok' : 'zy-msg err';
         }
 
         btn.addEventListener('click', function () {
             var name = document.getElementById('zy-f-name').value.trim();
             var phone = document.getElementById('zy-f-phone').value.trim();
             msg.style.display = 'none';
+
+            // 30 秒防重复提交
+            if (lastSubmit && Date.now() - lastSubmit < 30000) {
+                show(false, '30秒内不可重复提交，请稍后再试');
+                return;
+            }
 
             if (!name) { show(false, '请填写姓名'); return; }
             // 迅睿模板会吃掉 JS 正则的 {n} 量词，禁用花括号写法
@@ -104,6 +108,7 @@
 
             btn.disabled = true;
             btn.textContent = '提交中…';
+            lastSubmit = Date.now();
 
             var body = new URLSearchParams({
                 type: '{htmlspecialchars($form_type)}',

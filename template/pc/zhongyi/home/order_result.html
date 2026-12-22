@@ -1,98 +1,91 @@
 {template "header.html", "/"}
 
-<div class="zy-page">
-  <div class="zy-container">
-    <div class="zy-order-result" style="max-width:640px;margin:48px auto;background:#fff;border:1px solid #e5e9ef;border-radius:8px;padding:48px 40px;text-align:center;">
+<!-- 订单支付结果页:状态轮询(3 秒,Zy.pollStatus) + 取消订单(cancel_token) -->
+<div class="zy-order-page">
+    <div class="zy-result-panel zy-glass">
+        {if $order}
+            {if $order['status'] == 1}
+            <div class="zy-rs-ic ok">✓</div>
+            <h1>支付成功</h1>
+            <p class="sub">您的订单已完成支付，我们将尽快安排发货</p>
+            {elseif $order['status'] == 0}
+            <div class="zy-rs-ic wait">…</div>
+            <h1>支付确认中</h1>
+            <p class="sub">如已完成付款，结果将在数秒内更新（以支付回调为准）</p>
+            {elseif $order['status'] == 5}
+            <div class="zy-rs-ic cancel">×</div>
+            <h1>订单已取消</h1>
+            <p class="sub">该订单未支付并已取消</p>
+            {elseif $order['status'] == 2}
+            <div class="zy-rs-ic ok">✓</div>
+            <h1>已发货</h1>
+            <p class="sub">您的订单已发货，请留意物流信息</p>
+            {elseif $order['status'] == 3}
+            <div class="zy-rs-ic ok">✓</div>
+            <h1>已完成</h1>
+            <p class="sub">订单已完成，感谢您的支持</p>
+            {elseif $order['status'] == 4}
+            <div class="zy-rs-ic cancel">×</div>
+            <h1>已退款</h1>
+            <p class="sub">该订单已退款</p>
+            {else}
+            <h1>{$status_name}</h1>
+            <p class="sub">&nbsp;</p>
+            {/if}
 
-      {if $order}
-        {if $order['status'] == 1}
-        <div style="width:64px;height:64px;line-height:64px;border-radius:50%;background:#0a58ce;color:#fff;font-size:32px;margin:0 auto 20px;">✓</div>
-        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">支付成功</h1>
-        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">您的订单已完成支付，我们将尽快安排发货</p>
-        {elseif $order['status'] == 0}
-        <div style="width:64px;height:64px;line-height:64px;border-radius:50%;background:#f0a32f;color:#fff;font-size:32px;margin:0 auto 20px;">…</div>
-        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">支付确认中</h1>
-        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">如已完成付款，结果将在数秒内更新（以支付回调为准）</p>
-        {elseif $order['status'] == 5}
-        <div style="width:64px;height:64px;line-height:64px;border-radius:50%;background:#9aa7b8;color:#fff;font-size:32px;margin:0 auto 20px;">×</div>
-        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">订单已取消</h1>
-        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">该订单未支付并已取消</p>
-        {elseif $order['status'] == 2}
-        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">已发货</h1>
-        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">您的订单已发货，请留意物流信息</p>
-        {elseif $order['status'] == 3}
-        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">已完成</h1>
-        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">订单已完成，感谢您的支持</p>
-        {elseif $order['status'] == 4}
-        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">已退款</h1>
-        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">该订单已退款</p>
+            <div class="zy-rs-info">
+                <div>订单编号：<strong>{$order['order_sn']}</strong></div>
+                <div>订单内容：{$order['title']}</div>
+                <div>支付金额：<strong class="zy-q-amount xl">¥{$order['amount']}</strong></div>
+            </div>
+
+            <div class="zy-rs-btns">
+                <a class="zy-btn-grad" href="/">返回首页</a>
+                {if $order['status'] == 0}
+                <a class="zy-pay-btn lg" href="{dr_url('zybiz/order/payq', ['sn' => $order['order_sn']])}">去支付</a>
+                {/if}
+                <button id="zy-cancel-btn" type="button" class="zy-detail-btn lg" style="display:none;">取消订单</button>
+            </div>
+
+            {if $order['status'] == 0}
+            <script>
+            (function(){
+              var sn = '{$order.order_sn}';
+              // 状态轮询:3 秒/次、最多 100 次(后端限流 30/分钟),状态翻转后刷新页面
+              Zy.pollStatus(sn, function (data) { location.reload(); }, function (err) { /* 轮询超时,停止 */ });
+
+              // 取消订单：凭建单时下发的 cancel_token（V-04），无 token 不显示按钮
+              var btn = document.getElementById('zy-cancel-btn');
+              var token = '';
+              try { token = sessionStorage.getItem('zytok_' + sn) || ''; } catch (e) {}
+              if (token) {
+                btn.style.display = 'inline-block';
+                btn.addEventListener('click', function(){
+                  if (!confirm('确定取消该订单吗？')) { return; }
+                  btn.disabled = true;
+                  var body = new URLSearchParams({ order_sn: sn, token: token });
+                  body.append('{csrf_token()}', '{csrf_hash()}');
+                  fetch('/index.php?s=zybiz&c=order&m=cancel', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body.toString()
+                  }).then(function(r){ return r.json(); }).then(function(j){
+                    if (j.code == 1) { location.reload(); }
+                    else { alert(j.msg || '取消失败'); btn.disabled = false; }
+                  }).catch(function(){ alert('网络异常'); btn.disabled = false; });
+                });
+              }
+            })();
+            </script>
+            {/if}
         {else}
-        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">{$status_name}</h1>
-        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">&nbsp;</p>
+            <h1>订单不存在</h1>
+            <p class="sub">请核对订单编号是否正确</p>
+            <div class="zy-rs-btns">
+                <a class="zy-btn-grad" href="/">返回首页</a>
+            </div>
         {/if}
-
-        <div style="text-align:left;background:#f6f8fb;border-radius:6px;padding:20px 24px;font-size:14px;line-height:2;color:#3c4a5f;">
-          <div>订单编号：<strong>{$order['order_sn']}</strong></div>
-          <div>订单内容：{$order['title']}</div>
-          <div>支付金额：<strong style="color:#d4380d;font-size:18px;">¥{$order['amount']}</strong></div>
-        </div>
-
-        <div style="margin-top:32px;">
-          <a href="/" style="display:inline-block;padding:10px 32px;background:#0a58ce;color:#fff;border-radius:4px;text-decoration:none;font-size:14px;">返回首页</a>
-          {if $order['status'] == 0}
-          <a href="{dr_url('zybiz/order/payq', ['sn' => $order['order_sn']])}" style="display:inline-block;margin-left:12px;padding:10px 32px;background:#d4380d;color:#fff;border-radius:4px;text-decoration:none;font-size:14px;">去支付</a>
-          {/if}
-          <button id="zy-cancel-btn" type="button" style="display:none;margin-left:12px;padding:10px 32px;background:#fff;color:#6b7a90;border:1px solid #d7dde6;border-radius:4px;font-size:14px;cursor:pointer;">取消订单</button>
-        </div>
-
-        {if $order['status'] == 0}
-        <script>
-        (function(){
-          var sn = '{$order.order_sn}';
-          var times = 0;
-          var timer = setInterval(function(){
-            times++;
-            if (times > 100) { clearInterval(timer); return; }
-            fetch('/index.php?s=zybiz&c=order&m=status&sn=' + sn)
-              .then(function(r){ return r.json(); })
-              .then(function(j){
-                if (j.code == 1 && j.data.status > 0) { clearInterval(timer); location.reload(); }
-              })
-              .catch(function(){});
-          }, 3000);
-
-          // 取消订单：凭建单时下发的 cancel_token（V-04），无 token 不显示按钮
-          var btn = document.getElementById('zy-cancel-btn');
-          var token = '';
-          try { token = sessionStorage.getItem('zytok_' + sn) || ''; } catch (e) {}
-          if (token) {
-            btn.style.display = 'inline-block';
-            btn.addEventListener('click', function(){
-              if (!confirm('确定取消该订单吗？')) { return; }
-              btn.disabled = true;
-              var body = new URLSearchParams({ order_sn: sn, token: token });
-              body.append('{csrf_token()}', '{csrf_hash()}');
-              fetch('/index.php?s=zybiz&c=order&m=cancel', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: body.toString()
-              }).then(function(r){ return r.json(); }).then(function(j){
-                if (j.code == 1) { location.reload(); }
-                else { alert(j.msg || '取消失败'); btn.disabled = false; }
-              }).catch(function(){ alert('网络异常'); btn.disabled = false; });
-            });
-          }
-        })();
-        </script>
-        {/if}
-      {else}
-        <h1 style="font-size:22px;color:#17325c;margin:0 0 8px;">订单不存在</h1>
-        <p style="color:#6b7a90;font-size:14px;margin:0 0 32px;">请核对订单编号是否正确</p>
-        <a href="/" style="display:inline-block;padding:10px 32px;background:#0a58ce;color:#fff;border-radius:4px;text-decoration:none;font-size:14px;">返回首页</a>
-      {/if}
-
     </div>
-  </div>
 </div>
 
 {template "footer.html", "/"}
