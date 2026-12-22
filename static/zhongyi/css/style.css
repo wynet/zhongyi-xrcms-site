@@ -283,6 +283,7 @@ input,textarea,select{font-family:inherit}
 .zy-grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
 .zy-prod-card.wide{display:flex}
 .zy-prod-card.wide .zy-prod-thumb{width:42%;height:auto;min-height:236px;flex-shrink:0}
+.zy-prod-card.wide .zy-prod-thumb img{object-position:center top}
 .zy-prod-card.wide .zy-prod-body{flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 24px}
 .zy-prod-card.wide .zy-scene{font-size:13px;color:var(--zy-muted);line-height:1.85;flex:1;margin-top:6px}
 .zy-prod-card.wide .zy-prod-foot{margin-top:auto;padding-top:14px;border-top:1px dashed var(--zy-line)}
