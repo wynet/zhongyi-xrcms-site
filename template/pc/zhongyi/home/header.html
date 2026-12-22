@@ -16,11 +16,11 @@
 {if $canonical_url}<link rel="canonical" href="{$canonical_url}" />{/if}
 </head>
 <body>
-<!-- 顶条:公司定位 | 工作时间 + 不留资承诺(电话只在主头/联系区出现,防重复) -->
+<!-- 顶条:公司名 | 工作时间 + 定位口号(电话只在主头/联系区出现,防重复) -->
 <div class="zy-topbar">
     <div class="zy-wrap zy-topbar-inner">
-        <span>{dr_site_value('company')} — 表面处理化学品 · 环保添加剂一站式供应商</span>
-        <span>工作时间 <b>{dr_site_value('worktime')}</b> · 资料点击即下不留资</span>
+        <span>{dr_site_value('company')}</span>
+        <span>工作时间 <b>{dr_site_value('worktime')}</b> · 表面处理化学品、环保添加剂一站式供应商</span>
     </div>
 </div>
 <!-- 主头:logo | category 导航循环 | 右侧竖组(上:热线 下:搜索) -->
