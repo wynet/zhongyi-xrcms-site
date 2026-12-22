@@ -11,15 +11,16 @@
 <!-- 产品详情 (PG-PC-03):宽幅横幅 + 悬浮玻璃参数签 + 悬浮信息卡 + CTA 悬浮条 -->
 {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $title, $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $title) : $title; $zy_bimg = $thumb ? dr_thumb($thumb, 0, 600) : HOME_THEME_PATH . 'img/p05.jpg'; }
 <div class="zy-show-page">
-    <div class="zy-d-banner">
+    <div class="zy-wrap">
+        <div class="zy-d-hero">
+        <div class="zy-d-banner">
         <span class="zy-orb zy-d-orb1"></span>
         <span class="zy-orb zy-d-orb2"></span>
         {if $tech_params}<span class="zy-d-float f1">{dr_strcut($tech_params, 18)}</span>{/if}
         {if $scene}<span class="zy-d-float f2">✓ 适用：{$scene}</span>{/if}
         <span class="zy-prod-flag flag-pay zy-d-flag">支持特调定制</span>
         <img src="{$zy_bimg}" alt="{$title}" />
-    </div>
-    <div class="zy-wrap">
+        </div>
         <div class="zy-d-info zy-glass">
             <div class="row1">
                 {if $zy_model}<span class="zy-d-model">{$zy_model}</span>{/if}
@@ -50,6 +51,7 @@
             {if $sds_file}
             <a class="zy-sds-line" href="{dr_get_file($sds_file)}" target="_blank" rel="noopener"><span class="ic">SDS</span>安全数据表（SDS）点击直接下载，无需留资</a>
             {/if}
+        </div>
         </div>
 
         {php $zy_skus = dr_string2array($sku_specs);}

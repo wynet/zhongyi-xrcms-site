@@ -407,19 +407,20 @@ input,textarea,select{font-family:inherit}
 mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-radius:3px}
 /* ===== 13. 详情页(宽幅横幅 + 悬浮信息卡 + CTA 悬浮条) ===== */
 .zy-show-page{position:relative}
-.zy-d-banner{height:360px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+.zy-d-hero{display:flex;gap:26px;align-items:stretch;margin:30px 0 26px}
+.zy-d-banner{flex:0 0 40%;min-width:330px;min-height:380px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:28px;
   background:
     radial-gradient(520px 260px at 30% 40%, rgba(43,108,184,.2), transparent 72%),
     radial-gradient(420px 220px at 78% 60%, rgba(16,179,212,.18), transparent 70%),
     linear-gradient(160deg,#f6faff,#e9f1fd)}
-.zy-d-banner img{height:100%;width:auto;max-width:460px;object-fit:contain;background:#fff;padding:12px;border-radius:20px;box-shadow:0 18px 44px rgba(43,108,184,.25)}
+.zy-d-banner img{width:auto;height:auto;max-width:86%;max-height:420px;object-fit:contain;background:#fff;padding:12px;border-radius:20px;box-shadow:0 18px 44px rgba(43,108,184,.25)}
 .zy-d-orb1{width:220px;height:220px;right:10%;top:-30%;background:radial-gradient(circle at 32% 32%, rgba(43,108,184,.24), rgba(43,108,184,0) 70%);animation:zyFloat 8s ease-in-out infinite}
 .zy-d-orb2{width:140px;height:140px;left:6%;bottom:-24%;background:radial-gradient(circle at 32% 32%, rgba(16,179,212,.26), rgba(16,179,212,0) 70%);animation:zyFloat 10s ease-in-out infinite reverse}
 .zy-d-float{position:absolute;padding:10px 18px;border-radius:16px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border:1px solid var(--zy-line);box-shadow:0 10px 26px rgba(43,108,184,.14);font-size:13px;color:var(--zy-text);font-weight:700}
 .zy-d-float.f1{right:9%;top:30%;animation:zyFloat 6s ease-in-out infinite}
 .zy-d-float.f2{right:12%;top:58%;animation:zyFloat 8s ease-in-out infinite reverse;font-size:12px;color:var(--zy-muted);font-weight:400;background:rgba(255,255,255,.72);padding:8px 16px}
 .zy-d-flag{left:48px;top:36px;font-size:12px;padding:4px 14px}
-.zy-d-info{margin-top:-46px;position:relative;background:var(--zy-surface-hi);backdrop-filter:blur(14px);border:1px solid var(--zy-line);border-radius:20px;padding:26px 32px;box-shadow:0 16px 44px rgba(43,108,184,.16)}
+.zy-d-info{flex:1;min-width:0;position:relative;background:var(--zy-surface-hi);backdrop-filter:blur(14px);border:1px solid var(--zy-line);border-radius:20px;padding:26px 32px;box-shadow:0 16px 44px rgba(43,108,184,.16)}
 @media (prefers-reduced-motion:no-preference){.zy-d-info{animation:zyFadeUp .6s .15s ease both}}
 .zy-d-info .row1{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
 .zy-d-model{font-family:var(--zy-mono);font-size:24px;font-weight:800;color:var(--zy-cyan);background:rgba(16,179,212,.08);border:1px solid rgba(16,179,212,.4);padding:6px 16px;border-radius:16px;display:inline-block}
@@ -436,6 +437,7 @@ mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-ra
 .zy-d-meta-inline b{color:var(--zy-text);font-family:var(--zy-mono);margin-left:6px}
 .zy-sds-line{margin-top:16px;font-size:13px;color:var(--zy-cyan);display:flex;align-items:center;gap:10px;border:1px dashed rgba(16,179,212,.45);padding:12px 16px;width:fit-content;border-radius:14px;background:rgba(16,179,212,.05)}
 .zy-sds-line .ic{width:28px;height:32px;border:1px solid rgba(16,179,212,.4);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:var(--zy-mono);color:var(--zy-cyan);font-weight:700}
+@media (max-width:768px){.zy-d-hero{flex-direction:column}.zy-d-banner{min-width:0;min-height:300px}.zy-d-banner img{max-height:300px}}
 .zy-sds-line:hover{background:rgba(16,179,212,.12)}
 
 /* 详情区块/表格 */
