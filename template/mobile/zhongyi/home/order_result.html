@@ -82,6 +82,7 @@
         if (!confirm('确定取消该订单吗？')) { return; }
         btn.disabled = true;
         var body = new URLSearchParams({ order_sn: sn, token: token });
+        body.append('{csrf_token()}', '{csrf_hash()}');
         fetch('/index.php?s=zybiz&c=order&m=cancel', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

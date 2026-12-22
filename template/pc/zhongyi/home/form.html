@@ -114,6 +114,7 @@
                 ship_address: zyAreaValue('zyf', 'zy-f-addr'),
                 source_page: '{htmlspecialchars($form_source)}' || location.href
             });
+            body.append('{csrf_token()}', '{csrf_hash()}');
 
             fetch('index.php?s=zybiz&c=lead&m=submit', {
                 method: 'POST',

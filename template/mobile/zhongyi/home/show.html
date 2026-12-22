@@ -229,6 +229,7 @@
             ship_address: addr,
             client_request_id: pageRequestId
         });
+        body.append('{csrf_token()}', '{csrf_hash()}');
         fetch('{SITE_URL}index.php?s=zybiz&c=order&m=create', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

@@ -64,7 +64,7 @@ document.querySelectorAll('.zy-pay-again').forEach(function (btn) {
     fetch('{dr_url("zybiz/order/repay")}', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-      body: 'order_sn=' + encodeURIComponent(sn)
+      body: 'order_sn=' + encodeURIComponent(sn) + '&{csrf_token()}={csrf_hash()}'
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j.code == 1 && j.data && j.data.pay_url) {
         location.href = j.data.pay_url;
