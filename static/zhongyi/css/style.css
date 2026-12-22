@@ -268,7 +268,7 @@ input,textarea,select{font-family:inherit}
 
 /* ===== 6b. 产品列表 PG-PC-02:悬浮筛选 + 双列大卡 ===== */
 .zy-list-page{padding:28px 0 48px}
-.zy-float-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--zy-line);border-radius:20px;padding:14px 20px;background:var(--zy-surface);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--zy-shadow);margin-bottom:24px}
+.zy-float-filter{position:sticky;top:0;z-index:80;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--zy-line);border-radius:20px;padding:14px 20px;background:var(--zy-surface);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--zy-shadow);margin-bottom:24px}
 .zy-float-filter .chip{cursor:pointer;font-size:13px;padding:6px 18px;border-radius:16px;border:1px solid var(--zy-line);background:#fff;color:var(--zy-muted);transition:.15s}
 .zy-float-filter .chip:hover{border-color:var(--zy-primary);color:var(--zy-primary)}
 .zy-float-filter .chip.on{background:var(--zy-grad);color:#fff;border-color:transparent;font-weight:700}
