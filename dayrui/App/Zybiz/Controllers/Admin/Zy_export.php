@@ -51,6 +51,19 @@ trait Zy_export {
     }
 
     /**
+     * CSV 公式注入中和（安全加固 P0-2）：用户可控字段以 = + - @ 或制表符/回车开头时，
+     * Excel/WPS 打开会按公式解析（DDE/HYPERLINK 钓鱼）。统一前置单引号强制按文本展示。
+     * 仅对字符串生效，数字列（金额/数量）不受影响。
+     */
+    protected function _csv_neutralize($v) {
+
+        if (is_string($v) && $v !== '' && preg_match('/^[=+\-@\t\r]/', $v)) {
+            return "'".$v;
+        }
+        return $v;
+    }
+
+    /**
      * CSV 流式输出：UTF-8 BOM 头（Excel 直接打开不乱码），fputcsv 逐行写
      * @param string $filename ASCII 文件名（Content-Disposition 不放中文，兼容各浏览器）
      * @param array $headers 列名
@@ -67,7 +80,7 @@ trait Zy_export {
 
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, $headers);
+        fputcsv($out, array_map([$this, '_csv_neutralize'], $headers));
         $cap = 5000;
         $n = 0;
         foreach ($rows as $r) {
@@ -75,7 +88,7 @@ trait Zy_export {
                 fputcsv($out, ['-- 达到单次导出上限 5000 行，结果已截断 --']);
                 break;
             }
-            fputcsv($out, $r);
+            fputcsv($out, array_map([$this, '_csv_neutralize'], $r));
             $n++;
         }
         fclose($out);
