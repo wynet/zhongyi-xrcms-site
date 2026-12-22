@@ -38,11 +38,22 @@
         </div>
     </div>
 
-    <!-- 第 2 行：需求产品 -->
+    <!-- 第 2 行：需求产品（下拉直选,三大类分组;"其他"才手填） -->
     <div class="zy-f-row">
         <label>需求产品 <b>*</b></label>
-        <input type="text" id="zy-f-model" class="zy-input" maxlength="60" placeholder="需求产品/型号（选填）" value="{htmlspecialchars($form_model)}" />
-        {if $form_model}<div class="zy-form-carry">✓ 已从产品详情页自动带入型号（CTA 带参跳转）</div>{/if}
+        <select id="zy-f-model-sel" class="zy-input">
+            <option value="">请选择需求产品…</option>
+            {category module=product pid=213 return=sc}
+            <optgroup label="{$sc.name}">
+                {module module=product catid=$sc.id order=updatetime num=100 return=sp}
+                <option value="{$sp.title}"{if $form_model == $sp.title} selected{/if}>{$sp.title}</option>
+                {/module}
+            </optgroup>
+            {/category}
+            <option value="__other__">其他 / 手动填写</option>
+        </select>
+        <input type="text" id="zy-f-model" class="zy-input" maxlength="60" placeholder="请输入产品型号/名称" style="display:none;margin-top:8px" value="{htmlspecialchars($form_model)}" />
+        {if $form_model}<div class="zy-form-carry">✓ 已从产品详情页自动带入型号</div>{/if}
     </div>
 
     <!-- 第 3 行：备注 -->
@@ -79,6 +90,20 @@
         var lastSubmit = 0;
         {if $form_type == 'sample'}zyAreaInit('zyf', 'zy-f-addr');{/if}
 
+        // 需求产品:下拉直选,"其他"才显示手填框;详情页带入未命中选项时自动切手填
+        var sel = document.getElementById('zy-f-model-sel');
+        var txt = document.getElementById('zy-f-model');
+        function syncModelInput() {
+            txt.style.display = sel.value === '__other__' ? 'block' : 'none';
+            if (sel.value === '__other__') { txt.focus(); }
+        }
+        sel.addEventListener('change', syncModelInput);
+        if (txt.value && !sel.value) { sel.value = '__other__'; syncModelInput(); }
+
+        function getModel() {
+            return sel.value === '__other__' ? txt.value.trim() : sel.value;
+        }
+
         function show(ok, text) {
             msg.textContent = text;
             msg.style.display = 'block';
@@ -114,7 +139,7 @@
                 type: '{htmlspecialchars($form_type)}',
                 name: name,
                 phone: phone,
-                product_model: document.getElementById('zy-f-model').value.trim(),
+                product_model: getModel(),
                 note: document.getElementById('zy-f-note').value.trim(),
                 ship_address: zyAreaValue('zyf', 'zy-f-addr'),
                 source_page: '{htmlspecialchars($form_source)}' || location.href
