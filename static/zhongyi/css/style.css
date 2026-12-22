@@ -407,12 +407,12 @@ input,textarea,select{font-family:inherit}
 mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-radius:3px}
 /* ===== 13. 详情页(宽幅横幅 + 悬浮信息卡 + CTA 悬浮条) ===== */
 .zy-show-page{position:relative}
-.zy-d-banner{height:300px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+.zy-d-banner{height:360px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
   background:
     radial-gradient(520px 260px at 30% 40%, rgba(43,108,184,.2), transparent 72%),
     radial-gradient(420px 220px at 78% 60%, rgba(16,179,212,.18), transparent 70%),
     linear-gradient(160deg,#f6faff,#e9f1fd)}
-.zy-d-banner img{width:230px;height:230px;object-fit:cover;object-position:center 42%;border-radius:20px;box-shadow:0 18px 44px rgba(43,108,184,.25)}
+.zy-d-banner img{height:100%;width:auto;max-width:460px;object-fit:contain;background:#fff;padding:12px;border-radius:20px;box-shadow:0 18px 44px rgba(43,108,184,.25)}
 .zy-d-orb1{width:220px;height:220px;right:10%;top:-30%;background:radial-gradient(circle at 32% 32%, rgba(43,108,184,.24), rgba(43,108,184,0) 70%);animation:zyFloat 8s ease-in-out infinite}
 .zy-d-orb2{width:140px;height:140px;left:6%;bottom:-24%;background:radial-gradient(circle at 32% 32%, rgba(16,179,212,.26), rgba(16,179,212,0) 70%);animation:zyFloat 10s ease-in-out infinite reverse}
 .zy-d-float{position:absolute;padding:10px 18px;border-radius:16px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border:1px solid var(--zy-line);box-shadow:0 10px 26px rgba(43,108,184,.14);font-size:13px;color:var(--zy-text);font-weight:700}
