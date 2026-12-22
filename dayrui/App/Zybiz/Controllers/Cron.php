@@ -4,12 +4,14 @@
  * 计划任务控制器（F-2 对账生产入口 / F-8 发货自动完成）
  *
  * 供服务器 cron 调用，密钥保护：config/custom.php zy_cron_key（留空 = 全部拒绝）。
- *   每日对账：index.php?s=zybiz&c=cron&m=reconcile&key=...
- *   自动完成：index.php?s=zybiz&c=cron&m=auto_complete&key=...
+ * 密钥优先走请求头 X-Zy-Cron-Key（安全加固 P1-2：URL 参数会落入 access.log，
+ * 头方式不落日志；URL 参数保留兼容，建议停用）。
+ *   每日对账：index.php?s=zybiz&c=cron&m=reconcile
+ *   自动完成：index.php?s=zybiz&c=cron&m=auto_complete
  *
  * 建议服务器 crontab（示例，每日 08:30 对账、每 30 分钟自动完成巡检）：
- *   30 8 * * * curl -s "https://站点/index.php?s=zybiz&c=cron&m=reconcile&key=密钥" >/dev/null
- *   *\/30 * * * * curl -s "https://站点/index.php?s=zybiz&c=cron&m=auto_complete&key=密钥" >/dev/null
+ *   30 8 * * * curl -s -H "X-Zy-Cron-Key: 密钥" "https://站点/index.php?s=zybiz&c=cron&m=reconcile" >/dev/null
+ *   *\/30 * * * * curl -s -H "X-Zy-Cron-Key: 密钥" "https://站点/index.php?s=zybiz&c=cron&m=auto_complete" >/dev/null
  *
  * 后台另有手动对账页（管理员任意日期）：zybiz/order/reconcile
  */
@@ -28,7 +30,11 @@ class Cron extends \Phpcmf\Common {
         if ($cfg === '') {
             $this->_json(0, '计划任务未启用：请在 config/custom.php 设置 zy_cron_key');
         }
-        $key = (string)\Phpcmf\Service::L('input')->get('key');
+        // P1-2：优先请求头，兼容 URL 参数（老 crontab 不改也能跑）
+        $key = (string)($_SERVER['HTTP_X_ZY_CRON_KEY'] ?? '');
+        if ($key === '') {
+            $key = (string)\Phpcmf\Service::L('input')->get('key');
+        }
         if (!hash_equals($cfg, $key)) {
             // 简单限频防爆破：同 IP 每分钟 10 次
             $this->_rate_limit('cron_auth', 10, 60);
