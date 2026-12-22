@@ -21,7 +21,36 @@
       {if $list}
       <div style="margin-top:28px;">
         {loop $list $t}
-        <div style="border:1px solid #e5e9ef;border-radius:6px;padding:16px 20px;margin-bottom:12px;font-size:14px;line-height:1.9;">
+        {if $phone_mode}
+        <!-- 手机号模式：分级展示，金额/产品明细折叠（P1-3） -->
+        <div class="zy-q-card" style="border:1px solid #e5e9ef;border-radius:6px;padding:16px 20px;margin-bottom:12px;font-size:14px;line-height:1.9;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:#17325c;">{$t['sn_masked']}</strong>
+            <span style="font-size:12px;padding:2px 10px;border-radius:10px;background:#eef3fa;color:#0a58ce;">{$t['status_name']}</span>
+          </div>
+          <div style="color:#3c4a5f;margin-top:6px;">下单：{$t['inputtime_txt']}{if $t['paytime_txt'] != '-'}　支付：{$t['paytime_txt']}{/if}</div>
+          {if $t['ship_company'] || $t['ship_no']}
+          <div style="color:#3c4a5f;">物流：{$t['ship_company']} {$t['ship_no']}</div>
+          {/if}
+          <div style="margin-top:8px;">
+            {if $t['status'] == 0}
+            <a href="{dr_url('zybiz/order/payq', ['sn' => $t['order_sn']])}" style="display:inline-block;padding:4px 16px;background:#d4380d;color:#fff;border-radius:3px;font-size:13px;text-decoration:none;">去支付</a>
+            {/if}
+            <button type="button" class="zy-q-detail" data-pre="{$t['sn_pre']}" style="margin-left:12px;padding:4px 16px;border:1px solid #0a58ce;color:#0a58ce;background:#fff;border-radius:3px;font-size:13px;cursor:pointer;">查看金额与产品明细</button>
+          </div>
+          <div class="zy-q-gate" style="display:none;margin-top:10px;">
+            <div style="display:flex;gap:8px;">
+              <input type="text" maxlength="4" placeholder="订单号后 4 位" style="flex:1;padding:6px 10px;border:1px solid #d7dee8;border-radius:4px;font-size:13px;">
+              <button type="button" style="padding:6px 16px;border:0;background:#0a58ce;color:#fff;border-radius:4px;font-size:13px;cursor:pointer;">确定</button>
+            </div>
+            <p style="font-size:12px;color:#9aa7b8;margin:6px 0 0;">后 4 位见发货短信或下单成功页的订单编号</p>
+            <p style="color:#d4380d;font-size:12px;margin:6px 0 0;display:none;"></p>
+          </div>
+          <div class="zy-q-result" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #eef1f5;font-size:13px;color:#3c4a5f;"></div>
+        </div>
+        {else}
+        <!-- 订单号/快递单号直达：持有单号即有凭证，明细直出 -->
+        <div class="zy-q-card" style="border:1px solid #e5e9ef;border-radius:6px;padding:16px 20px;margin-bottom:12px;font-size:14px;line-height:1.9;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong style="color:#17325c;">{$t['order_sn']}</strong>
             <span style="font-size:12px;padding:2px 10px;border-radius:10px;background:#eef3fa;color:#0a58ce;">{$t['status_name']}</span>
@@ -42,6 +71,7 @@
             {/if}
           </div>
         </div>
+        {/if}
         {/loop}
       </div>
       {/if}
@@ -60,6 +90,62 @@
   document.getElementById('zy-q-kw').addEventListener('keydown', function(e){
     if (e.key === 'Enter') { go(); }
   });
+
+  {if $phone_mode}
+  // P1-3 明细展开：手机号 + 订单号后 4 位校验通过才拉明细
+  var phone = document.getElementById('zy-q-kw').value.trim();
+  var CSRF_NAME = '{csrf_token()}';
+  var CSRF_HASH = '{csrf_hash()}';
+  document.querySelectorAll('.zy-q-detail').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var card = btn.closest('.zy-q-card');
+      card.querySelector('.zy-q-gate').style.display = 'block';
+      card.querySelector('.zy-q-gate input').focus();
+    });
+  });
+  document.querySelectorAll('.zy-q-gate').forEach(function(gate){
+    gate.querySelector('button').addEventListener('click', function(){
+      var card = gate.closest('.zy-q-card');
+      var pre = card.querySelector('.zy-q-detail').getAttribute('data-pre');
+      var last4 = gate.querySelector('input').value.trim();
+      var errEl = gate.querySelectorAll('p')[1];
+      var out = card.querySelector('.zy-q-result');
+      if (!/^\d{4}$/.test(last4)) { errEl.textContent = '请输入 4 位数字'; errEl.style.display = 'block'; return; }
+      errEl.style.display = 'none';
+      var body = new URLSearchParams({ phone: phone, pre: pre, last4: last4 });
+      body.append(CSRF_NAME, CSRF_HASH);
+      fetch('/index.php?s=zybiz&c=order&m=query_detail', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      }).then(function(r){ return r.json(); }).then(function(j){
+        if (j.code == 1 && j.data) {
+          var d = j.data;
+          out.textContent = '';
+          var mk = function(txt, strong, color) {
+            var p = document.createElement('div');
+            if (strong) { var b = document.createElement('b'); b.textContent = txt; if (color) b.style.color = color; p.appendChild(b); }
+            else { p.textContent = txt; }
+            return p;
+          };
+          out.appendChild(mk('产品：' + d.title + ' × ' + d.num));
+          out.appendChild(mk('金额：¥' + d.amount, true, '#d4380d'));
+          out.appendChild(mk('状态：' + d.status_name + '　支付：' + d.paytime_txt));
+          if (d.region) { out.appendChild(mk('收货地区：' + d.region)); }
+          out.appendChild(mk('订单编号：' + d.order_sn));
+          gate.style.display = 'none';
+          out.style.display = 'block';
+        } else {
+          errEl.textContent = j.msg || '校验未通过';
+          errEl.style.display = 'block';
+        }
+      }).catch(function(){ errEl.textContent = '网络异常，请稍后重试'; errEl.style.display = 'block'; });
+    });
+    gate.querySelector('input').addEventListener('keydown', function(e){
+      if (e.key === 'Enter') { gate.querySelector('button').click(); }
+    });
+  });
+  {/if}
 })();
 </script>
 

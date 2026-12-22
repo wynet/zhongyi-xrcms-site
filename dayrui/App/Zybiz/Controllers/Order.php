@@ -164,6 +164,7 @@ class Order extends \Phpcmf\Common {
         $list = [];
         $err = '';
         $searched = ($kw !== '');
+        $phoneMode = false;
 
         if ($searched) {
             $M = \Phpcmf\Service::M('order', 'zybiz');
@@ -176,14 +177,15 @@ class Order extends \Phpcmf\Common {
                 $list = $db->where($norm, $digits)
                     ->orderBy('id', 'desc')->limit(50)
                     ->get()->getResultArray();
+                $phoneMode = true;
             } elseif (preg_match('/^ZY/i', $kw)) {
-                // 订单号：单笔精确查
+                // 订单号：单笔精确查（持有完整单号 = 有凭证，明细直出）
                 $o = $M->find_by_sn(dr_safe_replace($kw));
                 if ($o) {
                     $list[] = $o;
                 }
             } else {
-                // 快递单号：已发货订单精确匹配
+                // 快递单号：已发货订单精确匹配（同上，单号即凭证）
                 $shipNo = dr_safe_replace($kw);
                 if ($shipNo !== '') {
                     $list = $M->db->table('zy_order')
@@ -199,20 +201,91 @@ class Order extends \Phpcmf\Common {
         }
 
         // 展示字段预处理（模板编译器不支持复杂表达式）
-        foreach ($list as $k => $r) {
-            $list[$k]['status_name'] = \Phpcmf\Model\Zybiz\Order::$statusName[$r['status']] ?? '未知';
-            $list[$k]['inputtime_txt'] = (int)$r['inputtime'] ? date('Y-m-d H:i', (int)$r['inputtime']) : '-';
-            $list[$k]['paytime_txt'] = (int)$r['paytime'] ? date('Y-m-d H:i', (int)$r['paytime']) : '-';
+        if ($phoneMode) {
+            // P1-3 分级展示：手机号查列表只留状态/物流/时间/打码单号，
+            // 金额、产品标题、收发件人等敏感字段一律不进模板（防凭手机号枚举）
+            foreach ($list as $k => $r) {
+                $sn = (string)$r['order_sn'];
+                $list[$k] = [
+                    'order_sn' => $sn,
+                    'sn_masked' => dr_safe_replace(substr($sn, 0, strlen($sn) - 4)).'****',
+                    'sn_pre' => dr_safe_replace(substr($sn, 0, strlen($sn) - 4)),
+                    'status' => (int)$r['status'],
+                    'status_name' => \Phpcmf\Model\Zybiz\Order::$statusName[$r['status']] ?? '未知',
+                    'inputtime_txt' => (int)$r['inputtime'] ? date('Y-m-d H:i', (int)$r['inputtime']) : '-',
+                    'paytime_txt' => (int)$r['paytime'] ? date('Y-m-d H:i', (int)$r['paytime']) : '-',
+                    'ship_company' => (string)$r['ship_company'],
+                    'ship_no' => (string)$r['ship_no'],
+                ];
+            }
+        } else {
+            foreach ($list as $k => $r) {
+                $list[$k]['status_name'] = \Phpcmf\Model\Zybiz\Order::$statusName[$r['status']] ?? '未知';
+                $list[$k]['inputtime_txt'] = (int)$r['inputtime'] ? date('Y-m-d H:i', (int)$r['inputtime']) : '-';
+                $list[$k]['paytime_txt'] = (int)$r['paytime'] ? date('Y-m-d H:i', (int)$r['paytime']) : '-';
+            }
         }
 
         \Phpcmf\Service::V()->assign([
             'kw' => $kw,
             'searched' => $searched,
+            'phone_mode' => $phoneMode,
             'err' => $err,
             'list' => $list,
             'meta_title' => '订单查询'.SITE_SEOJOIN.SITE_NAME,
         ]);
         \Phpcmf\Service::V()->display('order_query.html');
+    }
+
+    /**
+     * 分级展示明细接口（P1-3）：手机号 + 订单号前缀 + 后 4 位 命中才回明细
+     * 白名单输出：产品/数量/金额/状态/时间/收货地区前缀（省/市/区），不含收件人、详细地址、手机号
+     */
+    public function query_detail() {
+
+        if (!IS_POST) {
+            $this->_json(0, '请求方式不正确');
+        }
+        $this->_rate_limit('order_qdetail', 10, 60);
+
+        $in = \Phpcmf\Service::L('input');
+        $digits = preg_replace('/\D/', '', (string)$in->post('phone'));
+        $pre = dr_safe_replace((string)$in->post('pre'));
+        $last4 = preg_replace('/\D/', '', (string)$in->post('last4'));
+        if (!preg_match('/^1\d{10}$/', $digits) || strlen($pre) < 6 || strlen($last4) !== 4) {
+            $this->_json(0, '参数不完整，请重新查询');
+        }
+
+        $M = \Phpcmf\Service::M('order', 'zybiz');
+        $norm = "REPLACE(REPLACE(REPLACE(contact_phone, ' ', ''), '-', ''), '.', '')";
+        $o = $M->db->table('zy_order')
+            ->where($norm, $digits)
+            ->like('order_sn', $pre, 'after')
+            ->orderBy('id', 'desc')
+            ->get()->getRowArray();
+
+        if (!$o || substr((string)$o['order_sn'], -4) !== $last4) {
+            $this->_json(0, '订单号后 4 位不匹配，请核对发货短信或下单成功页的订单编号');
+        }
+
+        // 收货地区前缀（省/市/区），详细地址不回传
+        $region = '';
+        $addr = (string)$o['ship_address'];
+        if ($addr !== '') {
+            $parts = explode('/', $addr);
+            $region = implode('/', array_slice($parts, 0, 3));
+        }
+
+        $this->_json(1, 'ok', [
+            'order_sn' => (string)$o['order_sn'],
+            'title' => (string)$o['title'],
+            'num' => (int)$o['num'],
+            'amount' => (string)$o['amount'],
+            'status_name' => \Phpcmf\Model\Zybiz\Order::$statusName[$o['status']] ?? '未知',
+            'inputtime_txt' => (int)$o['inputtime'] ? date('Y-m-d H:i', (int)$o['inputtime']) : '-',
+            'paytime_txt' => (int)$o['paytime'] ? date('Y-m-d H:i', (int)$o['paytime']) : '-',
+            'region' => $region,
+        ]);
     }
 
     /**
