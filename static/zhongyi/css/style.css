@@ -309,4 +309,50 @@ input,textarea,select{font-family:inherit}
 .zy-faq-row .ar{color:#8fa3c0;font-size:14px}
 .zy-faq-row.open .ar::after{content:'－'}
 .zy-faq-row:not(.open) .ar::after{content:'＋'}
+/* ===== 11. 列表页(左类目栏 + 右 4 列网格) ===== */
+.zy-list-layout{display:grid;grid-template-columns:260px 1fr;gap:24px;padding:32px 0 48px}
+.zy-list-main{min-width:0}
+.zy-list-side{display:flex;flex-direction:column;gap:20px}
+.zy-side-card{border:1px solid var(--zy-line);border-radius:var(--zy-radius-lg);overflow:hidden}
+.zy-side-card .zy-side-head{padding:13px 18px;font-weight:700;font-size:14px;border-bottom:1px solid var(--zy-line);color:var(--zy-text);position:relative;padding-left:30px}
+.zy-side-card .zy-side-head::before{content:'';position:absolute;left:18px;top:50%;transform:translateY(-50%);width:5px;height:16px;background:var(--zy-grad);border-radius:3px}
+.zy-side-card ul{padding:8px 0}
+.zy-side-card li a{display:block;padding:9px 18px;font-size:13px;color:var(--zy-muted);border-left:3px solid transparent}
+.zy-side-card li a:hover{color:var(--zy-primary);background:rgba(43,108,184,.06)}
+.zy-side-card li.is-active a{color:var(--zy-primary);background:rgba(43,108,184,.08);border-left-color:var(--zy-primary);font-weight:600}
+.zy-scene{margin-top:4px}
+.zy-list-btns{display:flex;gap:8px;align-items:center}
+.zy-btn-mini.sm{font-size:12px;padding:5px 16px;border-radius:14px}
+.zy-btn-quote.sm{font-size:14px;padding:11px 28px;border-radius:14px}
+
+/* 文章列表(FAQ/资料/资讯栏目) */
+.zy-article-item{display:flex;gap:16px;border:1px solid var(--zy-line);border-radius:var(--zy-radius-lg);padding:18px;margin-bottom:16px;align-items:flex-start}
+.zy-article-item .zy-thumb{width:160px;height:100px;flex-shrink:0;display:block}
+.zy-article-txt{flex:1;min-width:0}
+.zy-article-item h3{font-size:16px;margin-bottom:8px}
+.zy-article-item h3 a:hover{color:var(--zy-primary)}
+.zy-article-item .zy-desc,.zy-result-item p{color:var(--zy-muted);font-size:13px;margin-bottom:10px;line-height:1.8}
+.zy-meta{font-size:12px;color:#8fa3c0;font-family:var(--zy-mono)}
+.zy-meta span{margin-right:16px}
+
+/* 分页({$pages} 迅睿默认结构) */
+.zy-pagination{margin:26px 0 6px;text-align:center}
+.zy-pagination a,.zy-pagination b,.zy-pagination span{display:inline-block;padding:7px 14px;margin:0 4px;border:1px solid var(--zy-line);border-radius:999px;font-size:13px;background:rgba(255,255,255,.85);color:var(--zy-muted)}
+.zy-pagination a:hover{border-color:var(--zy-primary);color:var(--zy-primary)}
+.zy-pagination b{background:var(--zy-grad);color:#fff;border-color:transparent;font-weight:600}
+
+/* ===== 12. 搜索页(顶部大搜索框 + 结果条目) ===== */
+.zy-search-layout{padding-top:44px}
+.zy-search-big{display:flex;max-width:720px;margin:0 auto 10px;border:1px solid var(--zy-line);border-radius:26px;padding:6px;box-shadow:var(--zy-glow-b)}
+.zy-search-big form{display:flex;flex:1;width:100%}
+.zy-search-big input{flex:1;border:0;padding:15px 20px;font-size:15px;outline:none;background:transparent;color:var(--zy-text)}
+.zy-search-big input::placeholder{color:#8fa3c0}
+.zy-search-big button{background:var(--zy-grad);color:#fff;border:0;padding:0 38px;font-size:14px;font-weight:700;border-radius:20px;cursor:pointer}
+.zy-search-note{text-align:center;font-size:12px;color:#8fa3c0;margin-bottom:34px;font-family:var(--zy-mono)}
+.zy-search-note b{color:var(--zy-cyan)}
+.zy-result-item{border:1px solid var(--zy-line);border-radius:16px;padding:18px 22px;margin-bottom:12px}
+.zy-result-item h3{font-size:15px}
+.zy-result-item h3 a{color:var(--zy-primary)}
+.zy-result-item h3 a:hover{color:var(--zy-cyan)}
+mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-radius:3px}
 /* ===== APPEND ===== */
