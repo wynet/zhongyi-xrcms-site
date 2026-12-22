@@ -61,4 +61,38 @@ var Zy = {
       });
     }
   }
+
+  // 右侧悬浮服务条:二维码弹层(桌面悬停展开,触屏点击开关,点击空白处关闭)+ 回到顶部
+  var fbBar = document.getElementById('zy-floatbar');
+  if (fbBar) {
+    var qrItems = document.querySelectorAll('#zy-fb-qr-wx, #zy-fb-qr-mp');
+    for (var q = 0; q < qrItems.length; q++) {
+      qrItems[q].addEventListener('click', function (e) {
+        e.stopPropagation();
+        var wasOpen = this.classList.contains('is-open');
+        for (var k = 0; k < qrItems.length; k++) {
+          qrItems[k].classList.remove('is-open');
+        }
+        if (!wasOpen) {
+          this.classList.add('is-open');
+        }
+      });
+    }
+    document.addEventListener('click', function () {
+      for (var k = 0; k < qrItems.length; k++) {
+        qrItems[k].classList.remove('is-open');
+      }
+    });
+    var fbTop = document.getElementById('zy-fb-top');
+    window.addEventListener('scroll', function () {
+      if (window.scrollY > 300) {
+        fbTop.classList.add('is-show');
+      } else {
+        fbTop.classList.remove('is-show');
+      }
+    });
+    fbTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 })();

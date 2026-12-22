@@ -35,11 +35,11 @@
                 {if $payable}
                 <span class="zy-price xl"><small>¥</small>{floatval($price)}<small> 起（以规格价为准）</small></span>
                 {else}
-                <span class="zy-noprice xl">热线询价<small>{dr_site_value('phone')}</small></span>
+                <span class="zy-noprice xl">热线询价<small>{$zy_tel}</small></span>
                 {/if}
                 <span class="zy-d-hint">支持特调定制 · 免费寄样验证 · 大批量联系业务报价</span>
                 <span class="zy-d-btns">
-                    <a class="zy-btn-ghost2 sm" href="tel:{dr_site_value('phone')}">联系业务</a>
+                    <a class="zy-btn-ghost2 sm" href="tel:{$zy_tel}">联系业务</a>
                     <a class="zy-btn-quote sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">要报价</a>
                     <a class="zy-btn-sample sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($title)}&from={urlencode($url)}">申请寄样</a>
                 </span>
@@ -196,7 +196,7 @@
     <div class="zy-cta-bar">
         <div class="zy-wrap zy-cta-bar-in">
             <span class="hint">转化固定悬浮条（滚动全程可见）<br />点击自动携带当前型号写入表单，便于线索归因</span>
-            <a class="zy-btn-ghost2 sm" href="tel:{dr_site_value('phone')}">联系业务</a>
+            <a class="zy-btn-ghost2 sm" href="tel:{$zy_tel}">联系业务</a>
             <a class="zy-btn-quote sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">要报价</a>
             <a class="zy-btn-sample sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($title)}&from={urlencode($url)}">申请寄样</a>
         </div>

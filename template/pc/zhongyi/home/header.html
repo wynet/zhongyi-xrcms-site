@@ -2,25 +2,26 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
+{php $zy_tel = dr_site_value('phone'); $zy_tel = $zy_tel ? $zy_tel : '0755-84067419'; $zy_time = dr_site_value('worktime'); $zy_time = $zy_time ? $zy_time : '9:00–19:00'; $zy_addr = dr_site_value('addr'); $zy_addr = $zy_addr ? $zy_addr : '广东省深圳市'; $zy_addr_short = dr_site_value('addr_short'); $zy_addr_short = $zy_addr_short ? $zy_addr_short : '广东省深圳市'; $zy_email = dr_site_value('email'); $zy_company = dr_site_value('company'); $zy_company = $zy_company ? $zy_company : '深圳市中亿泰昌科技有限公司'; $zy_qr_wx = dr_site_value('qr_wechat'); $zy_qr_wx = $zy_qr_wx ? dr_get_file($zy_qr_wx) : ''; $zy_qr_mp = dr_site_value('qr_mp'); $zy_qr_mp = $zy_qr_mp ? dr_get_file($zy_qr_mp) : ''; $zy_h1 = dr_site_value('hero_num_1'); $zy_h1 = $zy_h1 ? $zy_h1 : '2013'; $zy_h2 = dr_site_value('hero_num_2'); $zy_h2 = $zy_h2 ? $zy_h2 : '300+'; $zy_h3 = dr_site_value('hero_num_3'); $zy_h3 = $zy_h3 ? $zy_h3 : '5+'; $zy_h4 = dr_site_value('hero_num_4'); $zy_h4 = $zy_h4 ? $zy_h4 : '6+';}
 <title>{$meta_title}</title>
 <meta name="keywords" content="{$meta_keywords}" />
 <meta name="description" content="{$meta_description}" />
 <meta name="renderer" content="webkit" />
-<link rel="stylesheet" href="{HOME_THEME_PATH}css/style.css" />
+<link rel="stylesheet" href="{HOME_THEME_PATH}css/style.css?v=20261222e" />
 <link rel="stylesheet" href="{THEME_PATH}assets/icon/css/icon.css" />
 <script type="text/javascript">var is_mobile_cms = '{IS_MOBILE}'; var web_dir = '{WEB_DIR}';</script>
 <script src="{LANG_PATH}lang.js" type="text/javascript"></script>
 <script src="{THEME_PATH}assets/global/plugins/jquery.min.js" type="text/javascript"></script>
 <script src="{THEME_PATH}assets/js/cms.js" type="text/javascript"></script>
-<script src="{HOME_THEME_PATH}js/main.js" type="text/javascript"></script>
+<script src="{HOME_THEME_PATH}js/main.js?v=20261222d" type="text/javascript" defer></script>
 {if $canonical_url}<link rel="canonical" href="{$canonical_url}" />{/if}
 </head>
 <body>
 <!-- 顶条:公司名 | 工作时间 + 定位口号(电话只在主头/联系区出现,防重复) -->
 <div class="zy-topbar">
     <div class="zy-wrap zy-topbar-inner">
-        <span>{dr_site_value('company')}</span>
-        <span>工作时间 <b>{dr_site_value('worktime')}</b> · 表面处理化学品、环保添加剂一站式供应商</span>
+        <span>{$zy_company} — 表面处理化学品 · 环保添加剂一站式供应商</span>
+        <span>工作时间 <b>{$zy_time}</b> · 表面处理化学品、环保添加剂一站式供应商,资料点击即下不留资</span>
     </div>
 </div>
 <!-- 主头:logo | category 导航循环 | 右侧竖组(上:热线 下:搜索) -->
@@ -53,7 +54,7 @@
             </ul>
         </nav>
         <div class="zy-head-right">
-            <div class="zy-hotline"><span class="zy-ic">✆</span> 全国服务热线 <b>{dr_site_value('phone')}</b></div>
+            <div class="zy-hotline"><span class="zy-ic">✆</span> 全国服务热线 <b>{$zy_tel}</b></div>
             <form class="zy-head-search" action="{dr_search_url([], '', '', 'product')}" method="get">
                 <input type="text" name="keyword" placeholder="如 TC-1601 / 代铬" />
                 <button type="submit">搜索 ⌕</button>

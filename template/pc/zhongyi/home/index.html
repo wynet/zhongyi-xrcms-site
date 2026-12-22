@@ -99,7 +99,7 @@
                         {if $t.payable}
                         <span class="zy-price lg"><small>¥</small>{floatval($t.price)}<small> 起</small></span>
                         {else}
-                        <span class="zy-noprice">热线询价<small>{dr_site_value('phone')}</small></span>
+                        <span class="zy-noprice">热线询价<small>{$zy_tel}</small></span>
                         {/if}
                         <span class="zy-feat-btns">
                             <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
@@ -143,7 +143,7 @@
                         {if $t.payable}
                         <span class="zy-price lg"><small>¥</small>{floatval($t.price)}<small> 起</small></span>
                         {else}
-                        <span class="zy-noprice">热线询价<small>{dr_site_value('phone')}</small></span>
+                        <span class="zy-noprice">热线询价<small>{$zy_tel}</small></span>
                         {/if}
                         <span class="zy-feat-btns">
                             <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
@@ -179,10 +179,10 @@
 <!-- ④ 数据胶囊 4 枚(PG-PC-01) -->
 <section class="zy-sec zy-sec-tight">
     <div class="zy-wrap zy-stats">
-        <div class="zy-stat-pill zy-glass"><b>2013</b><p>Brady 化学博士主持<br />创立于深圳</p></div>
-        <div class="zy-stat-pill zy-glass"><b>300+</b><p>涂镀添加剂型号<br />三大系列互相配套</p></div>
-        <div class="zy-stat-pill zy-glass"><b>5+</b><p>高校院所研发合作<br />中科大 · 中科院广州化学所 等</p></div>
-        <div class="zy-stat-pill zy-glass"><b>6+</b><p>第三方检测机构<br />SGS · 赛宝 · 广东科博 等</p></div>
+        <div class="zy-stat-pill zy-glass"><b>{$zy_h1}</b><p>Brady 化学博士主持<br />创立于深圳</p></div>
+        <div class="zy-stat-pill zy-glass"><b>{$zy_h2}</b><p>涂镀添加剂型号<br />三大系列互相配套</p></div>
+        <div class="zy-stat-pill zy-glass"><b>{$zy_h3}</b><p>高校院所研发合作<br />中科大 · 中科院广州化学所 等</p></div>
+        <div class="zy-stat-pill zy-glass"><b>{$zy_h4}</b><p>第三方检测机构<br />SGS · 赛宝 · 广东科博 等</p></div>
     </div>
 </section>
 
@@ -209,8 +209,8 @@
                 </div>
             </div>
             <div class="zy-about-side">
-                <div class="row"><b>地址</b>{dr_site_value('addr')}</div>
-                <div class="row"><b>热线</b>{dr_site_value('phone')}(工作时间 {dr_site_value('worktime')})</div>
+                <div class="row"><b>地址</b>{$zy_addr}</div>
+                <div class="row"><b>热线</b>{$zy_tel}(工作时间 {$zy_time})</div>
                 <div class="side-lbl">R&D — 研发合作机构</div>
                 <div class="zy-cert-chips"><span>中国科学技术大学</span><span>中科院广州化学所</span><span>香港科技大学</span><span>东莞理工学院</span></div>
                 <div class="side-lbl">TESTING — 第三方检测机构</div>

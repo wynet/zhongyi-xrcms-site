@@ -29,6 +29,13 @@
     </div>
     <div class="zy-about-page">
         <div class="zy-about-page-main">
+            {if $content}
+            <!-- 公司简介:后台「关于我们」栏目正文,随时可改 -->
+            <div class="zy-ap-sec zy-glass">
+                <h3>公司简介</h3>
+                <div class="zy-show-content">{$content}</div>
+            </div>
+            {/if}
             <div class="zy-ap-sec zy-glass">
                 <h3>研发与技术服务</h3>
                 <p>拥有现代化的研发、生产及检测设备，组建了由<b>化学家、物理学家、电子学家</b>构成的研发团队，提供从原料检测、工艺控制、成品检验及破坏性实验，直至环保添加剂整体解决方案的技术服务；同时已建成贯通原料供应商、化学试剂供应商、包装材料供应商、生产测试设备及第三方检测机构的产业链商务平台。</p>
@@ -78,8 +85,9 @@
         <div class="zy-ap-side">
             <div class="zy-ap-card zy-glass">
                 <h4>联系信息</h4>
-                <div class="row"><b>热线</b>{dr_site_value('phone')}<br />工作时间 {dr_site_value('worktime')}</div>
-                <div class="row"><b>地址</b>{dr_site_value('addr')}</div>
+                <div class="row"><b>热线</b>{$zy_tel}<br />{$zy_time}</div>
+                <div class="row"><b>地址</b>{$zy_addr}</div>
+                {if $zy_email}<div class="row"><b>邮箱</b>{$zy_email}</div>{/if}
             </div>
             <div class="zy-ap-card quick zy-glass">
                 <h4>快捷服务</h4>
@@ -106,8 +114,9 @@
     <div class="zy-contact-grid">
         <div>
             <div class="zy-contact-info zy-glass">
-                <div class="row"><b>服务热线</b>{dr_site_value('phone')}（工作时间 {dr_site_value('worktime')}）</div>
-                <div class="row"><b>公司地址</b>{dr_site_value('addr')}</div>
+                <div class="row"><b>服务热线</b>{$zy_tel}（工作时间 {$zy_time}）</div>
+                <div class="row"><b>公司地址</b>{$zy_addr}</div>
+                {if $zy_email}<div class="row"><b>联系邮箱</b>{$zy_email}</div>{/if}
                 <div class="row"><b>寄样说明</b>快递费由客户承担（到付）；后续下单可协商抵扣该笔运费</div>
             </div>
             <div class="zy-map-box zy-glass">
