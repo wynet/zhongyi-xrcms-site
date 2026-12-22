@@ -26,6 +26,24 @@
 {/if}
 <div style="font-size:13px;text-align:center;color:#6b7a90;padding:8px 0;">{$pages}</div>
 
+{elseif $catid == 221}
+<!-- 资质证书（移动端） -->
+<div class="m-card" style="background:#eef3fa;color:#17325c;font-size:13px;line-height:1.7;">
+    <b>资质与证书</b><br />当前为测试数据，正式上线前请替换真实证书。
+</div>
+{module catid=$catid order=updatetime page=1}
+<div class="m-card">
+    <span style="display:inline-block;font-size:11px;color:#d4380d;background:#fff3ee;border:1px solid #ffd6c7;border-radius:10px;padding:1px 8px;margin-bottom:6px;">测试数据</span>
+    <h3 style="margin:0 0 4px;font-size:15px;"><a href="{$t.url}" style="color:#17325c;">{$t.title}</a></h3>
+    <p style="margin:0 0 6px;font-size:12px;color:#6b7a90;">{dr_strcut($t.description, 80)}</p>
+    <span style="font-size:11px;color:#99a7ba;">{$t.updatetime}</span>
+</div>
+{/module}
+{if !$pages}
+<div class="m-card" style="text-align:center;color:#99a7ba;padding:30px 16px;">该栏目暂无证书内容。</div>
+{/if}
+<div style="font-size:13px;text-align:center;color:#6b7a90;padding:8px 0;">{$pages}</div>
+
 {else}
 <!-- 文章列表（移动端） -->
 {module catid=$catid order=updatetime page=1}

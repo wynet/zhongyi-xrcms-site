@@ -3,7 +3,7 @@
 {php $zy_prod_url = '/'; $zy_about_url = '/'; $zy_faq_url = '';}
 {category module=share pid=0 return=pc0}
 {if $pc0.id == 213}{php $zy_prod_url = $pc0['url'];}{/if}
-{if $pc0.id == 212}{php $zy_about_url = $pc0['url'];}{/if}
+{if $pc0.id == 212}{php $zy_about_url = $pc0['url']; $zy_about_txt = dr_strcut(dr_clearhtml($pc0['content']), 150);}{/if}
 {if $pc0.id == 214}{php $zy_faq_url = $pc0['url'];}{/if}
 {/category}
 
@@ -42,7 +42,7 @@
             {php $zy_cimg = 'gen-cat3.jpg';}
             {if strpos($pcat['name'], '添加剂') !== false}{php $zy_cimg = 'gen-cat2.jpg';}{/if}
             {if strpos($pcat['name'], '前处理') !== false}{php $zy_cimg = 'gen-cat1.jpg';}{/if}
-            <div class="zy-cimg"><img src="{HOME_THEME_PATH}img/{$zy_cimg}" alt="{$pcat.name}(示意图)" /></div>
+            <div class="zy-cimg"><img src="{if $pcat.thumb}{dr_thumb($pcat.thumb, 690, 460)}{else}{HOME_THEME_PATH}img/{$zy_cimg}{/if}" alt="{$pcat.name}{if !$pcat.thumb}(示意图){/if}" /></div>
             <span class="ln">{php echo 'LINE ' . sprintf('%02d', $zy_li);}</span>
             <h3>{$pcat.name}</h3>
             <p>{if $pcat.content}{dr_strcut($pcat.content, 90)}{else}环保型配方、特调定制、极速出样,{$pcat.name}相关产品支持免费寄样验证。{/if}</p>
@@ -193,7 +193,7 @@
         <div class="zy-about-panel zy-glass">
             <div class="zy-about-main">
                 <h3>表面处理化学品 · 环保添加剂一站式供应商</h3>
-                <p>深圳市中亿泰昌科技有限公司是专业生产、研发、销售电镀耗材及设备的创新型企业,国内极少数自身拥有环保镀金工艺及耗材研发能力的企业之一;产品涉及半导体、首饰、医疗、电子、工艺品、航空航天、仪表及汽车内外饰改装等行业,并为国内航空、航天领域指定供货方,可针对不同材质为客户量身特调、定制各种表面处理添加剂。</p>
+                <p>{if isset($zy_about_txt) && $zy_about_txt}{$zy_about_txt}{else}深圳市中亿泰昌科技有限公司是专业生产、研发、销售电镀耗材及设备的创新型企业,国内极少数自身拥有环保镀金工艺及耗材研发能力的企业之一;产品涉及半导体、首饰、医疗、电子、工艺品、航空航天、仪表及汽车内外饰改装等行业,并为国内航空、航天领域指定供货方,可针对不同材质为客户量身特调、定制各种表面处理添加剂。{/if}</p>
                 <div class="zy-about-feats">
                     <div><b>博士领衔研发</b>美国 Brady 化学博士主持,化学家/物理学家/电子学家团队</div>
                     <div><b>环保无毒害配方</b>全线环保配方,操作简单,非专业人士亦可轻松实现专业效果</div>
@@ -247,10 +247,17 @@
     <div class="zy-wrap">
         <div class="zy-sec-head"><h2>常见技术问题</h2><span class="en">FAQ · 手风琴</span>{if $zy_faq_url}<a class="more" href="{$zy_faq_url}">全部 FAQ ⟶</a>{/if}</div>
         <div class="zy-faq-acc zy-glass">
+            {php $zy_faq_n = 0;}
+            {module module=news catid=214 num=4 order=updatetime}
+            {php $zy_faq_n++; $zy_faq_open = ($zy_faq_n == 1) ? 'open' : '';}
+            <div class="zy-faq-row {$zy_faq_open}"><span class="qn">Q{$zy_faq_n}</span><div class="zy-faq-c"><div class="qt">{$t.title}</div><div class="qa">{if $t.description}{dr_strcut($t.description, 110)}{else}{dr_strcut(dr_clearhtml($t.content), 110)}{/if}</div></div><span class="ar">＋</span></div>
+            {/module}
+            {if !$zy_faq_n}
             <div class="zy-faq-row open"><span class="qn">Q1</span><div class="zy-faq-c"><div class="qt">如何用环保工艺替代六价铬装饰镀铬?</div><div class="qa">推荐 <span class="zy-model">TC-1601 / TC-1602</span> 代铬添加剂,镀层白亮、耐磨防腐性好,工艺稳定易控制,支持免费寄样验证。</div></div><span class="ar">＋</span></div>
             <div class="zy-faq-row"><span class="qn">Q2</span><div class="zy-faq-c"><div class="qt">超声波除蜡效果不好怎么排查?</div><div class="qa">先核对 <span class="zy-model">TC-101 / TC-102</span> 除蜡水浓度与温度,再检查超声频率与工件装载量。</div></div><span class="ar">＋</span></div>
             <div class="zy-faq-row"><span class="qn">Q3</span><div class="zy-faq-c"><div class="qt">镀银件防变色有什么方案?</div><div class="qa"><span class="zy-model">TC-1702</span> 水溶性银保护剂 / <span class="zy-model">TC-1703</span> 银电解保护粉,不含铬,不影响导电性和接触电阻。</div></div><span class="ar">＋</span></div>
             <div class="zy-faq-row"><span class="qn">Q4</span><div class="zy-faq-c"><div class="qt">能否按我的基材和工况定制添加剂?</div><div class="qa">可以。特调定制、极速出样,免费提供个性化环保添加剂解决方案,一对一专业服务。</div></div><span class="ar">＋</span></div>
+            {/if}
         </div>
     </div>
 </section>

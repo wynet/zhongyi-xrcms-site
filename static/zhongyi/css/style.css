@@ -598,3 +598,15 @@ mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-ra
   .zy-d-info .row1 h1{font-size:20px}
   .zy-d-float{display:none}
 }
+
+/* ===== 19. 资质证书栏目（关于我们子栏目 221） ===== */
+.zy-cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:4px}
+.zy-cert-card{position:relative;display:flex;flex-direction:column;border:1px solid var(--zy-line);border-radius:16px;padding:24px 22px;background:#fff;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.zy-cert-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(23,50,92,.1)}
+.zy-cert-seal{width:50px;height:50px;border:2px solid var(--zy-primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--zy-primary);font-weight:800;font-size:20px;background:rgba(10,88,206,.05);margin-bottom:14px}
+.zy-cert-tag{position:absolute;top:22px;right:22px;font-size:11px;color:#d4380d;background:#fff3ee;border:1px solid #ffd6c7;border-radius:10px;padding:2px 9px}
+.zy-cert-card h3{font-size:15px;color:var(--zy-text);line-height:1.55;font-weight:700;margin-bottom:8px;padding-right:56px}
+.zy-cert-card p{font-size:12px;color:var(--zy-muted);line-height:1.85;flex:1;margin:0}
+.zy-cert-foot{margin-top:16px;padding-top:12px;border-top:1px dashed var(--zy-line);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--zy-primary)}
+@media (max-width:1240px){.zy-cert-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:680px){.zy-cert-grid{grid-template-columns:1fr}}
