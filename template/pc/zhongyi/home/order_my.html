@@ -1,57 +1,53 @@
 {template "header.html", "/"}
 
 <!-- 我的订单（PC，F-7 会员订单中心） -->
-<div class="zy-page">
-  <div class="zy-container">
-    <div style="max-width:900px;margin:40px auto;">
-      <h1 style="font-size:24px;color:#17325c;margin:0 0 20px;">我的订单 <small style="font-size:14px;color:#6b7a90;">共 {$total} 笔</small></h1>
+<div class="zy-my-page">
+    <div class="zy-wrap">
+        <div class="zy-my-head">
+            <h1>我的订单 <small>共 {$total} 笔</small></h1>
+        </div>
 
-      {if $list}
-      <div style="background:#fff;border:1px solid #e5e9ef;border-radius:8px;overflow:hidden;">
-        <table style="width:100%;border-collapse:collapse;font-size:14px;color:#3c4a5f;">
-          <tr style="background:#f6f8fb;text-align:left;">
-            <th style="padding:12px 16px;">订单号</th>
-            <th style="padding:12px 16px;">内容</th>
-            <th style="padding:12px 16px;">金额</th>
-            <th style="padding:12px 16px;">状态</th>
-            <th style="padding:12px 16px;">下单时间</th>
-            <th style="padding:12px 16px;">物流</th>
-            <th style="padding:12px 16px;">操作</th>
-          </tr>
-          {loop $list $t}
-          <tr style="border-top:1px solid #eef1f6;">
-            <td style="padding:12px 16px;font-family:monospace;">{$t.order_sn}</td>
-            <td style="padding:12px 16px;">{$t.title}</td>
-            <td style="padding:12px 16px;color:#d4380d;font-weight:bold;">¥{$t.amount}</td>
-            <td style="padding:12px 16px;">{$t.status_name}</td>
-            <td style="padding:12px 16px;">{$t.inputtime_txt}</td>
-            <td style="padding:12px 16px;">
-              {if $t.ship_no}{$t.ship_company} {$t.ship_no}
-              {else}-{/if}
-            </td>
-            <td style="padding:12px 16px;">
-              <a href="{dr_url('zybiz/order/result', ['sn' => $t.order_sn])}" style="color:#0a58ce;">详情</a>
-              {if $t.can_pay}
-              <a href="javascript:;" class="zy-pay-again" data-sn="{$t.order_sn}" style="color:#d4380d;margin-left:8px;">继续支付</a>
-              {/if}
-            </td>
-          </tr>
-          {/loop}
-        </table>
-      </div>
+        {if $list}
+        <div class="zy-my-table-wrap zy-glass">
+            <table class="zy-otable">
+                <tr>
+                    <th>订单号</th>
+                    <th>内容</th>
+                    <th>金额</th>
+                    <th>状态</th>
+                    <th>下单时间</th>
+                    <th>物流</th>
+                    <th>操作</th>
+                </tr>
+                {loop $list $t}
+                <tr>
+                    <td class="mono">{$t.order_sn}</td>
+                    <td>{$t.title}</td>
+                    <td class="zy-q-amount">¥{$t.amount}</td>
+                    <td><span class="zy-status-badge">{$t.status_name}</span></td>
+                    <td>{$t.inputtime_txt}</td>
+                    <td>
+                        {if $t.ship_no}{$t.ship_company} {$t.ship_no}
+                        {else}-{/if}
+                    </td>
+                    <td>
+                        <a class="zy-link" href="{dr_url('zybiz/order/result', ['sn' => $t.order_sn])}">详情</a>
+                        {if $t.can_pay}
+                        <a href="javascript:;" class="zy-pay-again zy-link warn" data-sn="{$t.order_sn}">继续支付</a>
+                        {/if}
+                    </td>
+                </tr>
+                {/loop}
+            </table>
+        </div>
 
-      {if $pages > 1}
-      <div style="margin-top:16px;text-align:center;font-size:14px;">
-        第 {$page_html} 页（{$page}/{$pages}）
-      </div>
-      {/if}
-      {else}
-      <div style="background:#fff;border:1px dashed #d7dde6;border-radius:8px;padding:60px 20px;text-align:center;color:#6b7a90;">
-        暂无订单。<a href="/" style="color:#0a58ce;">去逛逛</a>
-      </div>
-      {/if}
+        {if $pages > 1}
+        <div class="zy-pagination">第 {$page_html} 页（{$page}/{$pages}）</div>
+        {/if}
+        {else}
+        <div class="zy-empty">暂无订单。<a class="zy-link" href="/">去逛逛</a></div>
+        {/if}
     </div>
-  </div>
 </div>
 
 <script>

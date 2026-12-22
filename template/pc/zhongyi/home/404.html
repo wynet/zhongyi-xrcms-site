@@ -1,12 +1,13 @@
 {template "header.html"}
 
-<div class="zy-wrap" style="padding:80px 0;">
-    <div class="zy-empty">
-        <h2 style="font-size:40px;color:var(--zy-primary);margin-bottom:14px;">404</h2>
-        <p style="font-size:15px;">页面不存在或已被移动</p>
-        <p style="margin-top:8px;">您可以从导航进入产品中心，或使用搜索找到需要的内容</p>
-        <div style="margin-top:20px;">
-            <a class="zy-btn-quote" href="/" style="padding:10px 26px;">返回首页</a>
+<div class="zy-404-page">
+    <div class="zy-404-card zy-glass">
+        <h2>404</h2>
+        <p>页面不存在或已被移动</p>
+        <p class="dim">您可以从导航进入产品中心，或使用搜索找到需要的内容</p>
+        <div class="zy-404-btns">
+            <a class="zy-btn-grad" href="/">返回首页</a>
+            <a class="zy-btn-ghost" href="{dr_search_url()}">去搜索</a>
         </div>
     </div>
 </div>
