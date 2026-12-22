@@ -57,7 +57,9 @@ body{
     radial-gradient(700px 380px at 60% 108%, rgba(43,108,184,.10), transparent 62%),
     linear-gradient(170deg,#f3f8ff,#e9f1fb 55%,#eef5fd);
   background-color:var(--zy-bg);
+  min-height:100vh;display:flex;flex-direction:column;
 }
+.zy-footer{margin-top:auto}
 a{color:inherit;text-decoration:none}
 ul,ol{list-style:none}
 img{max-width:100%;border:0}
@@ -352,9 +354,9 @@ input,textarea,select{font-family:inherit}
 .zy-faq-row .qn{font-family:var(--zy-mono);color:var(--zy-cyan);font-weight:700;font-size:13px}
 .zy-faq-row .zy-faq-c{flex:1}
 .zy-faq-row .qt{font-size:14px;font-weight:600;color:var(--zy-text)}
-.zy-faq-row .qa{font-size:12px;color:var(--zy-muted);margin-top:6px;line-height:1.7;display:none}
+.zy-faq-row .qa{font-size:12px;color:var(--zy-muted);margin-top:6px;line-height:1.7;display:none;padding-bottom:14px}
 .zy-faq-row.open .qa{display:block}
-.zy-faq-row .ar{color:#8fa3c0;font-size:14px}
+.zy-faq-row .ar{color:var(--zy-cyan);font-size:16px;font-weight:700;flex-shrink:0;align-self:center;width:24px;height:24px;border:1px solid rgba(16,179,212,.35);border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(16,179,212,.06)}
 .zy-faq-row.open .ar::after{content:'－'}
 .zy-faq-row:not(.open) .ar::after{content:'＋'}
 /* ===== 11. 列表页(左类目栏 + 右 4 列网格) ===== */
@@ -534,7 +536,7 @@ mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-ra
 .zy-page-hero h2{font-size:28px;font-weight:800;color:var(--zy-text);position:relative}
 .zy-page-hero .en{position:relative;font-family:var(--zy-mono);font-size:12px;color:var(--zy-cyan);letter-spacing:2px;margin-top:8px;display:block}
 .zy-page-hero p{position:relative;font-size:13px;color:var(--zy-muted);margin-top:10px;max-width:560px;line-height:1.9}
-.zy-page-hero .chip{position:absolute;right:26px;top:26px;padding:9px 16px;border-radius:16px;border:1px solid var(--zy-line);box-shadow:0 8px 22px rgba(43,108,184,.14);font-size:12px;color:var(--zy-text);font-weight:700;animation:zyFloat 6s ease-in-out infinite}
+.zy-page-hero .chip{position:absolute;right:26px;top:26px;padding:9px 16px;border-radius:16px;border:1px solid var(--zy-line);box-shadow:0 8px 22px rgba(43,108,184,.14);font-size:12px;color:var(--zy-text);font-weight:700}
 .zy-ph-orb1{width:200px;height:200px;right:6%;bottom:-60px;background:radial-gradient(circle at 32% 32%, rgba(43,108,184,.24), rgba(43,108,184,0) 70%);animation:zyFloat 8s ease-in-out infinite}
 .zy-ph-orb2{width:180px;height:180px;right:5%;bottom:-50px;background:radial-gradient(circle at 32% 32%, rgba(16,179,212,.26), rgba(16,179,212,0) 70%);animation:zyFloat 9s ease-in-out infinite reverse}
 .zy-about-page{display:grid;grid-template-columns:1fr 320px;gap:32px;padding:20px 0 48px}
