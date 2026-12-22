@@ -8,61 +8,79 @@
 </div>
 
 {if MOD_DIR == 'product'}
-<!-- 产品中心频道封面:三大类分组产品卡(每类 3 个) + 分类侧栏 -->
-<div class="zy-wrap zy-list-layout">
-    <div class="zy-list-side">
-        <div class="zy-side-card zy-glass">
-            <div class="zy-side-head">产品分类</div>
-            <ul>
-                {php $zy_lc = 0;}
-                {category module=share pid=213 return=lc}
-                {php $zy_lc = 1;}
-                <li class="{if $catid==$lc.id}is-active{/if}"><a href="{$lc.url}">{$lc.name}</a></li>
-                {/category}
-                {if !$zy_lc}<li class="is-active"><a href="{$cat.url}">{$cat.name}</a></li>{/if}
-            </ul>
-        </div>
-        <div class="zy-side-card zy-glass">
-            <div class="zy-side-head">热门产品</div>
-            <ul>
-                {module module=product catid=213 order=hits num=5 return=hp}
-                <li><a href="{$hp.url}" title="{$hp.title}">{dr_strcut($hp.title, 16)}</a></li>
-                {/module}
-            </ul>
-        </div>
-    </div>
-    <div class="zy-list-main">
+<!-- 产品中心频道封面:子栏目=系列标签chips(页内过滤) + 双列大卡(每类最新6张) -->
+{php $zy_total = 0; $zy_cnts = [];}
+{category module=share pid=$catid return=c}
+{module module=product catid=$c.id num=500 return=sc}{/module}
+{php $zy_cnts[$c['id']] = $count_sc; $zy_total += $count_sc;}
+{/category}
+<div class="zy-wrap zy-list-page">
+    <div class="zy-float-filter" id="zy-cf">
+        <span class="chip lf on" data-c="all">全部系列</span>
         {category module=share pid=$catid return=c}
-        <div class="zy-ch-sec">
-            <div class="zy-sec-head"><h2>{$c.name}</h2><span class="en">SERIES</span><a class="more" href="{$c.url}">全部产品 ⟶</a></div>
-            <div class="zy-prod-grid">
-                {module module=product catid=$c.id order=updatetime num=3 return=sp}
-                {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $sp['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $sp['title']) : $sp['title']; $zy_pimg = $sp['thumb'] ? dr_thumb($sp['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
-                <div class="zy-prod-card zy-rise">
-                    {if $sp.payable}<span class="zy-prod-flag flag-pay">可直购 · 示例价</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
-                    <a class="zy-prod-thumb" href="{$sp.url}"><img src="{$zy_pimg}" alt="{$sp.title}" /></a>
-                    <div class="zy-prod-body">
-                        {if $zy_model}<a class="zy-model" href="{$sp.url}">{$zy_model}</a>{/if}
-                        <h4><a href="{$sp.url}">{$zy_ntitle}</a></h4>
-                        <div class="zy-scene">{if $sp.description}{dr_strcut($sp.description, 46)}{else}{dr_strcut($sp.tech_params, 40)}{/if}</div>
-                        <div class="zy-prod-foot">
-                            {if $sp.payable}
-                            <span class="zy-price">¥{floatval($sp.price)}<small> 起</small></span>
-                            <span class="zy-list-btns"><a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($sp.title)}&from={urlencode($sp.url)}">询价</a><a class="zy-btn-mini sm" href="{$sp.url}">购买 ⟶</a></span>
-                            {else}
-                            <span class="zy-noprice-sm">热线询价</span>
-                            <span class="zy-list-btns"><a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($sp.title)}&from={urlencode($sp.url)}">询价</a><a class="zy-btn-mini sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($sp.title)}&from={urlencode($sp.url)}">申请寄样 ⟶</a></span>
-                            {/if}
-                        </div>
-                    </div>
+        <span class="chip lf" data-c="{$c.id}">{$c.name}<small class="n">{$zy_cnts[$c['id']]}</small></span>
+        {/category}
+        <span class="cnt">共 <b>{$zy_total}</b> 个型号 · 三大系列互相配套 · 支持特调定制</span>
+    </div>
+    <div class="zy-grid2" id="zy-cgrid">
+        {category module=share pid=$catid return=c}
+        {module module=product catid=$c.id order=updatetime num=6 return=sp}
+        {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $sp['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $sp['title']) : $sp['title']; $zy_pimg = $sp['thumb'] ? dr_thumb($sp['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+        <div class="zy-prod-card wide zy-rise" data-c="{$c.id}">
+            {if $sp.payable}<span class="zy-prod-flag flag-pay">可直购 · 示例价</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
+            <a class="zy-prod-thumb" href="{$sp.url}"><img src="{$zy_pimg}" alt="{$sp.title}" /></a>
+            <div class="zy-prod-body">
+                <span class="zy-cat-tag">{$c.name}</span>
+                {if $zy_model}<span class="zy-model">{$zy_model}</span>{/if}
+                <h4><a href="{$sp.url}">{$zy_ntitle}</a></h4>
+                <div class="zy-scene">{if $sp.description}{dr_strcut($sp.description, 76)}{else}{dr_strcut($sp.tech_params, 60)}{/if}</div>
+                <div class="zy-prod-foot">
+                    {if $sp.payable}
+                    <span class="zy-price">¥{floatval($sp.price)}<small> 起</small></span>
+                    <span class="zy-list-btns"><a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($sp.title)}&from={urlencode($sp.url)}">询价</a><a class="zy-btn-mini sm" href="{$sp.url}">购买 ⟶</a></span>
+                    {else}
+                    <span class="zy-noprice-sm">热线询价</span>
+                    <span class="zy-list-btns"><a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($sp.title)}&from={urlencode($sp.url)}">询价</a><a class="zy-btn-mini sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($sp.title)}&from={urlencode($sp.url)}">申请寄样 ⟶</a></span>
+                    {/if}
                 </div>
-                {/module}
             </div>
-            {if $count_sp < 1}<div class="zy-empty">该分类暂无产品。</div>{/if}
         </div>
+        {/module}
+        {/category}
+    </div>
+    <div id="zy-cf-empty" class="zy-empty" style="display:none">该系列暂无展示产品，可联系业务定制或拨打 0755-84067419 咨询。</div>
+    <div class="zy-ch-links zy-glass">
+        <b>系列完整列表</b>
+        {category module=share pid=$catid return=c}
+        <a href="{$c.url}">{$c.name} · 全部 {$zy_cnts[$c['id']]} 个 ⟶</a>
         {/category}
     </div>
 </div>
+<script>
+(function () {
+    var bar = document.getElementById('zy-cf');
+    var grid = document.getElementById('zy-cgrid');
+    var empty = document.getElementById('zy-cf-empty');
+    if (!bar || !grid) { return; }
+    var cards = grid.querySelectorAll('.zy-prod-card');
+    var chips = bar.querySelectorAll('.chip.lf');
+    chips.forEach(function (ch) {
+        ch.addEventListener('click', function () {
+            chips.forEach(function (c) { c.classList.remove('on'); });
+            ch.classList.add('on');
+            var f = ch.getAttribute('data-c');
+            var shown = 0;
+            cards.forEach(function (card) {
+                var ok = (f === 'all') || (card.getAttribute('data-c') === f);
+                card.style.display = ok ? '' : 'none';
+                if (ok) { shown++; }
+            });
+            empty.style.display = shown ? 'none' : 'block';
+            grid.style.display = shown ? '' : 'none';
+        });
+    });
+})();
+</script>
 
 {else}
 <!-- 其他频道封面:每子栏目最新 3 条文章 -->

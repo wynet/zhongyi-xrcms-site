@@ -272,6 +272,12 @@ input,textarea,select{font-family:inherit}
 .zy-float-filter .chip{cursor:pointer;font-size:13px;padding:6px 18px;border-radius:16px;border:1px solid var(--zy-line);background:#fff;color:var(--zy-muted);transition:.15s}
 .zy-float-filter .chip:hover{border-color:var(--zy-primary);color:var(--zy-primary)}
 .zy-float-filter .chip.on{background:var(--zy-grad);color:#fff;border-color:transparent;font-weight:700}
+.zy-float-filter .chip .n{font-size:11px;margin-left:4px;opacity:.75}
+.zy-cat-tag{display:inline-block;font-size:11px;color:var(--zy-cyan);background:rgba(43,108,184,.08);border:1px solid var(--zy-line);border-radius:10px;padding:2px 10px;margin-bottom:8px}
+.zy-ch-links{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border:1px solid var(--zy-line);border-radius:18px;padding:16px 24px;margin-top:26px;font-size:13px}
+.zy-ch-links b{color:var(--zy-text)}
+.zy-ch-links a{color:var(--zy-primary);font-weight:600}
+.zy-ch-links a:hover{text-decoration:underline}
 .zy-float-filter .cnt{margin-left:auto;font-size:12px;color:var(--zy-muted)}
 .zy-float-filter .cnt b{color:var(--zy-primary)}
 .zy-grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
