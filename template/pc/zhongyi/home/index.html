@@ -16,7 +16,7 @@
         <span class="zy-kicker">◆ 表面处理化学品 · 环保添加剂一站式供应商</span>
         <h1>特调定制 · 极速出样<br /><span>一对一专业技术服务</span></h1>
         <p>由美国 Brady 化学博士主持研发,2013 年创立于深圳;三大系列、超过三百种涂镀添加剂,覆盖电镀前处理、电镀添加剂、电镀后表面防护,免费提供适合您的个性化环保添加剂解决方案。</p>
-        <form class="zy-hero-search zy-glass" id="zy-hero-form" action="{dr_search_url()}" method="get">
+        <form class="zy-hero-search zy-glass" id="zy-hero-form" action="{dr_search_url([], '', '', 'product')}" method="get">
             <input type="text" id="zy-hero-kw" name="keyword" placeholder="输入型号或场景,如:TC-101 除蜡水、代铬添加剂" />
             <button type="submit">搜索选型</button>
         </form>
@@ -78,13 +78,15 @@
     </div>
 </section>
 
-<!-- ③ 热门产品(PG-PC-01):不对称 1 主卡 + 4 小卡,{module} 循环保留,payable 判断 -->
+<!-- ③ 热门产品(PG-PC-01):不对称 1 主卡 + 4 小卡,module 循环保留,payable 判断 -->
 <section class="zy-sec zy-sec-tight">
     <div class="zy-wrap">
         <div class="zy-sec-head"><h2>热门产品</h2><span class="en">POPULAR · 不对称版式</span><a class="more" href="{$zy_prod_url}">更多 ⟶</a></div>
         <div class="zy-feat-grid">
+            {php $zy_flag = 0;}
             {module module=product flag=1 num=5 order=updatetime}
-            {php if (preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m)) { $zy_model = $zy_m[1]; $zy_ntitle = trim(ltrim($zy_m[2], '/ ')) ?: $t['title']; } else { $zy_model = ''; $zy_ntitle = $t['title']; } $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+            {php $zy_flag = 1;}
+            {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $t['title']) : $t['title']; $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
             {if $is_first}
             <div class="zy-feat-card">
                 <a class="zy-feat-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /><span class="zy-prod-flag flag-pay">主推</span></a>
@@ -125,6 +127,51 @@
             </div>
             {/if}
             {/module}
+            {if !$zy_flag}
+            <!-- 推荐位为空时回退最新产品(与旧版 fallback 模式一致) -->
+            {module module=product num=5 order=updatetime}
+            {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $t['title']) : $t['title']; $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+            {if $is_first}
+            <div class="zy-feat-card">
+                <a class="zy-feat-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+                <div class="zy-feat-body">
+                    {if $zy_model}<span class="zy-model lg">{$zy_model}</span>{/if}
+                    <h4><a href="{$t.url}">{$zy_ntitle}</a></h4>
+                    <div class="zy-scene">{if $t.description}{dr_strcut($t.description, 76)}{else}环保型配方,工艺稳定易控制,支持特调定制与免费寄样验证。{/if}</div>
+                    <div class="zy-spec-line">{if $t.tech_params}{dr_strcut($t.tech_params, 40)}{else}支持特调定制 · 免费寄样验证{/if}</div>
+                    <div class="zy-feat-foot">
+                        {if $t.payable}
+                        <span class="zy-price lg"><small>¥</small>{floatval($t.price)}<small> 起</small></span>
+                        {else}
+                        <span class="zy-noprice">热线询价<small>0755-84067419</small></span>
+                        {/if}
+                        <span class="zy-feat-btns">
+                            <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                            <a class="zy-btn-mini" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($t.title)}&from={urlencode($t.url)}">申请寄样 ⟶</a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {else}
+            <div class="zy-prod-card zy-rise">
+                {if $t.payable}<span class="zy-prod-flag flag-pay">可直购 · 示例价</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
+                <a class="zy-prod-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+                <div class="zy-prod-body">
+                    {if $zy_model}<a class="zy-model" href="{$t.url}">{$zy_model}</a>{/if}
+                    <h4><a href="{$t.url}">{$zy_ntitle}</a></h4>
+                    <div class="zy-prod-foot">
+                        {if $t.payable}
+                        <span class="zy-price">¥{floatval($t.price)}<small> 起</small></span>
+                        {else}
+                        <span class="zy-noprice-sm">热线询价</span>
+                        {/if}
+                        <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                    </div>
+                </div>
+            </div>
+            {/if}
+            {/module}
+            {/if}
         </div>
     </div>
 </section>
@@ -174,7 +221,7 @@
     </div>
 </section>
 
-<!-- ⑥ 资讯动态(PG-PC-01):{module module=news num=3} 3 张玻璃卡 -->
+<!-- ⑥ 资讯动态(PG-PC-01):module 标签取最新 3 条,3 张玻璃卡 -->
 <section class="zy-sec zy-sec-tight">
     <div class="zy-wrap">
         <div class="zy-sec-head"><h2>资讯动态</h2><span class="en">NEWS</span></div>

@@ -23,7 +23,7 @@
         <span>工作时间 <b>9:00–19:00</b> · 资料点击即下不留资</span>
     </div>
 </div>
-<!-- 主头:logo | {category} 导航 | 右侧竖组(上:热线 下:搜索) -->
+<!-- 主头:logo | category 导航循环 | 右侧竖组(上:热线 下:搜索) -->
 <header class="zy-header">
     <div class="zy-wrap zy-head-main">
         <div class="zy-logo">
@@ -54,7 +54,7 @@
         </nav>
         <div class="zy-head-right">
             <div class="zy-hotline"><span class="zy-ic">✆</span> 全国服务热线 <b>0755-84067419</b></div>
-            <form class="zy-head-search" action="{dr_search_url()}" method="get">
+            <form class="zy-head-search" action="{dr_search_url([], '', '', 'product')}" method="get">
                 <input type="text" name="keyword" placeholder="如 TC-1601 / 代铬" />
                 <button type="submit">搜索 ⌕</button>
             </form>

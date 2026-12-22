@@ -9,7 +9,7 @@
 
 {if MOD_DIR == 'product'}
 <!-- 产品详情 (PG-PC-03):宽幅横幅 + 悬浮玻璃参数签 + 悬浮信息卡 + CTA 悬浮条 -->
-{php if (preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $title, $zy_m)) { $zy_model = $zy_m[1]; $zy_ntitle = trim(ltrim($zy_m[2], '/ ')) ?: $title; } else { $zy_model = ''; $zy_ntitle = $title; } $zy_bimg = $thumb ? dr_thumb($thumb, 460, 460) : HOME_THEME_PATH . 'img/p05.jpg'; }
+{php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $title, $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $title) : $title; $zy_bimg = $thumb ? dr_thumb($thumb, 460, 460) : HOME_THEME_PATH . 'img/p05.jpg'; }
 <div class="zy-show-page">
     <div class="zy-d-banner">
         <span class="zy-orb zy-d-orb1"></span>

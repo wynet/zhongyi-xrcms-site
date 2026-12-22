@@ -8,7 +8,7 @@
 </div>
 
 {if MOD_DIR == 'product'}
-<!-- 产品列表:左类目栏 + 右 4 列产品网格 + {$pages} 分页 -->
+<!-- 产品列表:左类目栏 + 右 4 列产品网格 + pages 分页标签 -->
 <div class="zy-wrap zy-list-layout">
     <div class="zy-list-side">
         <div class="zy-side-card zy-glass">
@@ -34,7 +34,7 @@
     <div class="zy-list-main">
         <div class="zy-prod-grid">
             {module catid=$catid order=updatetime page=1}
-            {php if (preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m)) { $zy_model = $zy_m[1]; $zy_ntitle = trim(ltrim($zy_m[2], '/ ')) ?: $t['title']; } else { $zy_model = ''; $zy_ntitle = $t['title']; } $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+            {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $t['title']) : $t['title']; $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
             <div class="zy-prod-card zy-rise">
                 {if $t.payable}<span class="zy-prod-flag flag-pay">可直购 · 示例价</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
                 <a class="zy-prod-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
