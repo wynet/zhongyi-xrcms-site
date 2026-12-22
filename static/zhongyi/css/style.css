@@ -285,6 +285,9 @@ input,textarea,select{font-family:inherit}
 .zy-prod-card.wide .zy-prod-thumb{width:42%;height:auto;min-height:236px;flex-shrink:0}
 .zy-prod-card.wide .zy-prod-thumb img{object-position:center top}
 .zy-prod-card.wide .zy-prod-body{flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 24px}
+.zy-body-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.zy-prod-card.wide .zy-prod-flag{position:static}
+.zy-body-tags .zy-cat-tag{margin-bottom:0}
 .zy-prod-card.wide .zy-scene{font-size:13px;color:var(--zy-muted);line-height:1.85;flex:1;margin-top:6px}
 .zy-prod-card.wide .zy-prod-foot{margin-top:auto;padding-top:14px;border-top:1px dashed var(--zy-line)}
 @media (max-width:1240px){.zy-grid2{grid-template-columns:1fr}}

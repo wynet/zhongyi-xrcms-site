@@ -20,10 +20,12 @@
         {module module=product catid=$c.id order=updatetime num=6 return=sp}
         {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $sp['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $sp['title']) : $sp['title']; $zy_pimg = $sp['thumb'] ? dr_thumb($sp['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
         <div class="zy-prod-card wide zy-rise" data-c="{$c.id}">
-            {if $sp.payable}<span class="zy-prod-flag flag-pay">可直购 · 示例价</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
             <a class="zy-prod-thumb" href="{$sp.url}"><img src="{$zy_pimg}" alt="{$sp.title}" /></a>
             <div class="zy-prod-body">
-                <span class="zy-cat-tag">{$c.name}</span>
+                <div class="zy-body-tags">
+                    {if $sp.payable}<span class="zy-prod-flag flag-pay">可直购 · 示例价</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
+                    <span class="zy-cat-tag">{$c.name}</span>
+                </div>
                 {if $zy_model}<span class="zy-model">{$zy_model}</span>{/if}
                 <h4><a href="{$sp.url}">{$zy_ntitle}</a></h4>
                 <div class="zy-scene">{if $sp.description}{dr_strcut($sp.description, 76)}{else}{dr_strcut($sp.tech_params, 60)}{/if}</div>
