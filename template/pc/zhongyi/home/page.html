@@ -83,20 +83,7 @@
             </div>
         </div>
         <div class="zy-ap-side">
-            <div class="zy-ap-card zy-glass">
-                <h4>联系信息</h4>
-                <div class="row"><b>热线</b>{$zy_tel}<br />{$zy_time}</div>
-                <div class="row"><b>地址</b>{$zy_addr}</div>
-                {if $zy_email}<div class="row"><b>邮箱</b>{$zy_email}</div>{/if}
-            </div>
-            <div class="zy-ap-card quick zy-glass">
-                <h4>快捷服务</h4>
-                <a href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample">申请寄样 ⟶</a>
-                <a href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote">获取报价 ⟶</a>
-                {if $zy_cert_url}<a href="{$zy_cert_url}">资质证书 ⟶</a>{/if}
-                {if $zy_faq_url}<a href="{$zy_faq_url}">常见问题 FAQ ⟶</a>{/if}
-                {if $zy_fdl_url}<a href="{$zy_fdl_url}">资料下载中心 ⟶</a>{/if}
-            </div>
+            {template "side-contact.html"}
         </div>
     </div>
 </div>
