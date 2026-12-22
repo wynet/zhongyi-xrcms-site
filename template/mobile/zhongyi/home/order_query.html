@@ -6,7 +6,7 @@
   <p style="color:#6b7a90;font-size:13px;margin:0 0 16px;">输入手机号、订单编号或发货后的快递单号，均可查询</p>
 
   <div style="display:flex;gap:8px;">
-    <input type="text" id="zy-q-kw" value="{$kw}" placeholder="手机号 / 订单编号 / 快递单号" style="flex:1;min-width:0;padding:10px 12px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
+    <input type="text" id="zy-q-kw" value="{htmlspecialchars($kw, ENT_QUOTES)}" placeholder="手机号 / 订单编号 / 快递单号" style="flex:1;min-width:0;padding:10px 12px;border:1px solid #d7dee8;border-radius:4px;font-size:14px;">
     <button id="zy-q-go" type="button" class="m-btn m-btn-main" style="white-space:nowrap;">查 询</button>
   </div>
 
