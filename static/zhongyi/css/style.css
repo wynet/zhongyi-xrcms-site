@@ -254,6 +254,9 @@ input,textarea,select{font-family:inherit}
 .zy-prod-flag{position:absolute;left:10px;top:10px;font-size:11px;padding:2px 10px;border-radius:12px;z-index:2}
 .flag-pay{background:rgba(232,150,15,.14);color:var(--zy-amber);border:1px solid rgba(232,150,15,.45)}
 .flag-no{background:rgba(100,116,143,.10);color:var(--zy-muted);border:1px solid var(--zy-line)}
+.zy-prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.zy-ch-sec{margin-bottom:36px}
+.zy-ch-sec .zy-sec-head{margin-bottom:16px}
 .zy-prod-card{position:relative;border:1px solid var(--zy-line);border-radius:18px;overflow:hidden;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);transition:.2s}
 .zy-prod-card:hover{border-color:rgba(43,108,184,.45);transform:translateY(-3px);box-shadow:var(--zy-glow-b)}
 .zy-prod-thumb{position:relative;height:210px;display:block;overflow:hidden;background:linear-gradient(180deg,#f5f7fa 0%,#e7ebf1 100%)}
@@ -262,6 +265,32 @@ input,textarea,select{font-family:inherit}
 .zy-prod-body h4{font-size:14px;margin:8px 0 4px;color:var(--zy-text);font-weight:600;line-height:1.5}
 .zy-prod-body h4 a:hover{color:var(--zy-primary)}
 .zy-prod-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+
+/* ===== 6b. 产品列表 PG-PC-02:悬浮筛选 + 双列大卡 ===== */
+.zy-list-page{padding:28px 0 48px}
+.zy-float-filter{position:sticky;top:70px;z-index:80;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--zy-line);border-radius:20px;padding:14px 20px;background:var(--zy-surface);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--zy-shadow);margin-bottom:24px}
+.zy-float-filter .chip{cursor:pointer;font-size:13px;padding:6px 18px;border-radius:16px;border:1px solid var(--zy-line);background:#fff;color:var(--zy-muted);transition:.15s}
+.zy-float-filter .chip:hover{border-color:var(--zy-primary);color:var(--zy-primary)}
+.zy-float-filter .chip.on{background:var(--zy-grad);color:#fff;border-color:transparent;font-weight:700}
+.zy-float-filter .cnt{margin-left:auto;font-size:12px;color:var(--zy-muted)}
+.zy-float-filter .cnt b{color:var(--zy-primary)}
+.zy-grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.zy-prod-card.wide{display:flex}
+.zy-prod-card.wide .zy-prod-thumb{width:42%;height:auto;min-height:236px;flex-shrink:0}
+.zy-prod-card.wide .zy-prod-body{flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 24px}
+.zy-prod-card.wide .zy-scene{font-size:13px;color:var(--zy-muted);line-height:1.85;flex:1;margin-top:6px}
+.zy-prod-card.wide .zy-prod-foot{margin-top:auto;padding-top:14px;border-top:1px dashed var(--zy-line)}
+@media (max-width:1240px){.zy-grid2{grid-template-columns:1fr}}
+@media (max-width:768px){.zy-prod-card.wide{flex-direction:column}.zy-prod-card.wide .zy-prod-thumb{width:100%;min-height:180px;height:180px}.zy-float-filter .cnt{margin-left:0;width:100%}}
+
+/* ===== 6c. 资料下载行(设计稿 PG-PC-07) ===== */
+.zy-dl-row{display:flex;align-items:center;gap:18px;border:1px solid var(--zy-line);border-radius:18px;padding:18px 22px;margin-bottom:14px;background:rgba(255,255,255,.8)}
+.zy-dl-row .ic{font-family:var(--zy-mono);font-weight:800;font-size:13px;color:var(--zy-cyan);background:rgba(43,108,184,.08);border:1px solid var(--zy-line);border-radius:12px;padding:12px 14px}
+.zy-dl-row .info{flex:1;min-width:0}
+.zy-dl-row h5{font-size:14px;color:var(--zy-text);margin:0 0 4px}
+.zy-dl-row h5 a:hover{color:var(--zy-primary)}
+.zy-dl-row p{font-size:12px;color:var(--zy-muted);margin:0}
+.zy-dl-row .dl-btn{font-size:13px;color:var(--zy-primary);font-weight:700;white-space:nowrap}
 
 /* ===== 7. 首页 ④数据胶囊 ===== */
 .zy-stats{display:flex;gap:20px;justify-content:center}

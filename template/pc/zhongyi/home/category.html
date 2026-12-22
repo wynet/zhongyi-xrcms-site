@@ -1,0 +1,103 @@
+{template "header.html"}
+
+<div class="zy-crumb">
+    <div class="zy-wrap">
+        <a href="/">首页</a>
+        {dr_catpos($catid, '', true, ' <span>/</span> <a href="[url]">[name]</a>')}
+    </div>
+</div>
+
+{if MOD_DIR == 'product'}
+<!-- 产品中心频道封面:三大类分组产品卡(每类 3 个) + 分类侧栏 -->
+<div class="zy-wrap zy-list-layout">
+    <div class="zy-list-side">
+        <div class="zy-side-card zy-glass">
+            <div class="zy-side-head">产品分类</div>
+            <ul>
+                {php $zy_lc = 0;}
+                {category module=share pid=213 return=lc}
+                {php $zy_lc = 1;}
+                <li class="{if $catid==$lc.id}is-active{/if}"><a href="{$lc.url}">{$lc.name}</a></li>
+                {/category}
+                {if !$zy_lc}<li class="is-active"><a href="{$cat.url}">{$cat.name}</a></li>{/if}
+            </ul>
+        </div>
+        <div class="zy-side-card zy-glass">
+            <div class="zy-side-head">热门产品</div>
+            <ul>
+                {module module=product catid=213 order=hits num=5 return=hp}
+                <li><a href="{$hp.url}" title="{$hp.title}">{dr_strcut($hp.title, 16)}</a></li>
+                {/module}
+            </ul>
+        </div>
+    </div>
+    <div class="zy-list-main">
+        {category module=share pid=$catid return=c}
+        <div class="zy-ch-sec">
+            <div class="zy-sec-head"><h2>{$c.name}</h2><span class="en">SERIES</span><a class="more" href="{$c.url}">全部产品 ⟶</a></div>
+            <div class="zy-prod-grid">
+                {module module=product catid=$c.id order=updatetime num=3 return=sp}
+                {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $sp['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $sp['title']) : $sp['title']; $zy_pimg = $sp['thumb'] ? dr_thumb($sp['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+                <div class="zy-prod-card zy-rise">
+                    {if $sp.payable}<span class="zy-prod-flag flag-pay">可直购 · 示例价</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
+                    <a class="zy-prod-thumb" href="{$sp.url}"><img src="{$zy_pimg}" alt="{$sp.title}" /></a>
+                    <div class="zy-prod-body">
+                        {if $zy_model}<a class="zy-model" href="{$sp.url}">{$zy_model}</a>{/if}
+                        <h4><a href="{$sp.url}">{$zy_ntitle}</a></h4>
+                        <div class="zy-scene">{if $sp.description}{dr_strcut($sp.description, 46)}{else}{dr_strcut($sp.tech_params, 40)}{/if}</div>
+                        <div class="zy-prod-foot">
+                            {if $sp.payable}
+                            <span class="zy-price">¥{floatval($sp.price)}<small> 起</small></span>
+                            <span class="zy-list-btns"><a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($sp.title)}&from={urlencode($sp.url)}">询价</a><a class="zy-btn-mini sm" href="{$sp.url}">购买 ⟶</a></span>
+                            {else}
+                            <span class="zy-noprice-sm">热线询价</span>
+                            <span class="zy-list-btns"><a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($sp.title)}&from={urlencode($sp.url)}">询价</a><a class="zy-btn-mini sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($sp.title)}&from={urlencode($sp.url)}">申请寄样 ⟶</a></span>
+                            {/if}
+                        </div>
+                    </div>
+                </div>
+                {/module}
+            </div>
+            {if $count_sp < 1}<div class="zy-empty">该分类暂无产品。</div>{/if}
+        </div>
+        {/category}
+    </div>
+</div>
+
+{else}
+<!-- 其他频道封面:每子栏目最新 3 条文章 -->
+<div class="zy-wrap zy-list-layout">
+    <div class="zy-list-main">
+        {category module=share pid=$catid return=c}
+        <div class="zy-ch-sec">
+            <div class="zy-sec-head"><h2>{$c.name}</h2><a class="more" href="{$c.url}">更多 ⟶</a></div>
+            {module catid=$c.id order=updatetime num=3}
+            <div class="zy-article-item zy-glass">
+                {if $t.thumb}<a class="zy-thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 160, 100)}" alt="{$t.title}" /></a>{/if}
+                <div class="zy-article-txt">
+                    <h3><a href="{$t.url}">{$t.title}</a></h3>
+                    <div class="zy-desc">{dr_strcut($t.description, 80)}</div>
+                    <div class="zy-meta">
+                        <span><i class="fa fa-calendar"></i> {$t.updatetime}</span>
+                        <span><i class="fa fa-eye"></i> {intval($t.hits)} 浏览</span>
+                    </div>
+                </div>
+            </div>
+            {/module}
+        </div>
+        {/category}
+    </div>
+    <div class="zy-list-side">
+        <div class="zy-side-card zy-glass">
+            <div class="zy-side-head">栏目导航</div>
+            <ul>
+                {category module=share pid=$cat.pid return=lc}
+                <li class="{if $catid==$lc.id}is-active{/if}"><a href="{$lc.url}">{$lc.name}</a></li>
+                {/category}
+            </ul>
+        </div>
+    </div>
+</div>
+{/if}
+
+{template "footer.html"}
