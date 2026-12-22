@@ -7,10 +7,11 @@
     </div>
 </div>
 
-{php $zy_pg = (isset($cat['dirname']) ? $cat['dirname'] : (isset($cat['filename']) ? $cat['filename'] : '')); $zy_faq_url = ''; $zy_fdl_url = '';}
+{php $zy_pg = (isset($cat['dirname']) ? $cat['dirname'] : (isset($cat['filename']) ? $cat['filename'] : '')); $zy_faq_url = ''; $zy_fdl_url = ''; $zy_about_intro = '';}
 {category module=share pid=0 return=pg0}
 {if $pg0.id == 214}{php $zy_faq_url = $pg0['url'];}{/if}
 {if $pg0.id == 215}{php $zy_fdl_url = $pg0['url'];}{/if}
+{if $pg0.id == 212}{php $zy_about_intro = dr_strcut(dr_clearhtml($pg0['content']), 160);}{/if}
 {/category}
 
 {if $zy_pg == 'about'}
@@ -20,7 +21,7 @@
         <span class="zy-orb zy-ph-orb1"></span>
         <h2>关于中亿泰昌</h2>
         <span class="en">ABOUT ZHONGYI TAICHANG</span>
-        <p>表面处理化学品、环保添加剂一站式供应商 — 2013 年由美国 Brady 化学博士主持创立于深圳，三大系列、超过三百种涂镀添加剂，特调定制、极速出样。</p>
+        <p>{if $zy_about_intro}{$zy_about_intro}{else}表面处理化学品、环保添加剂一站式供应商 — 2013 年由美国 Brady 化学博士主持创立于深圳，三大系列、超过三百种涂镀添加剂，特调定制、极速出样。{/if}</p>
         <span class="chip zy-glass">✓ 国内航空·航天领域指定供货方</span>
     </div>
     <div class="zy-about-page">
