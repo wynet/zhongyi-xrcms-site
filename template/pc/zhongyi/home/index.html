@@ -105,7 +105,11 @@
                         {/if}
                         <span class="zy-feat-btns">
                             <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                            {if $t.payable}
+                            <a class="zy-btn-mini" href="{$t.url}">购买 ⟶</a>
+                            {else}
                             <a class="zy-btn-mini" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($t.title)}&from={urlencode($t.url)}">申请寄样 ⟶</a>
+                            {/if}
                         </span>
                     </div>
                 </div>
@@ -149,7 +153,11 @@
                         {/if}
                         <span class="zy-feat-btns">
                             <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                            {if $t.payable}
+                            <a class="zy-btn-mini" href="{$t.url}">购买 ⟶</a>
+                            {else}
                             <a class="zy-btn-mini" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($t.title)}&from={urlencode($t.url)}">申请寄样 ⟶</a>
+                            {/if}
                         </span>
                     </div>
                 </div>
