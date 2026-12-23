@@ -361,8 +361,6 @@ input,textarea,select{font-family:inherit}
 .zy-faq-row .ar::after{transform:translate(-50%,-50%) rotate(90deg)}
 .zy-faq-row.open .ar{transform:rotate(180deg)}
 .zy-faq-row.open .ar::after{transform:translate(-50%,-50%) rotate(0deg)}
-.zy-faq-row.open .ar::after{content:'－'}
-.zy-faq-row:not(.open) .ar::after{content:'＋'}
 /* ===== 11. 列表页(左类目栏 + 右 4 列网格) ===== */
 .zy-list-layout{display:grid;grid-template-columns:260px 1fr;gap:24px;padding:32px 0 48px}
 .zy-list-main{min-width:0}
