@@ -56,6 +56,8 @@ body{
     radial-gradient(640px 360px at -6% 42%, rgba(16,179,212,.13), transparent 60%),
     radial-gradient(700px 380px at 60% 108%, rgba(43,108,184,.10), transparent 62%),
     linear-gradient(170deg,#f3f8ff,#e9f1fb 55%,#eef5fd);
+  background-repeat:no-repeat;
+  background-attachment:fixed;
   background-color:var(--zy-bg);
   min-height:100vh;display:flex;flex-direction:column;
 }
@@ -182,6 +184,7 @@ input,textarea,select{font-family:inherit}
   overflow:clip visible;
   background:
     radial-gradient(700px 360px at 50% -10%, rgba(43,108,184,.18), transparent 62%),
+    radial-gradient(520px 300px at 12% 100%, rgba(16,179,212,.14), transparent 60%),
     linear-gradient(180deg,#fdfeff,#edf4fd)}
 .zy-hero::before{content:'';position:absolute;inset:0;background:
   linear-gradient(rgba(43,108,184,.04) 1px,transparent 1px),
