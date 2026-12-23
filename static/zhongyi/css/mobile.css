@@ -48,8 +48,8 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
 .m-hotline{
   margin-left:auto;flex-shrink:0;display:flex;align-items:center;gap:6px;
   font-size:12px;font-weight:700;color:#fff;
-  background:var(--mgrad);border-radius:18px;padding:8px 14px;
-  box-shadow:0 6px 16px rgba(47,111,232,.32),inset 0 1px 0 rgba(255,255,255,.28);
+  background:var(--mgrad);border-radius:14px;padding:8px 14px;
+  box-shadow:0 4px 12px rgba(47,111,232,.22),inset 0 1px 0 rgba(255,255,255,.25);
 }
 .m-hotline svg{width:13px;height:13px;flex-shrink:0}
 /* 搜索(玻璃胶囊) */
@@ -64,17 +64,17 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
   padding:8px 0;font-size:13px;outline:none;background:none;color:var(--mtext);
 }
 .m-searchbar input:focus{border-color:transparent}
-.m-searchbar button{border:0;background:var(--mgrad);color:#fff;font-size:12px;font-weight:700;padding:8px 18px;border-radius:18px;box-shadow:0 4px 12px rgba(47,111,232,.28)}
+.m-searchbar button{border:0;background:var(--mgrad);color:#fff;font-size:12px;font-weight:700;padding:8px 18px;border-radius:12px}
 /* 横滑导航 */
 .m-nav{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:7px;padding:2px 14px 12px;scrollbar-width:none}
 .m-nav::-webkit-scrollbar{display:none}
 .m-nav a{
   flex-shrink:0;font-size:12.5px;color:var(--mmuted);
   border:1px solid var(--mline);background:rgba(255,255,255,.75);
-  padding:7px 15px;border-radius:17px;
+  padding:7px 15px;border-radius:12px;
   box-shadow:0 2px 8px rgba(28,48,85,.04);
 }
-.m-nav a.on{background:var(--mgrad);color:#fff;font-weight:700;border-color:transparent;box-shadow:0 5px 14px rgba(47,111,232,.3)}
+.m-nav a.on{background:var(--mgrad);color:#fff;font-weight:700;border-color:transparent}
 /* 面包屑:自拼结构(首页/父栏目/当前页),间隔用 .sep margin 控制,当前页为纯文本 */
 .m-crumb{font-size:12px;color:var(--mdim);padding:12px 16px 10px;display:flex;align-items:center;flex-wrap:wrap;row-gap:4px}
 .m-crumb a{color:var(--mdim)}
@@ -153,7 +153,7 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
 /* 数据胶囊 */
 .stat-pills{display:flex;gap:10px;padding:0 16px}
 .stat-pill{flex:1;text-align:center;border:1px solid var(--mline);border-radius:16px;padding:14px 4px;background:rgba(255,255,255,.8)}
-.stat-pill b{font-size:17px;font-family:var(--mmono);background:var(--mgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat-pill b{font-size:17px;font-family:var(--mmono);color:var(--mtext);font-variant-numeric:tabular-nums}
 .stat-pill p{font-size:9px;color:var(--mmuted);margin-top:4px;line-height:1.5}
 /* FAQ 手风琴 */
 .faq-acc{border:1px solid var(--mline);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.75)}
@@ -186,7 +186,7 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
 .float-filter{
   display:flex;gap:8px;align-items:center;flex-wrap:wrap;
   background:rgba(255,255,255,.85);backdrop-filter:blur(10px);
-  border:1px solid var(--mline);border-radius:20px;padding:10px 14px;
+  border:1px solid var(--mline);border-radius:16px;padding:10px 14px;
   box-shadow:var(--mglow);margin:12px 16px;
 }
 .float-filter .chip{font-size:11px;padding:5px 12px;border-radius:14px;color:var(--mmuted);border:1px solid var(--mline);background:#fff}
@@ -206,11 +206,12 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
 .big-price{font-family:var(--mmono);font-size:14px;color:var(--mamber);font-weight:700;white-space:nowrap}
 .big-price small{font-size:10px;color:var(--mdim)}
 .big-act{display:flex;gap:6px;flex-shrink:0}
-.b-inq{font-size:11px;color:var(--mblue);border:1px solid rgba(47,111,232,.4);background:rgba(47,111,232,.06);padding:4px 12px;border-radius:13px;font-weight:600}
-.b-buy{font-size:11px;color:#fff;background:var(--mgrad);padding:4px 12px;border-radius:13px;font-weight:700;white-space:nowrap}
-/* 资料下载行 */
+.b-inq{font-size:11px;color:var(--mblue);border:1px solid rgba(47,111,232,.4);background:rgba(47,111,232,.06);padding:4px 12px;border-radius:10px;font-weight:600}
+.b-buy{font-size:11px;color:#fff;background:var(--mgrad);padding:4px 12px;border-radius:10px;font-weight:700;white-space:nowrap}
+/* 资料下载行:左侧青色功能签,与普通卡片区分 */
 .dl-row{
-  display:flex;align-items:center;gap:12px;border:1px solid var(--mline);border-radius:16px;
+  display:flex;align-items:center;gap:12px;border:1px solid var(--mline);
+  border-left:3px solid rgba(16,179,214,.55);border-radius:14px;
   background:rgba(255,255,255,.85);padding:12px 14px;margin:0 16px 10px;box-shadow:var(--mglow);
 }
 .dl-row .ic{
@@ -359,7 +360,7 @@ body.has-ctabar{padding-bottom:64px}
 }
 .m-frow input:focus,.m-frow textarea:focus,.m-frow select:focus{border-color:var(--mblue)}
 .m-frow textarea{resize:vertical}
-.m-submit{width:100%;background:var(--mgrad);color:#fff;border:0;font-size:14px;padding:14px;border-radius:16px;font-weight:700;box-shadow:var(--mglow)}
+.m-submit{width:100%;background:var(--mgrad);color:#fff;border:0;font-size:14px;padding:14px;border-radius:14px;font-weight:700;box-shadow:var(--mglow)}
 .m-submit:disabled{opacity:.6}
 .m-tip{font-size:10px;color:var(--mdim);text-align:center;margin-top:10px;line-height:1.7}
 /* ---------- 通用卡片 / 按钮 ---------- */
@@ -410,7 +411,7 @@ body.has-ctabar{padding-bottom:64px}
 .pay-card .lbl{font-size:11px;color:var(--mdim);font-family:var(--mmono)}
 .pay-card .no{font-family:var(--mmono);font-size:13px;color:var(--mtext);margin-top:4px}
 .pay-amt{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--mline)}
-.pay-amt b{font-family:var(--mmono);font-size:24px;background:var(--mgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pay-amt b{font-family:var(--mmono);font-size:24px;color:var(--mamber);font-variant-numeric:tabular-nums}
 /* ---------- 搜索页 ---------- */
 .m-search-hero{
   text-align:center;padding:22px 16px 18px;
@@ -425,7 +426,7 @@ body.has-ctabar{padding-bottom:64px}
   font-size:14px;outline:none;background:#fff;color:var(--mtext);
 }
 .m-search-hero input:focus{border-color:var(--mblue)}
-.m-search-hero button{border:0;background:var(--mgrad);color:#fff;font-size:13px;font-weight:700;padding:0 18px;border-radius:20px}
+.m-search-hero button{border:0;background:var(--mgrad);color:#fff;font-size:13px;font-weight:700;padding:0 18px;border-radius:14px}
 .m-rgroup{padding:14px 16px 0}
 .m-rgroup .rg-head{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
 .m-rgroup .rg-head b{font-size:14px;color:var(--mtext)}
@@ -466,3 +467,9 @@ mark{background:rgba(245,154,44,.3);color:var(--mamber);padding:0 2px;border-rad
 .m-404{text-align:center;padding:60px 16px 40px}
 .m-404 .code{font-family:var(--mmono);font-size:52px;font-weight:800;background:var(--mgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .m-404 p{font-size:13px;color:var(--mmuted);margin:10px 0 18px}
+/* 键盘可达性:可见焦点环 */
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--mblue);outline-offset:2px;
+}
+/* 金额/型号数字等宽对齐 */
+.m-price,.big-price,.sw-price,.lg-price,.m-table,.stat-pill b,.pay-card .no{font-variant-numeric:tabular-nums}
