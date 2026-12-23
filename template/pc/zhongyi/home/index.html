@@ -8,7 +8,10 @@
 {/category}
 
 <!-- ① Hero(PG-PC-01):居中式 + 3 枚漂浮光斑 + 玻璃胶囊 CTA -->
-<section class="zy-hero">
+<section class="zy-hero" data-fs="0">
+    <span class="zy-hero-tint zy-tint-0"></span>
+    <span class="zy-hero-tint zy-tint-1"></span>
+    <span class="zy-hero-tint zy-tint-2"></span>
     <span class="zy-orb zy-orb-1"></span>
     <span class="zy-orb zy-orb-2"></span>
     <span class="zy-orb zy-orb-3"></span>
@@ -51,13 +54,19 @@
         var el = document.getElementById('zy-hero-swiper');
         if (!el || typeof Swiper === 'undefined') { return; }
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var hero = el.closest('.zy-hero');
         new Swiper(el, {
             effect: 'fade',
             fadeEffect: { crossFade: true },
             loop: true,
             speed: 700,
             autoplay: reduced ? false : { delay: 5200, disableOnInteraction: false },
-            pagination: { el: el.querySelector('.swiper-pagination'), clickable: true }
+            pagination: { el: el.querySelector('.swiper-pagination'), clickable: true },
+            on: {
+                slideChange: function () {
+                    if (hero) { hero.setAttribute('data-fs', String((this.realIndex % 3 + 3) % 3)); }
+                }
+            }
         });
     });
     </script>
