@@ -75,9 +75,11 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
   box-shadow:0 2px 8px rgba(28,48,85,.04);
 }
 .m-nav a.on{background:var(--mgrad);color:#fff;font-weight:700;border-color:transparent;box-shadow:0 5px 14px rgba(47,111,232,.3)}
-/* 面包屑 */
-.m-crumb{font-size:12px;color:var(--mdim);padding:12px 16px 0}
+/* 面包屑:自拼结构(首页/父栏目/当前页),间隔用 .sep margin 控制,当前页为纯文本 */
+.m-crumb{font-size:12px;color:var(--mdim);padding:12px 16px 10px;display:flex;align-items:center;flex-wrap:wrap;row-gap:4px}
 .m-crumb a{color:var(--mdim)}
+.m-crumb .sep{margin:0 7px;color:var(--mdim);opacity:.55;font-family:var(--mmono)}
+.m-crumb b{color:var(--mmuted);font-weight:600}
 /* ---------- 首页 Hero ---------- */
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(3deg)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}

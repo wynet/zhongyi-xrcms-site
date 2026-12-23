@@ -1,7 +1,7 @@
 {template "header.html"}
 
 <!-- 寄样/报价表单（移动端，逻辑与 PC 版一致） -->
-<div class="m-crumb"><a href="{WEB_DIR}">首页</a> / {if $form_type == 'sample'}申请寄样{else}申请报价{/if}</div>
+<div class="m-crumb"><a href="{WEB_DIR}">首页</a><span class="sep">/</span><b>{if $form_type == 'sample'}申请寄样{else}申请报价{/if}</b></div>
 
 <div class="m-form" style="margin-top:4px;">
     <h2 style="font-size:17px;color:var(--mtext);margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--mline);">

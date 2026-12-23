@@ -1,9 +1,6 @@
 {template "header.html"}
 
-<div class="m-crumb">
-    <a href="{WEB_DIR}">首页</a>
-    {dr_catpos($catid, '', true, ' <span>/</span> <a href="[url]">[name]</a>')}
-</div>
+<div class="m-crumb"><a href="{WEB_DIR}">首页</a>{if isset($cat) && $cat && $cat.pid}{category module=share pid=0 return=bc}{if $bc.id == $cat.pid}<span class="sep">/</span><a href="{$bc.url}">{$bc.name}</a>{/if}{/category}{/if}{if isset($cat) && $cat}<span class="sep">/</span><b>{$cat.name}</b>{/if}</div>
 
 {php $zy_pg = (isset($cat['dirname']) ? $cat['dirname'] : (isset($cat['filename']) ? $cat['filename'] : '')); $zy_cert_url = ''; $zy_faq_url = ''; $zy_fdl_url = '';}
 {category module=share pid=0 return=pg0}

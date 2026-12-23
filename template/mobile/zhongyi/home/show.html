@@ -3,10 +3,7 @@
 {if MOD_DIR == 'product'}
 <!-- 产品详情 PG-WAP-03:宽幅图 + 浮层信息卡 + 吸底 CTA -->
 {php $zy_no_tabbar = 1;}
-<div class="m-crumb">
-    <a href="{WEB_DIR}">首页</a>
-    {dr_catpos($catid, '', true, ' <span>/</span> <a href="[url]">[name]</a>')}
-</div>
+<div class="m-crumb"><a href="{WEB_DIR}">首页</a>{if isset($cat) && $cat && $cat.pid}{category module=share pid=0 return=bc}{if $bc.id == $cat.pid}<span class="sep">/</span><a href="{$bc.url}">{$bc.name}</a>{/if}{/category}{/if}{if isset($cat) && $cat}<span class="sep">/</span><b>{$cat.name}</b>{/if}</div>
 
 <div class="d-banner">
     {php $zy_dimg = $thumb ? dr_thumb($thumb, 750, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($id) % 11) + 1) . '.jpg'; }
@@ -266,10 +263,7 @@
 
 {else}
 <!-- 文章详情(news:FAQ / 资料下载 / 资讯) -->
-<div class="m-crumb">
-    <a href="{WEB_DIR}">首页</a>
-    {dr_catpos($catid, '', true, ' <span>/</span> <a href="[url]">[name]</a>')}
-</div>
+<div class="m-crumb"><a href="{WEB_DIR}">首页</a>{if isset($cat) && $cat && $cat.pid}{category module=share pid=0 return=bc}{if $bc.id == $cat.pid}<span class="sep">/</span><a href="{$bc.url}">{$bc.name}</a>{/if}{/category}{/if}{if isset($cat) && $cat}<span class="sep">/</span><b>{$cat.name}</b>{/if}</div>
 <div class="m-page-hero">
     <h2>{$title}</h2>
     <span class="en">ARTICLE</span>
