@@ -36,7 +36,7 @@
     {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
     <div class="big-card" data-pay="{if $t.payable}1{else}0{/if}" data-form="{$t.form}">
         {if $t.payable}<span class="flag fp">可直购 · 示例价</span>{else}<span class="flag fp">仅询价 · 特调定制</span>{/if}
-        <a class="big-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+        <a class="big-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" loading="lazy" /></a>
         <div class="big-body">
             {if $zy_model}<span class="big-model">{$zy_model}</span>{/if}
             <h5><a href="{$t.url}" style="color:var(--mtext);">{$t.title}</a></h5>
@@ -176,7 +176,7 @@
 <div style="padding-top:12px">
     {module catid=$catid order=updatetime page=1}
     <div class="article-card">
-        {if $t.thumb}<a class="thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 640, 360)}" alt="{$t.title}" /></a>{/if}
+        {if $t.thumb}<a class="thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 640, 360)}" alt="{$t.title}" loading="lazy" /></a>{/if}
         <div class="txt">
             <h4><a href="{$t.url}">{$t.title}</a></h4>
             <div class="desc">{if $t.description}{dr_strcut($t.description, 90)}{else}{dr_strcut(dr_clearhtml($t['content']), 90)}{/if}</div>
@@ -200,7 +200,7 @@
 <div style="padding-top:12px">
     {module catid=$catid order=updatetime page=1}
     <div class="article-card">
-        {if $t.thumb}<a class="thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 640, 360)}" alt="{$t.title}" /></a>{/if}
+        {if $t.thumb}<a class="thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 640, 360)}" alt="{$t.title}" loading="lazy" /></a>{/if}
         <div class="txt">
             <h4><a href="{$t.url}">{$t.title}</a></h4>
             <div class="desc">{dr_strcut($t.description, 80)}</div>

@@ -39,7 +39,7 @@
 {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $t['title']) : $t['title']; $zy_tt = (string)$keyword != '' ? str_replace((string)$keyword, '<mark>' . $keyword . '</mark>', htmlspecialchars($zy_ntitle, ENT_QUOTES)) : htmlspecialchars($zy_ntitle, ENT_QUOTES); $zy_dd0 = (string)$t['description'] != '' ? $t['description'] : '环保型配方,支持特调定制与免费寄样验证。'; $zy_dd = (string)$keyword != '' ? str_replace((string)$keyword, '<mark>' . $keyword . '</mark>', htmlspecialchars($zy_dd0, ENT_QUOTES)) : htmlspecialchars($zy_dd0, ENT_QUOTES); $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
 <div class="big-card">
     {if $t.payable}<span class="flag fp">可直购</span>{else}<span class="flag fn">仅询价</span>{/if}
-    <a class="big-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+    <a class="big-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" loading="lazy" /></a>
     <div class="big-body">
         {if $zy_model}<span class="big-model">{$zy_model}</span>{/if}
         <h5><a href="{$t.url}" style="color:var(--mtext);">{$zy_tt}</a></h5>

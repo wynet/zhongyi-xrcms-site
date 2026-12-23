@@ -132,7 +132,7 @@
     {php $zy_rimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
     <div class="sw-card">
         {if $t.payable}<span class="flag fp">可直购</span>{else}<span class="flag fn">仅询价</span>{/if}
-        <a class="sw-thumb" href="{$t.url}"><img src="{$zy_rimg}" alt="{$t.title}" /></a>
+        <a class="sw-thumb" href="{$t.url}"><img src="{$zy_rimg}" alt="{$t.title}" loading="lazy" /></a>
         <div class="sw-body">
             <h5><a href="{$t.url}" style="color:var(--mtext);">{$t.title}</a></h5>
             <div class="sw-foot">

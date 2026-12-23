@@ -37,6 +37,23 @@ document.addEventListener('click', function (e) {
     if (!row || e.target.tagName === 'A' || (e.target.parentNode && e.target.parentNode.tagName === 'A')) { return; }
     row.classList.toggle('open');
 });
+// 卡片滚动进场:渐入 + 同屏错峰(尊重系统减弱动效设置)
+(function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) { return; }
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    var sel = '.big-card,.article-card,.dl-row,.cert-card,.sw-card,.rail-card,.stat-pill,.faq-acc,.m-card,.m-form,.pay-card,.m-content';
+    document.querySelectorAll(sel).forEach(function (el, i) {
+        if (el.classList.contains('m-rise')) { return; }
+        el.classList.add('m-rise');
+        el.style.transitionDelay = Math.min((i % 6) * 60, 300) + 'ms';
+        io.observe(el);
+    });
+})();
 </script>
 </body>
 </html>

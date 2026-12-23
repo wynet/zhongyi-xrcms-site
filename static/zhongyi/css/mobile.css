@@ -71,7 +71,7 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
 .m-nav a{
   flex-shrink:0;font-size:12.5px;color:var(--mmuted);
   border:1px solid var(--mline);background:rgba(255,255,255,.75);
-  padding:6px 14px;border-radius:16px;
+  padding:7px 15px;border-radius:17px;
   box-shadow:0 2px 8px rgba(28,48,85,.04);
 }
 .m-nav a.on{background:var(--mgrad);color:#fff;font-weight:700;border-color:transparent;box-shadow:0 5px 14px rgba(47,111,232,.3)}
@@ -116,24 +116,24 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
 .m-sec h3::before{content:'';width:5px;height:15px;background:var(--mgrad);border-radius:3px;align-self:center;flex-shrink:0}
 .m-sec h3 .en{font-family:var(--mmono);font-size:9px;color:var(--mcyan);letter-spacing:1px;font-weight:400}
 .m-sec h3 a{margin-left:auto;font-size:11px;color:var(--mblue);font-weight:400;font-family:var(--mmono);flex-shrink:0}
-/* 三大类:横向滑轨玻璃卡 */
-.rail{display:flex;gap:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+/* 三大类:横向滑轨玻璃卡(带吸附) */
+.rail{display:flex;gap:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:16px}
 .rail::-webkit-scrollbar{display:none}
 .rail-card{
   min-width:104px;flex:1;border:1px solid var(--mline);border-radius:16px;padding:12px 10px;
-  text-align:center;background:rgba(255,255,255,.85);box-shadow:var(--mglow);
+  text-align:center;background:rgba(255,255,255,.85);box-shadow:var(--mglow);scroll-snap-align:start;
 }
 .rail-card .rn{font-family:var(--mmono);font-size:10px;color:var(--mcyan);letter-spacing:1px;display:block}
 .rail-card b{display:block;font-size:13px;color:var(--mtext);margin-top:6px;line-height:1.4}
 .rail-card small{display:block;font-size:10px;color:var(--mdim);margin-top:4px;font-family:var(--mmono)}
 .rail-card .rimg{height:46px;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(180deg,#f5f7fa,#e7ebf1);margin-bottom:8px}
 .rail-card .rimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%}
-/* 热门产品:横向滑动大卡 */
-.swipe{display:flex;gap:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+/* 热门产品:横向滑动大卡(带吸附) */
+.swipe{display:flex;gap:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:16px}
 .swipe::-webkit-scrollbar{display:none}
 .sw-card{
   min-width:150px;width:150px;border:1px solid var(--mline);border-radius:18px;overflow:hidden;
-  background:rgba(255,255,255,.9);box-shadow:var(--mglow);position:relative;flex-shrink:0;
+  background:rgba(255,255,255,.9);box-shadow:var(--mglow);position:relative;flex-shrink:0;scroll-snap-align:start;
 }
 .sw-thumb{height:82px;background:linear-gradient(180deg,#f5f7fa,#e7ebf1);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .sw-thumb img,.big-thumb img,.d-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
@@ -162,7 +162,8 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
 .faq-row .qt{font-size:13px;font-weight:600;color:var(--mtext)}
 .faq-row .qt a{color:var(--mtext)}
 .faq-row .qa{font-size:11px;color:var(--mmuted);margin-top:5px;line-height:1.7;display:none}
-.faq-row.open .qa{display:block}
+.faq-row.open .qa{display:block;animation:faqIn .3s ease both}
+@keyframes faqIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 /* 加减号:纯 CSS 伪元素(不用全角＋字符,防字体缺字形) */
 .faq-row .ar{position:relative;width:14px;height:14px;flex-shrink:0;align-self:center}
 .faq-row .ar::before,.faq-row .ar::after{
@@ -256,7 +257,15 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
   padding:30px 16px;margin:0 16px 12px;line-height:1.8;
 }
 .m-pager{font-size:12px;text-align:center;color:var(--mmuted);padding:6px 16px 10px}
-.m-pager a{color:var(--mblue);margin:0 3px}
+.m-pager a{display:inline-block;color:var(--mblue);margin:2px 3px;background:rgba(255,255,255,.9);border:1px solid var(--mline);border-radius:12px;padding:5px 12px}
+.m-pager b,.m-pager strong{display:inline-block;margin:2px 3px;background:var(--mgrad);color:#fff;border-radius:12px;padding:5px 12px;font-weight:700}
+/* 进场动效(footer JS 配合 IntersectionObserver) */
+.m-rise{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.m-rise.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.m-rise{opacity:1;transform:none;transition:none}}
+/* 按压反馈 */
+.m-btn:active,.m-submit:active,.b-buy:active,.b-inq:active,.sw-act:active,.dl-btn:active,.m-hotline:active,.m-searchbar button:active{transform:scale(.96);opacity:.92;transition:transform .12s ease}
+.big-card:active,.sw-card:active,.rail-card:active,.article-card:active,.dl-row:active,.cert-card:active{transform:scale(.985);transition:transform .15s ease}
 /* ---------- 详情页 ---------- */
 .d-banner{position:relative;height:190px;overflow:hidden;background:linear-gradient(180deg,#f5f7fa,#e7ebf1)}
 .d-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}

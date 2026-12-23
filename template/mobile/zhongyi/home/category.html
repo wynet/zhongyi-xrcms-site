@@ -22,7 +22,7 @@
     {php $zy_pimg = $sp['thumb'] ? dr_thumb($sp['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
     <div class="big-card">
         {if $sp.payable}<span class="flag fp">可直购</span>{else}<span class="flag fn">仅询价</span>{/if}
-        <a class="big-thumb" href="{$sp.url}"><img src="{$zy_pimg}" alt="{$sp.title}" /></a>
+        <a class="big-thumb" href="{$sp.url}"><img src="{$zy_pimg}" alt="{$sp.title}" loading="lazy" /></a>
         <div class="big-body">
             <h5><a href="{$sp.url}" style="color:var(--mtext);">{$sp.title}</a></h5>
             <div class="big-scene">{dr_strcut($sp.description, 60)}</div>
@@ -53,7 +53,7 @@
     </div>
     {module catid=$c.id order=updatetime num=3}
     <div class="article-card">
-        {if $t.thumb}<a class="thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 640, 360)}" alt="{$t.title}" /></a>{/if}
+        {if $t.thumb}<a class="thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 640, 360)}" alt="{$t.title}" loading="lazy" /></a>{/if}
         <div class="txt">
             <h4><a href="{$t.url}">{$t.title}</a></h4>
             <div class="desc">{dr_strcut($t.description, 80)}</div>
