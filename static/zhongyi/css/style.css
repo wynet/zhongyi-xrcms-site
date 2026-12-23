@@ -179,6 +179,7 @@ input,textarea,select{font-family:inherit}
 .zy-copyright a:hover{color:#fff}
 /* ===== 4. 首页 ①Hero(居中式 + 光斑 + 玻璃胶囊) ===== */
 .zy-hero{position:relative;text-align:center;padding:90px 0 80px;overflow:hidden;
+  overflow:clip visible;
   background:
     radial-gradient(700px 360px at 50% -10%, rgba(43,108,184,.18), transparent 62%),
     radial-gradient(520px 300px at 12% 100%, rgba(16,179,212,.14), transparent 60%),
@@ -732,7 +733,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .zy-hero[data-fs="1"] .zy-orb{filter:hue-rotate(28deg) saturate(1.15)}
 .zy-hero[data-fs="2"] .zy-orb{filter:hue-rotate(-52deg) saturate(1.2)}
 /* Hero 幻灯左右分区:文字左、玻璃图卡右,整帧渐隐切换 */
-.zy-hero .swiper-slide{text-align:left}
+.zy-hero .zy-hero-swiper{height:400px}
+.zy-hero .swiper-wrapper{height:100% !important;align-items:center}
+.zy-hero .swiper-slide{text-align:left;height:100% !important;display:flex !important;align-items:center}
 .zy-hero-flex{display:flex;align-items:center;gap:42px}
 .zy-hero-txt{flex:1;min-width:0}
 .zy-hero-fig{
@@ -743,3 +746,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .zy-hero-fig img{display:block;width:100%;height:300px;object-fit:cover}
 .zy-hero-fig::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,108,184,0) 60%,rgba(18,58,109,.18) 100%)}
 @media (max-width:768px){.zy-hero-fig{display:none}.zy-hero .swiper-slide{text-align:center}}
+@media (max-width:1240px){
+  .zy-hero .zy-hero-swiper{height:460px}
+  .zy-hero .zy-slide-h1{font-size:34px}
+}
