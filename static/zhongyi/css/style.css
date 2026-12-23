@@ -182,7 +182,6 @@ input,textarea,select{font-family:inherit}
   overflow:clip visible;
   background:
     radial-gradient(700px 360px at 50% -10%, rgba(43,108,184,.18), transparent 62%),
-    radial-gradient(520px 300px at 12% 100%, rgba(16,179,212,.14), transparent 60%),
     linear-gradient(180deg,#fdfeff,#edf4fd)}
 /* 网格纹理已移除:窄视口下遮罩边界切割内容区,观感像脏补丁 */
 .zy-hero>*{position:relative}
