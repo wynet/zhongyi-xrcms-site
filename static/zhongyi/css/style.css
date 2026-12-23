@@ -199,7 +199,7 @@ input,textarea,select{font-family:inherit}
 .zy-hero-search input{flex:1;border:0;padding:13px 22px;font-size:15px;outline:none;background:transparent;color:var(--zy-text)}
 .zy-hero-search input::placeholder{color:#8fa3c0}
 .zy-hero-search button{background:var(--zy-grad);border:0;color:#fff;font-size:15px;font-weight:700;padding:0 34px;border-radius:14px;cursor:pointer;box-shadow:var(--zy-glow-b)}
-.zy-cta-pills{display:flex;justify-content:center;gap:14px;margin-top:28px;flex-wrap:wrap}
+.zy-cta-pills{display:flex !important;justify-content:center;gap:14px;margin-top:28px;flex-wrap:wrap;visibility:visible !important;opacity:1 !important}
 .zy-pill{display:flex;align-items:center;gap:12px;padding:13px 26px;border-radius:16px;font-size:14px;cursor:pointer;border:1px solid var(--zy-line);background:rgba(255,255,255,.85);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(43,108,184,.1);transition:transform .2s,box-shadow .2s}
 .zy-pill:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(43,108,184,.2)}
 .zy-pill .n{width:26px;height:26px;border-radius:50%;background:var(--zy-grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--zy-mono);font-size:11px;font-weight:700}
@@ -208,7 +208,7 @@ input,textarea,select{font-family:inherit}
 .zy-pill i{font-style:normal;color:#8fa3c0;font-size:12px;transition:transform .2s}
 .zy-pill:hover i{transform:translateX(4px)}
 .zy-pill.hot:hover{box-shadow:0 16px 36px rgba(232,150,15,.28)}
-.zy-hero-tags{margin-top:18px;font-size:12px;color:var(--zy-muted)}
+.zy-hero-tags{margin-top:18px;font-size:12px;color:var(--zy-muted);visibility:visible !important;opacity:1 !important;display:block !important}
 .zy-hero-tags span{border:1px solid var(--zy-line);background:rgba(255,255,255,.7);padding:5px 14px;border-radius:12px;margin:0 4px;cursor:pointer}
 .zy-hero-tags span:hover{color:var(--zy-primary);border-color:rgba(43,108,184,.4)}
 @media (prefers-reduced-motion:no-preference){
