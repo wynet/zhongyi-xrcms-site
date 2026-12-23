@@ -71,10 +71,10 @@
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var hero = el.closest('.zy-hero');
         new Swiper(el, {
-            effect: 'fade',
-            fadeEffect: { crossFade: true },
             loop: true,
             speed: 700,
+            observer: true,
+            observeParents: true,
             autoplay: reduced ? false : { delay: 5200, disableOnInteraction: false },
             pagination: { el: el.querySelector('.swiper-pagination'), clickable: true },
             on: {

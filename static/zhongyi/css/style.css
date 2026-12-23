@@ -134,6 +134,10 @@ input,textarea,select{font-family:inherit}
   .zy-rise:nth-child(4){animation-delay:.24s}.zy-rise:nth-child(5){animation-delay:.32s}
   @keyframes zyRise{to{opacity:1;transform:none}}
 }
+/* 减弱动效环境下强制可见(防 opacity:0 滞留) */
+@media (prefers-reduced-motion:reduce){
+  .zy-rise{opacity:1;transform:none}
+}
 /* ===== 2. 顶条 + 页头(对应 pc-c topbar/header) ===== */
 .zy-topbar{background:rgba(255,255,255,.5);color:var(--zy-muted);font-size:12px;padding:9px 0;border-bottom:1px solid var(--zy-line)}
 .zy-topbar-inner{display:flex;justify-content:space-between;align-items:center}
