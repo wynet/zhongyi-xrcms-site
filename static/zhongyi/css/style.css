@@ -52,9 +52,9 @@ body{
   font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
   color:var(--zy-text);font-size:14px;line-height:1.6;
   background:
-    radial-gradient(820px 420px at 86% -4%, rgba(43,108,184,.14), transparent 62%),
-    radial-gradient(640px 360px at -6% 42%, rgba(16,179,212,.13), transparent 60%),
-    radial-gradient(700px 380px at 60% 108%, rgba(43,108,184,.10), transparent 62%),
+    radial-gradient(820px 420px at 86% -4%, rgba(43,108,184,.07), transparent 75%),
+    radial-gradient(640px 360px at -6% 42%, rgba(16,179,212,.06), transparent 75%),
+    radial-gradient(700px 380px at 60% 108%, rgba(43,108,184,.05), transparent 75%),
     linear-gradient(170deg,#f3f8ff,#e9f1fb 55%,#eef5fd);
   background-repeat:no-repeat;
   background-attachment:fixed;
