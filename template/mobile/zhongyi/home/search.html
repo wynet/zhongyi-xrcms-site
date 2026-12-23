@@ -1,36 +1,111 @@
 {template "header.html"}
 
-<div class="m-field" style="margin-bottom:14px;">
-    <div style="display:flex;">
-        <input type="text" id="search_keyword" name="keyword" value="{htmlspecialchars($keyword, ENT_QUOTES)}" placeholder="输入产品名 / 型号 / 问题" style="flex:1;border:1px solid #e5e9ef;border-radius:6px 0 0 6px;padding:10px 12px;" onkeypress="if(event.keyCode==13){dr_module_search('search_keyword');return false;}" />
-        <button type="button" onclick="dr_module_search('search_keyword')" style="border:0;background:#1a4f9c;color:#fff;padding:0 18px;border-radius:0 6px 6px 0;">搜索</button>
-    </div>
+<!-- 搜索结果(PG-PC-04 平移):居中大搜索框 + 分类型分组(产品/FAQ/资料)+ 关键词高亮 -->
+{php $zy_mkw = htmlspecialchars((string)$keyword, ENT_QUOTES); $zy_faq_n = 0; $zy_dl_n = 0;}
+{module module=news catid=214 num=50 return=fqc}
+{php $zy_faq_n += ((string)$keyword != '' && (strpos((string)$fqc['title'], (string)$keyword) !== false || strpos((string)$fqc['description'], (string)$keyword) !== false || strpos(dr_clearhtml((string)$fqc['content']), (string)$keyword) !== false)) ? 1 : 0;}
+{/module}
+{module module=news catid=215 num=50 return=fdc}
+{php $zy_dl_n += ((string)$keyword != '' && (strpos((string)$fdc['title'], (string)$keyword) !== false || strpos((string)$fdc['description'], (string)$keyword) !== false)) ? 1 : 0;}
+{/module}
+
+<div class="m-search-hero">
+    <h2>产品搜索</h2>
+    <span class="en">SEARCH</span>
+    <form onsubmit="return false;">
+        <input type="text" id="zy-sk" value="{$zy_mkw}" placeholder="输入产品名 / 型号 / 问题" />
+        <button type="button" onclick="zy_sgo()">搜索</button>
+    </form>
     <script>
-        function dr_module_search(name) {
-            var url = "/index.php?s=api&c=api&m=search&dir={MOD_DIR}&{php if (isset($params['keyword'])) unset($params['keyword']); echo $params ? http_build_query($params): '';}";
-            var value = $("#" + name).val();
-            if (value) {
-                location.href = url + "&keyword=" + encodeURIComponent(value);
-            }
+        function zy_sgo() {
+            var v = document.getElementById('zy-sk').value.trim();
+            if (v) { location.href = '{SITE_URL}index.php?s=product&c=search&keyword=' + encodeURIComponent(v); }
             return false;
         }
     </script>
 </div>
 
+{if (string)$keyword != ''}
+<div class="m-crumb">找到 <b>{$sototal + $zy_faq_n + $zy_dl_n}</b> 条与「{$zy_mkw}」相关的结果(产品 {$sototal} · FAQ {$zy_faq_n} · 资料 {$zy_dl_n})</div>
+{else}
+<div class="m-crumb">请输入关键词,搜索产品、常见问题与资料</div>
+{/if}
+
+{if $sototal}
+<div class="m-sec" style="padding-top:10px">
+    <h3>产品 <span class="en">×{$sototal}</span></h3>
+</div>
 {search module=MOD_DIR id=$searchid total=$sototal order=$params.order catid=$catid page=1 pagesize=12 urlrule=$urlrule}
-<div class="m-card">
-    <h3 style="margin:0 0 4px;font-size:15px;"><a href="{$t.url}" style="color:#17325c;">{$t.title}</a></h3>
-    <p style="margin:0 0 6px;font-size:12px;color:#6b7a90;">{dr_strcut($t.description, 90)}</p>
-    <span style="font-size:11px;color:#99a7ba;">{$t.updatetime}</span>
+{php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $t['title']) : $t['title']; $zy_tt = (string)$keyword != '' ? str_replace((string)$keyword, '<mark>' . $keyword . '</mark>', htmlspecialchars($zy_ntitle, ENT_QUOTES)) : htmlspecialchars($zy_ntitle, ENT_QUOTES); $zy_dd0 = (string)$t['description'] != '' ? $t['description'] : '环保型配方,支持特调定制与免费寄样验证。'; $zy_dd = (string)$keyword != '' ? str_replace((string)$keyword, '<mark>' . $keyword . '</mark>', htmlspecialchars($zy_dd0, ENT_QUOTES)) : htmlspecialchars($zy_dd0, ENT_QUOTES); $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+<div class="big-card">
+    {if $t.payable}<span class="flag fp">可直购</span>{else}<span class="flag fn">仅询价</span>{/if}
+    <a class="big-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+    <div class="big-body">
+        {if $zy_model}<span class="big-model">{$zy_model}</span>{/if}
+        <h5><a href="{$t.url}" style="color:var(--mtext);">{$zy_tt}</a></h5>
+        <div class="big-scene">{$zy_dd}</div>
+        <div class="big-foot">
+            {if $t.payable}
+            <span class="big-price">¥{floatval($t.price)}<small> 起</small></span>
+            <span class="big-act">
+                <a class="b-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                <a class="b-buy" href="{$t.url}">购买 ⟶</a>
+            </span>
+            {else}
+            <span class="big-price" style="color:var(--mdim);font-size:12px;">热线询价</span>
+            <span class="big-act">
+                <a class="b-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                <a class="b-buy" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($t.title)}&from={urlencode($t.url)}">申请寄样 ⟶</a>
+            </span>
+            {/if}
+        </div>
+    </div>
 </div>
 {/search}
-{if $sototal == 0}
-<div class="m-card" style="text-align:center;color:#6b7a90;padding:26px 16px;">
-    <p>未找到与「{htmlspecialchars($keyword, ENT_QUOTES)}」相关的内容</p>
-    <p style="font-size:13px;">您可以换一个关键词，或直接申请报价让业务人员为您推荐</p>
-    <a class="m-btn m-btn-main" href="/index.php?s=zybiz&c=lead&m=index&type=quote">申请报价</a>
+{if $pages}<div class="m-pager">{$pages}</div>{/if}
+{/if}
+
+{if (string)$keyword != '' && $zy_faq_n}
+<div class="m-sec" style="padding-top:4px">
+    <h3>常见问题 FAQ <span class="en">×{$zy_faq_n}</span></h3>
+    <div class="faq-acc">
+        {module module=news catid=214 num=50}
+        {php $zy_hit = (string)$keyword != '' && (strpos((string)$t['title'], (string)$keyword) !== false || strpos((string)$t['description'], (string)$keyword) !== false || strpos(dr_clearhtml((string)$t['content']), (string)$keyword) !== false);}
+        {if $zy_hit}
+        {php $zy_fq_open = 'open';}
+        <div class="faq-row {$zy_fq_open}"><span class="qn">Q</span><div class="faq-c"><div class="qt"><a href="{$t.url}">{str_replace((string)$keyword, '<mark>' . $keyword . '</mark>', htmlspecialchars($t['title'], ENT_QUOTES))}</a></div><div class="qa">{if $t.description}{dr_strcut($t.description, 110)}{else}{dr_strcut(dr_clearhtml((string)$t['content']), 110)}{/if}</div></div><span class="ar"></span></div>
+        {/if}
+        {/module}
+    </div>
 </div>
 {/if}
-<div style="font-size:13px;text-align:center;color:#6b7a90;padding:8px 0;">{$pages}</div>
+
+{if (string)$keyword != '' && $zy_dl_n}
+<div class="m-sec" style="padding-top:4px">
+    <h3>资料下载 <span class="en">×{$zy_dl_n}</span></h3>
+</div>
+{module module=news catid=215 num=50}
+{php $zy_hit2 = (string)$keyword != '' && (strpos((string)$t['title'], (string)$keyword) !== false || strpos((string)$t['description'], (string)$keyword) !== false);}
+{if $zy_hit2}
+{php $zy_tt2 = str_replace((string)$keyword, '<mark>' . $keyword . '</mark>', htmlspecialchars((string)$t['title'], ENT_QUOTES)); $zy_dd2 = str_replace((string)$keyword, '<mark>' . $keyword . '</mark>', htmlspecialchars((string)$t['description'], ENT_QUOTES));}
+<div class="dl-row" style="margin-top:0;">
+    <span class="ic">{php echo strtoupper(pathinfo(trim($t['sds_file']), PATHINFO_EXTENSION) ?: 'PDF');}</span>
+    <div class="info">
+        <h5><a href="{$t.url}" style="color:var(--mtext);">{$zy_tt2}</a></h5>
+        <p>{if $zy_dd2}{$zy_dd2} · {/if}{$t.updatetime}</p>
+    </div>
+    <a class="dl-btn" href="{$t.url}">查看详情 ⟶</a>
+</div>
+{/if}
+{/module}
+{/if}
+
+{if (string)$keyword != '' && !$sototal && !$zy_faq_n && !$zy_dl_n}
+<div class="m-empty" style="margin-top:14px;">
+    <p>未找到与「{$zy_mkw}」相关的内容</p>
+    <p style="font-size:12px;color:var(--mdim);">您可以换一个关键词,或直接联系我们的业务人员为您推荐合适的产品</p>
+    <a class="m-btn m-btn-main" style="margin:12px auto 0;max-width:220px;" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote">申请报价</a>
+</div>
+{/if}
 
 {template "footer.html"}

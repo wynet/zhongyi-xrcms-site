@@ -1,16 +1,42 @@
-</div>
+<!-- 页脚信息 -->
 <footer class="m-foot">
-    <div>
-        {date('Y')} &copy; {SITE_NAME}
-        {if SITE_ICP} · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{SITE_ICP}</a>{else} · 粤ICP备XXXXXXXX号(待客户提供){/if}
-    </div>
-    <div style="margin-top:6px;">
-        <a href="{dr_url('zybiz/order/query')}" style="margin-right:10px;">订单查询</a>
+    <div>{$zy_company}</div>
+    <div style="margin-top:4px;">热线 <a href="tel:{$zy_tel}" style="color:var(--mblue);font-weight:700;">{$zy_tel}</a>({$zy_time}) · {$zy_addr}</div>
+    <div class="flinks">
         {category module=share pid=0 return=fcat}
         <a href="{$fcat.url}">{$fcat.name}</a>
         {/category}
+        <a href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample">申请寄样</a>
+        <a href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote">获取报价</a>
+        <a href="{SITE_URL}index.php?s=zybiz&c=order&m=query">订单查询</a>
+    </div>
+    <div class="fcopy">
+        © {date('Y')} {SITE_NAME} 版权所有 · {if SITE_ICP}<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{SITE_ICP}</a>{else}粤ICP备XXXXXXXX号(待客户提供){/if}
     </div>
     {SITE_TONGJI}
 </footer>
+{if !isset($zy_no_tabbar) || !$zy_no_tabbar}
+<!-- 底部 Tabbar(产品详情页由 $zy_no_tabbar 关闭,让位吸底 CTA) -->
+<nav class="m-tabbar">
+    <a class="m-tab {if $indexc}on{/if}" href="{WEB_DIR}"><span class="ic">⌂</span>首页</a>
+    {php $zy_tab_prod = '/'; $zy_tab_faq = ''; $zy_tab_ct = '';}
+    {category module=share pid=0 return=tabc}
+    {if $tabc.id == 213}{php $zy_tab_prod = $tabc['url'];}{/if}
+    {if $tabc.id == 214}{php $zy_tab_faq = $tabc['url'];}{/if}
+    {if $tabc.id == 216}{php $zy_tab_ct = $tabc['url'];}{/if}
+    {/category}
+    <a class="m-tab {if MOD_DIR == 'product' && $catid}on{/if}" href="{$zy_tab_prod}"><span class="ic">▦</span>产品</a>
+    <a class="m-tab {if $catid == 214}on{/if}" href="{$zy_tab_faq}"><span class="ic">?</span>FAQ</a>
+    <a class="m-tab {if $catid == 216}on{/if}" href="{$zy_tab_ct}"><span class="ic">✆</span>联系</a>
+</nav>
+{/if}
+<script>
+// FAQ 手风琴:点击行切换展开,点击行内链接不拦截
+document.addEventListener('click', function (e) {
+    var row = e.target.closest ? e.target.closest('.faq-row') : null;
+    if (!row || e.target.tagName === 'A' || (e.target.parentNode && e.target.parentNode.tagName === 'A')) { return; }
+    row.classList.toggle('open');
+});
+</script>
 </body>
 </html>

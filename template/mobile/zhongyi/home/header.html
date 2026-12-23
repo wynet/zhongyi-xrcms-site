@@ -2,95 +2,50 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
+{php $zy_tel = dr_site_value('phone'); $zy_tel = $zy_tel ? $zy_tel : '0755-84067419'; $zy_time = dr_site_value('worktime'); $zy_time = $zy_time ? $zy_time : '9:00–19:00'; $zy_addr = dr_site_value('addr'); $zy_addr = $zy_addr ? $zy_addr : '广东省深圳市'; $zy_company = dr_site_value('company'); $zy_company = $zy_company ? $zy_company : '深圳市中亿泰昌科技有限公司'; $zy_h1 = dr_site_value('hero_num_1'); $zy_h1 = $zy_h1 ? $zy_h1 : '2013'; $zy_h2 = dr_site_value('hero_num_2'); $zy_h2 = $zy_h2 ? $zy_h2 : '300+'; $zy_h3 = dr_site_value('hero_num_3'); $zy_h3 = $zy_h3 ? $zy_h3 : '5+'; $zy_h4 = dr_site_value('hero_num_4'); $zy_h4 = $zy_h4 ? $zy_h4 : '6+';}
 <title>{$meta_title}</title>
 <meta name="keywords" content="{$meta_keywords}" />
 <meta name="description" content="{$meta_description}" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
 <meta name="renderer" content="webkit" />
+<link rel="stylesheet" href="{HOME_THEME_PATH}css/mobile.css?v=20261223a" />
 <script type="text/javascript">var is_mobile_cms = '{IS_MOBILE}'; var web_dir = '{WEB_DIR}';</script>
 <script src="{LANG_PATH}lang.js" type="text/javascript"></script>
 <script src="{THEME_PATH}assets/global/plugins/jquery.min.js" type="text/javascript"></script>
 <script src="{THEME_PATH}assets/js/cms.js" type="text/javascript"></script>
 {if $canonical_url}<link rel="canonical" href="{$canonical_url}" />{/if}
-<style>
-:root { --zy-blue:#1a4f9c; --zy-deep:#17325c; --zy-line:#e5e9ef; --zy-gray:#6b7a90; --zy-red:#d4380d; }
-* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#f5f7fa; color:#3c4a5f; font-size:15px; line-height:1.6; }
-a { color:var(--zy-blue); text-decoration:none; }
-img { max-width:100%; }
-input,textarea,select,button { font-family:inherit; font-size:15px; }
-.m-head { background:#fff; padding:12px 14px 0; box-shadow:0 1px 4px rgba(23,50,92,.06); position:sticky; top:0; z-index:99; }
-.m-head-top { display:flex; align-items:center; justify-content:space-between; padding-bottom:10px; }
-.m-logo { display:flex; flex-direction:column; }
-.m-logo b { font-size:18px; color:var(--zy-deep); }
-.m-logo span { font-size:11px; color:var(--zy-gray); }
-.m-search { display:flex; padding-bottom:10px; }
-.m-search input { flex:1; border:1px solid var(--zy-line); border-radius:6px 0 0 6px; padding:9px 12px; outline:none; }
-.m-search button { border:0; background:var(--zy-blue); color:#fff; padding:0 18px; border-radius:0 6px 6px 0; }
-.m-nav { display:flex; overflow-x:auto; -webkit-overflow-scrolling:touch; border-top:1px solid var(--zy-line); padding:0 4px; }
-.m-nav::-webkit-scrollbar { display:none; }
-.m-nav a { flex-shrink:0; padding:10px 14px; font-size:14px; color:#3c4a5f; }
-.m-nav a.on { color:var(--zy-blue); font-weight:600; box-shadow:inset 0 -2px 0 var(--zy-blue); }
-.m-body { padding:12px 14px 20px; }
-.m-banner { background:linear-gradient(135deg,#1a4f9c,#17325c); color:#fff; border-radius:10px; padding:24px 18px; margin-bottom:14px; }
-.m-banner h1 { margin:0 0 8px; font-size:20px; }
-.m-banner p { margin:0 0 14px; font-size:13px; opacity:.85; }
-.m-sec { margin-bottom:14px; }
-.m-sec-title { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px; }
-.m-sec-title h2 { margin:0; font-size:17px; color:var(--zy-deep); }
-.m-sec-title a { font-size:13px; }
-.m-card { background:#fff; border-radius:10px; padding:14px 16px; margin-bottom:10px; box-shadow:0 1px 3px rgba(23,50,92,.05); }
-.m-prod h3 { margin:0 0 6px; font-size:15px; }
-.m-prod h3 a { color:var(--zy-deep); }
-.m-meta { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
-.m-price { color:var(--zy-red); font-weight:700; font-size:16px; }
-.m-price small { font-weight:400; font-size:11px; color:var(--zy-gray); }
-.m-tag { font-size:11px; color:var(--zy-gray); background:#f0f3f8; border-radius:4px; padding:2px 8px; }
-.m-btn { display:block; text-align:center; padding:11px 16px; border-radius:6px; font-size:15px; border:0; cursor:pointer; }
-.m-btn-main { background:var(--zy-blue); color:#fff; }
-.m-btn-ghost { background:#fff; color:var(--zy-blue); border:1px solid var(--zy-blue); }
-.m-btn-row { display:flex; gap:10px; margin-top:12px; }
-.m-btn-row .m-btn { flex:1; }
-.m-field { margin-bottom:12px; }
-.m-field label { display:block; font-size:13px; color:var(--zy-gray); margin-bottom:5px; }
-.m-field input, .m-field textarea, .m-field select { width:100%; border:1px solid var(--zy-line); border-radius:6px; padding:10px 12px; outline:none; background:#fff; }
-.m-field textarea { resize:vertical; }
-.m-note { font-size:13px; color:#e67e22; background:#fff7ee; border-radius:6px; padding:9px 12px; margin-bottom:12px; }
-.m-ok { font-size:14px; color:#2e7d32; background:#e8f5e9; border:1px solid #a5d6a7; border-radius:6px; padding:10px 12px; margin-bottom:12px; }
-.m-msg { display:none; font-size:14px; border-radius:6px; padding:10px 12px; margin-bottom:12px; }
-.m-sku-item { display:flex; align-items:center; gap:8px; background:#f6f8fb; border:1px solid var(--zy-line); border-radius:6px; padding:10px 12px; margin-bottom:8px; }
-.m-sku-item input { width:18px; height:18px; }
-.m-crumb { font-size:12px; color:var(--zy-gray); padding:4px 0 10px; }
-.m-foot { text-align:center; font-size:12px; color:var(--zy-gray); padding:18px 0 26px; }
-.m-foot a { color:var(--zy-gray); margin:0 6px; }
-.m-table { width:100%; background:#fff; border-radius:8px; overflow:hidden; font-size:13px; }
-.m-table th, .m-table td { padding:9px 10px; border-bottom:1px solid var(--zy-line); text-align:left; }
-.m-table th { background:#f6f8fb; color:var(--zy-gray); font-weight:500; white-space:nowrap; }
-.m-content { background:#fff; border-radius:10px; padding:16px; font-size:14px; overflow-wrap:break-word; }
-.m-content img { height:auto; }
-</style>
 </head>
 <body>
-<header class="m-head">
-    <div class="m-head-top">
-        <a class="m-logo" href="/">
+<!-- 顶栏:logo + 热线(玻璃) -->
+<header class="m-topbar">
+    <div class="m-topbar-in">
+        <a class="m-logo" href="{WEB_DIR}">
             {if SITE_LOGO}
-            <img alt="{SITE_NAME}" src="{SITE_LOGO}" style="max-height:34px;" />
+            <img alt="{SITE_NAME}" src="{SITE_LOGO}" style="max-height:32px;" />
             {else}
             <b>{SITE_NAME}</b>
-            <span>精细化学品 · 专业供应</span>
+            <span>ZHONGYI TAICHANG</span>
             {/if}
         </a>
+        <a class="m-hotline" href="tel:{$zy_tel}">✆ {$zy_tel}</a>
     </div>
-    <form class="m-search" action="{dr_search_url()}" method="get">
-        <input type="text" name="keyword" placeholder="输入产品名 / 型号 / 问题" />
-        <button type="submit">搜索</button>
-    </form>
+    <!-- 搜索:hidden input 携带参数(GET 表单会整体替换 action 查询串,与 PC 同款修法);首页由 Hero 大搜索替代 -->
+    {if !$indexc}
+    <div class="m-searchbar">
+        <form action="{SITE_URL}index.php" method="get">
+            <input type="hidden" name="s" value="product" />
+            <input type="hidden" name="c" value="search" />
+            <input type="text" name="keyword" placeholder="输入产品名 / 型号 / 问题" />
+            <button type="submit">搜索</button>
+        </form>
+    </div>
+    {/if}
+    <!-- 横滑导航 -->
     <nav class="m-nav">
-        <a href="/" class="{if $indexc}on{/if}">首页</a>
+        <a href="{WEB_DIR}" class="{if $indexc}on{/if}">首页</a>
         {category module=share pid=0}
         <a href="{$t.url}" class="{if $catid && dr_in_array($catid, $t.catids)}on{/if}">{$t.name}</a>
         {/category}
+        <a href="{SITE_URL}index.php?s=zybiz&c=order&m=query">订单查询</a>
     </nav>
 </header>
-<div class="m-body">

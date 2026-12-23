@@ -1,63 +1,218 @@
 {template "header.html"}
 
 <div class="m-crumb">
-    <a href="/">首页</a>
+    <a href="{WEB_DIR}">首页</a>
     {dr_catpos($catid, '', true, ' <span>/</span> <a href="[url]">[name]</a>')}
 </div>
 
 {if MOD_DIR == 'product'}
-<!-- 产品列表（移动端） -->
-{module catid=$catid order=updatetime page=1}
-<div class="m-card m-prod">
-    <h3><a href="{$t.url}">{$t.title}</a></h3>
-    <div style="font-size:12px;color:#6b7a90;">{dr_strcut($t.tech_params, 40)}</div>
-    <div class="m-meta">
-        {if $t.payable}
-        <span class="m-price">¥{floatval($t.price)}<small> 起</small></span>
-        {else}
-        <span class="m-tag">询价</span>
-        {/if}
-        <span class="m-tag">{if $t.payable}可购{/if}</span>
+<!-- 产品列表 PG-WAP-02:子栏目 Tab + 悬浮筛选 + 单列大卡 -->
+{module module=product catid=$catid num=500 return=zyall}{/module}
+{php $zy_count = intval($count_zyall);}
+{if $catid == 213 || $cat.pid == 213}
+<div class="m-tabs">
+    {if $catid == 213}
+    <a href="{$cat.url}" class="on">全部</a>
+    {category module=share pid=213 return=ptab}
+    <a href="{$ptab.url}">{$ptab.name}</a>
+    {/category}
+    {else}
+    {category module=share pid=213 return=ptab}
+    <a href="{$ptab.url}" class="{if $catid == $ptab.id}on{/if}">{$ptab.name}</a>
+    {/category}
+    {/if}
+</div>
+{/if}
+<div class="float-filter" id="zy-lf">
+    <span class="chip on" data-f="all">全部</span>
+    <span class="chip" data-f="pay">可直购</span>
+    <span class="chip" data-f="no">仅询价</span>
+    <span class="chip" data-f="液体">液体</span>
+    <span class="chip" data-f="粉体">粉体</span>
+    <span class="cnt">共 <b>{$zy_count}</b> 个型号</span>
+</div>
+<div id="zy-lgrid">
+    {module catid=$catid order=updatetime page=1}
+    {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+    <div class="big-card" data-pay="{if $t.payable}1{else}0{/if}" data-form="{$t.form}">
+        {if $t.payable}<span class="flag fp">可直购 · 示例价</span>{else}<span class="flag fp">仅询价 · 特调定制</span>{/if}
+        <a class="big-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+        <div class="big-body">
+            {if $zy_model}<span class="big-model">{$zy_model}</span>{/if}
+            <h5><a href="{$t.url}" style="color:var(--mtext);">{$t.title}</a></h5>
+            <div class="big-scene">{if $t.description}{dr_strcut($t.description, 76)}{else}{dr_strcut($t.tech_params, 60)}{/if}</div>
+            <div class="big-foot">
+                {if $t.payable}
+                <span class="big-price">¥{floatval($t.price)}<small> 起</small></span>
+                <span class="big-act">
+                    <a class="b-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                    <a class="b-buy" href="{$t.url}">购买 ⟶</a>
+                </span>
+                {else}
+                <span class="big-price" style="color:var(--mdim);font-size:12px;">热线询价</span>
+                <span class="big-act">
+                    <a class="b-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                    <a class="b-buy" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($t.title)}&from={urlencode($t.url)}">申请寄样 ⟶</a>
+                </span>
+                {/if}
+            </div>
+        </div>
+    </div>
+    {/module}
+</div>
+<div id="zy-lf-empty" class="m-empty" style="display:none">没有符合筛选条件的产品,可联系业务定制或拨打 0755-84067419 咨询。</div>
+{if !$pages}
+<div class="m-empty">该栏目暂无产品,如需了解相关产品请联系我们。</div>
+{/if}
+<div class="m-pager">{$pages}</div>
+<script>
+(function () {
+    var bar = document.getElementById('zy-lf');
+    var grid = document.getElementById('zy-lgrid');
+    var empty = document.getElementById('zy-lf-empty');
+    if (!bar || !grid) { return; }
+    var cards = grid.querySelectorAll('.big-card');
+    var chips = bar.querySelectorAll('.chip');
+    var payChips = { pay: '1', no: '0' };
+    chips.forEach(function (ch) {
+        ch.addEventListener('click', function () {
+            chips.forEach(function (c) { c.classList.remove('on'); });
+            ch.classList.add('on');
+            var f = ch.getAttribute('data-f');
+            var shown = 0;
+            cards.forEach(function (card) {
+                var ok = true;
+                if (payChips[f] !== undefined) { ok = card.getAttribute('data-pay') === payChips[f]; }
+                else if (f !== 'all') { ok = (card.getAttribute('data-form') || '') === f; }
+                card.style.display = ok ? '' : 'none';
+                if (ok) { shown++; }
+            });
+            empty.style.display = shown ? 'none' : 'block';
+            grid.style.display = shown ? '' : 'none';
+        });
+    });
+})();
+</script>
+
+{elseif $catid == 214}
+<!-- 常见问题 FAQ:手风琴(PG-WAP-02 风格) -->
+{module catid=$catid order=updatetime page=1 return=fq}{/module}
+<div class="m-page-hero">
+    <h2>常见问题</h2>
+    <span class="en">FAQ</span>
+    <p>选型、工艺、寄样与售后常见疑问,点开即看;未覆盖的问题请直接留言或来电。</p>
+    <span class="chip">共 {$count_fq} 条 · 持续更新</span>
+</div>
+<div class="m-sec" style="padding-top:12px">
+    <div class="faq-acc">
+        {module catid=$catid order=updatetime page=1}
+        <div class="faq-row"><span class="qn">Q{php echo intval($key) + 1;}</span><div class="faq-c"><div class="qt"><a href="{$t.url}">{$t.title}</a></div><div class="qa">{if $t.description}{$t.description}{else}{dr_strcut(dr_clearhtml($t['content']), 120)}{/if} <b style="color:var(--mblue)">查看全文 ⟶</b></div></div><span class="ar"></span></div>
+        {/module}
     </div>
 </div>
-{/module}
 {if !$pages}
-<div class="m-card" style="text-align:center;color:#99a7ba;padding:30px 16px;">该栏目暂无产品，如需了解相关产品请联系我们。</div>
+<div class="m-empty">该栏目暂无内容。</div>
 {/if}
-<div style="font-size:13px;text-align:center;color:#6b7a90;padding:8px 0;">{$pages}</div>
+<div class="m-pager">{$pages}</div>
+
+{elseif $catid == 215}
+<!-- 资料下载中心:行式列表 -->
+{module catid=$catid order=updatetime page=1 return=fd}{/module}
+<div class="m-page-hero">
+    <h2>资料下载中心</h2>
+    <span class="en">DOWNLOADS</span>
+    <p>TDS/SDS 工艺资料点击即下,不注册、不留资。</p>
+    <span class="chip">共 {$count_fd} 份 · 点击即下不留资</span>
+</div>
+<div style="padding-top:12px">
+    {module catid=$catid order=updatetime page=1}
+    <div class="dl-row">
+        <span class="ic">{php echo strtoupper(pathinfo(trim($t['sds_file']), PATHINFO_EXTENSION) ?: 'PDF');}</span>
+        <div class="info">
+            <h5><a href="{$t.url}" style="color:var(--mtext);">{$t.title}</a></h5>
+            <p>{if $t.description}{dr_strcut($t.description, 40)} · {/if}{$t.updatetime}</p>
+        </div>
+        <a class="dl-btn" href="{dr_get_file($t.sds_file)}" target="_blank" rel="noopener">点击即下 ⟶</a>
+    </div>
+    {/module}
+</div>
+{if !$pages}
+<div class="m-empty">该栏目暂无资料。</div>
+{/if}
+<div class="m-pager">{$pages}</div>
 
 {elseif $catid == 221}
-<!-- 资质证书（移动端） -->
-<div class="m-card" style="background:#eef3fa;color:#17325c;font-size:13px;line-height:1.7;">
-    <b>资质与证书</b><br />当前为测试数据，正式上线前请替换真实证书。
+<!-- 资质证书 -->
+<div class="m-page-hero">
+    <h2>资质与证书</h2>
+    <span class="en">CERTIFICATES</span>
+    <p>管理体系认证、第三方检测报告与知识产权资质展示。</p>
+    <span class="chip">⚠ 当前为测试数据,正式上线前请替换真实证书</span>
 </div>
-{module catid=$catid order=updatetime page=1}
-<div class="m-card">
-    <span style="display:inline-block;font-size:11px;color:#d4380d;background:#fff3ee;border:1px solid #ffd6c7;border-radius:10px;padding:1px 8px;margin-bottom:6px;">测试数据</span>
-    <h3 style="margin:0 0 4px;font-size:15px;"><a href="{$t.url}" style="color:#17325c;">{$t.title}</a></h3>
-    <p style="margin:0 0 6px;font-size:12px;color:#6b7a90;">{dr_strcut($t.description, 80)}</p>
-    <span style="font-size:11px;color:#99a7ba;">{$t.updatetime}</span>
+<div style="padding-top:12px">
+    {module catid=$catid order=updatetime page=1}
+    <a class="cert-card" href="{$t.url}">
+        <span class="flag fp" style="position:absolute;left:12px;top:12px;">测试数据</span>
+        <h5 style="font-size:14px;">{$t.title}</h5>
+        <p>{dr_strcut($t.description, 72)}</p>
+        <div class="cert-foot"><span>{$t.updatetime}</span><span>查看证书详情 →</span></div>
+    </a>
+    {/module}
 </div>
-{/module}
 {if !$pages}
-<div class="m-card" style="text-align:center;color:#99a7ba;padding:30px 16px;">该栏目暂无证书内容。</div>
+<div class="m-empty">该栏目暂无证书内容。</div>
 {/if}
-<div style="font-size:13px;text-align:center;color:#6b7a90;padding:8px 0;">{$pages}</div>
+<div class="m-pager">{$pages}</div>
+
+{elseif $catid == 220}
+<!-- 行业新闻:页头 + 文章卡 -->
+{module catid=$catid order=updatetime page=1 return=zn}{/module}
+<div class="m-page-hero">
+    <h2>{$cat.name}</h2>
+    <span class="en">INDUSTRY NEWS</span>
+    <p>表面处理行业环保法规、工艺趋势与市场动态,持续更新。</p>
+    <span class="chip">共 {$count_zn} 篇 · 持续更新</span>
+</div>
+<div style="padding-top:12px">
+    {module catid=$catid order=updatetime page=1}
+    <div class="article-card">
+        {if $t.thumb}<a class="thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 640, 360)}" alt="{$t.title}" /></a>{/if}
+        <div class="txt">
+            <h4><a href="{$t.url}">{$t.title}</a></h4>
+            <div class="desc">{if $t.description}{dr_strcut($t.description, 90)}{else}{dr_strcut(dr_clearhtml($t['content']), 90)}{/if}</div>
+            <div class="meta">{$t.updatetime}</div>
+        </div>
+    </div>
+    {/module}
+</div>
+{if !$pages}
+<div class="m-empty">该栏目暂无文章。</div>
+{/if}
+<div class="m-pager">{$pages}</div>
 
 {else}
-<!-- 文章列表（移动端） -->
-{module catid=$catid order=updatetime page=1}
-<div class="m-card">
-    {if $t.thumb}<img src="{dr_thumb($t.thumb, 400, 220)}" alt="{$t.title}" style="width:100%;border-radius:6px;margin-bottom:8px;" />{/if}
-    <h3 style="margin:0 0 4px;font-size:15px;"><a href="{$t.url}" style="color:#17325c;">{$t.title}</a></h3>
-    <p style="margin:0 0 6px;font-size:12px;color:#6b7a90;">{dr_strcut($t.description, 80)}</p>
-    <span style="font-size:11px;color:#99a7ba;">{$t.updatetime} · {intval($t.hits)} 浏览</span>
+<!-- 文章列表(news 资讯等) -->
+<div class="m-page-hero">
+    <h2>{$cat.name}</h2>
+    <span class="en">ARTICLES</span>
+    <p>{if $cat.content}{dr_strcut(dr_clearhtml($cat.content), 60)}{else}最新动态与技术文章。{/if}</p>
 </div>
-{/module}
+<div style="padding-top:12px">
+    {module catid=$catid order=updatetime page=1}
+    <div class="article-card">
+        {if $t.thumb}<a class="thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 640, 360)}" alt="{$t.title}" /></a>{/if}
+        <div class="txt">
+            <h4><a href="{$t.url}">{$t.title}</a></h4>
+            <div class="desc">{dr_strcut($t.description, 80)}</div>
+            <div class="meta">{$t.updatetime} · {intval($t.hits)} 浏览</div>
+        </div>
+    </div>
+    {/module}
+</div>
 {if !$pages}
-<div class="m-card" style="text-align:center;color:#99a7ba;padding:30px 16px;">该栏目暂无内容。</div>
+<div class="m-empty">该栏目暂无内容。</div>
 {/if}
-<div style="font-size:13px;text-align:center;color:#6b7a90;padding:8px 0;">{$pages}</div>
+<div class="m-pager">{$pages}</div>
 {/if}
 
 {template "footer.html"}

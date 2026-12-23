@@ -49,7 +49,7 @@
   </div>
 
   <div style="margin-top:16px;">
-    <a href="/" class="m-btn m-btn-main">返回首页</a>
+    <a href="{WEB_DIR}" class="m-btn m-btn-main">返回首页</a>
     {if $order['status'] == 0}
     <a href="{dr_url('zybiz/order/payq', ['sn' => $order['order_sn']])}" class="m-btn" style="background:#d4380d;color:#fff;">去支付</a>
     {/if}
@@ -100,7 +100,7 @@
   <div class="m-card" style="text-align:center;padding:30px 20px;">
     <h1 style="font-size:20px;color:#17325c;margin:0 0 6px;">订单不存在</h1>
     <p style="color:#6b7a90;font-size:13px;margin:0 0 20px;">请核对订单编号是否正确</p>
-    <a href="/" class="m-btn m-btn-main">返回首页</a>
+    <a href="{WEB_DIR}" class="m-btn m-btn-main">返回首页</a>
   </div>
 {/if}
 

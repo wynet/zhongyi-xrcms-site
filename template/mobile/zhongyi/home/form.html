@@ -1,47 +1,47 @@
 {template "header.html"}
 
 <!-- 寄样/报价表单（移动端，逻辑与 PC 版一致） -->
-<div class="m-crumb"><a href="/">首页</a> / {if $form_type == 'sample'}申请寄样{else}申请报价{/if}</div>
+<div class="m-crumb"><a href="{WEB_DIR}">首页</a> / {if $form_type == 'sample'}申请寄样{else}申请报价{/if}</div>
 
-<div class="m-card">
-    <h2 style="font-size:18px;color:#17325c;margin:0 0 8px;">
+<div class="m-form" style="margin-top:4px;">
+    <h2 style="font-size:17px;color:var(--mtext);margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--mline);">
         {if $form_type == 'sample'}申请寄样{else}申请报价{/if}
     </h2>
 
     {if $form_paid}
-    <div class="m-ok">
+    <div class="m-ok" style="margin:0 0 12px;">
         <i class="fa fa-check-circle"></i> 邮费支付成功，我们已收到您的寄样申请，将尽快安排寄出并与您联系。
     </div>
     {/if}
 
     {if $form_type == 'sample'}
-    <div class="m-note">
-        <i class="fa fa-info-circle"></i> 寄样需先在线支付邮费 ¥{number_format($form_fee, 2)}；确认合作后下单，邮费可协商抵扣货款。
+    <div class="notice">
+        <i class="fa fa-info-circle"></i> 快递费由客户承担(到付) ¥{number_format($form_fee, 2)}；<b>后续下单可协商抵扣</b>该笔运费。
     </div>
     {else}
-    <div class="m-note" style="color:#6b7a90;background:#f6f8fb;">
+    <div class="notice" style="border-color:var(--mline);background:rgba(255,255,255,.8);color:var(--mmuted);">
         <i class="fa fa-info-circle"></i> 提交后业务人员将尽快为您提供正式报价。
     </div>
     {/if}
 
     {if $form_model}
-    <div style="font-size:14px;color:#17325c;margin:0 0 12px;padding:10px 12px;background:#f0f6ff;border-radius:6px;">
-        咨询产品：<b>{htmlspecialchars($form_model)}</b>
+    <div style="font-size:13px;color:var(--mcyan);margin:0 0 12px;">
+        ✓ 已从详情页自动带入型号:<b>{htmlspecialchars($form_model)}</b>
     </div>
     {/if}
 
     <div id="zy-form-msg" class="m-msg"></div>
 
-    <div class="m-field">
-        <label>联系人 *</label>
-        <input type="text" id="zy-f-name" maxlength="20" placeholder="您的姓名">
+    <div class="m-frow">
+        <label>联系人 <b>*</b></label>
+        <input type="text" id="zy-f-name" maxlength="20" placeholder="姓名 + 手机号,如:王工 138****">
     </div>
-    <div class="m-field">
-        <label>手机号 *</label>
+    <div class="m-frow">
+        <label>手机号 <b>*</b></label>
         <input type="tel" id="zy-f-phone" maxlength="11" placeholder="用于业务联系">
     </div>
-    <div class="m-field">
-        <label>需求产品 *</label>
+    <div class="m-frow">
+        <label>需求产品 <b>*</b></label>
         <select id="zy-f-model-sel">
             <option value="">请选择需求产品…</option>
             {category module=product pid=213 return=sc}
@@ -55,32 +55,32 @@
         </select>
         <input type="text" id="zy-f-model" maxlength="60" placeholder="请输入产品型号/名称" style="display:none;margin-top:8px;" value="{htmlspecialchars($form_model)}">
     </div>
-    <div class="m-field">
-        <label>需求说明（选填）</label>
-        <textarea id="zy-f-note" rows="3" maxlength="500" placeholder="数量、用途、规格要求等"></textarea>
+    <div class="m-frow">
+        <label>备注</label>
+        <textarea id="zy-f-note" rows="3" maxlength="500" placeholder="基材 / 工艺现状 / 期望膜色"></textarea>
     </div>
     {if $form_type == 'sample'}
-    <div class="m-field">
-        <label>收货地区 <span style="color:#d4380d;">*</span></label>
+    <div class="m-frow">
+        <label>收货地区 <b>*</b></label>
         <div style="display:flex;gap:6px;">
-            <select id="zyf-p" style="flex:1;min-width:0;padding:8px 4px;border:1px solid #dce3ec;border-radius:4px;font-size:14px;background:#fff;"><option>省份</option></select>
-            <select id="zyf-c" style="flex:1;min-width:0;padding:8px 4px;border:1px solid #dce3ec;border-radius:4px;font-size:14px;background:#fff;" disabled></select>
-            <select id="zyf-a" style="flex:1;min-width:0;padding:8px 4px;border:1px solid #dce3ec;border-radius:4px;font-size:14px;background:#fff;" disabled></select>
+            <select id="zyf-p" style="flex:1;min-width:0;"><option>省份</option></select>
+            <select id="zyf-c" style="flex:1;min-width:0;" disabled></select>
+            <select id="zyf-a" style="flex:1;min-width:0;" disabled></select>
         </div>
     </div>
-    <div class="m-field">
-        <label>详细地址 <span style="color:#d4380d;">*</span></label>
+    <div class="m-frow">
+        <label>详细地址 <b>*</b></label>
         <input type="text" id="zy-f-addr" maxlength="120" placeholder="街道/乡镇、门牌号（样品寄送地址，必填）">
     </div>
     {/if}
 
-    <button id="zy-f-submit" type="button" class="m-btn m-btn-main" style="width:100%;">
+    <button id="zy-f-submit" type="button" class="m-submit">
         提交{if $form_type == 'sample'}寄样申请{else}报价申请{/if}
     </button>
 
-    <p style="font-size:12px;color:#99a7ba;margin:12px 0 0;text-align:center;">
-        提交即视为同意我们通过手机号与您联系，信息仅用于业务沟通。
-    </p>
+    <div class="m-tip">
+        提交即同意《隐私政策》· 信息仅用于业务跟进<br>30秒内不可重复提交
+    </div>
 </div>
 
 <script src="{SITE_URL}static/assets/js/zy-area.js"></script>
