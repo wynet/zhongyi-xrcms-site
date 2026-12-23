@@ -442,6 +442,9 @@ mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-ra
 .zy-noprice.xl small{display:block;font-size:12px;color:#8fa3c0;font-weight:400;letter-spacing:.5px}
 .zy-d-hint{font-size:12px;color:var(--zy-muted)}
 .zy-d-btns{margin-left:auto;display:flex;gap:12px;align-items:center}
+.zy-d-btns .zy-btn-amber,.zy-cta-bar .zy-btn-amber{font-weight:700}
+.zy-d-btns .zy-btn-amber{font-size:15px;padding:12px 34px;border-radius:16px}
+.zy-cta-bar .zy-btn-amber{font-size:14px;padding:12px 30px;border-radius:14px}
 .zy-d-meta-inline{font-size:13px;color:var(--zy-muted);margin-top:14px;line-height:2}
 .zy-d-meta-inline b{color:var(--zy-text);font-family:var(--zy-mono);margin-left:6px}
 .zy-sds-line{margin-top:16px;font-size:13px;color:var(--zy-cyan);display:flex;align-items:center;gap:10px;border:1px dashed rgba(16,179,212,.45);padding:12px 16px;width:fit-content;border-radius:14px;background:rgba(16,179,212,.05)}

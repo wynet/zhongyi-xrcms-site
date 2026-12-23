@@ -40,6 +40,7 @@
                 {/if}
                 <span class="zy-d-hint">支持特调定制 · 免费寄样验证 · 大批量联系业务报价</span>
                 <span class="zy-d-btns">
+                    {if $payable}<a class="zy-btn-amber zy-d-buy" href="javascript:;">购买 ⟶</a>{/if}
                     <a class="zy-btn-ghost2 sm" href="tel:{$zy_tel}">联系业务</a>
                     <a class="zy-btn-quote sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">要报价</a>
                     <a class="zy-btn-sample sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($title)}&from={urlencode($url)}">申请寄样</a>
@@ -197,7 +198,8 @@
     <!-- 底部 CTA 悬浮条:毛玻璃吸底 position:sticky(避开与 CMS 弹层 fixed 冲突) -->
     <div class="zy-cta-bar">
         <div class="zy-wrap zy-cta-bar-in">
-            <span class="hint">转化固定悬浮条（滚动全程可见）<br />点击自动携带当前型号写入表单，便于线索归因</span>
+            <span class="hint">全国服务热线 <b>{$zy_tel}</b> · 特调定制 · 极速出样<br />可直购型号点击「购买」直接进入下单面板</span>
+            {if $payable}<a class="zy-btn-amber sm zy-d-buy" href="javascript:;">购买 ⟶</a>{/if}
             <a class="zy-btn-ghost2 sm" href="tel:{$zy_tel}">联系业务</a>
             <a class="zy-btn-quote sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">要报价</a>
             <a class="zy-btn-sample sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($title)}&from={urlencode($url)}">申请寄样</a>
@@ -272,6 +274,13 @@
                 if (r.getAttribute('data-spec') === spec) { r.checked = true; }
             });
             refreshAmount();
+            document.getElementById('zy-buy-panel').scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+
+    // 顶部信息卡/底部悬浮条「购买」按钮 → 滚动到购买面板
+    document.querySelectorAll('.zy-d-buy').forEach(function (btn) {
+        btn.addEventListener('click', function () {
             document.getElementById('zy-buy-panel').scrollIntoView({ behavior: 'smooth' });
         });
     });
