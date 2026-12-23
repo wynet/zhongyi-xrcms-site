@@ -723,18 +723,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .zy-hero .swiper-pagination-bullet{background:var(--zy-primary);opacity:.22;width:8px;height:8px;transition:.25s;border-radius:6px}
 .zy-hero .swiper-pagination-bullet-active{opacity:1;width:24px;background:var(--zy-grad)}
 @media (max-width:768px){.zy-hero .zy-slide-h1{font-size:34px}}
-/* Hero 背景随帧变调:三层色调膜 + 光斑偏色,1s 过渡 */
+/* Hero 背景随帧变调:三层色调膜(轻量化,避免发脏)+ 光斑轻微偏色 */
 .zy-hero-tint{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
-.zy-tint-0{background:radial-gradient(900px 420px at 50% -10%, rgba(43,108,184,.14), transparent 65%)}
-.zy-tint-1{background:radial-gradient(900px 430px at 50% -10%, rgba(16,179,212,.17), transparent 65%),radial-gradient(620px 320px at 88% 18%, rgba(16,179,212,.12), transparent 60%)}
-.zy-tint-2{background:radial-gradient(900px 430px at 50% -10%, rgba(232,150,15,.13), transparent 65%),radial-gradient(620px 320px at 12% 24%, rgba(232,150,15,.10), transparent 60%)}
+.zy-tint-0{background:radial-gradient(900px 420px at 50% -10%, rgba(43,108,184,.08), transparent 65%)}
+.zy-tint-1{background:radial-gradient(900px 430px at 50% -10%, rgba(16,179,212,.09), transparent 65%),radial-gradient(620px 320px at 88% 18%, rgba(16,179,212,.06), transparent 60%)}
+.zy-tint-2{background:radial-gradient(900px 430px at 50% -10%, rgba(232,150,15,.05), transparent 65%),radial-gradient(620px 320px at 12% 24%, rgba(232,150,15,.04), transparent 60%)}
 .zy-hero[data-fs="0"] .zy-tint-0,.zy-hero[data-fs="1"] .zy-tint-1,.zy-hero[data-fs="2"] .zy-tint-2{opacity:1}
 .zy-hero .zy-orb{transition:filter 1.1s ease}
-.zy-hero[data-fs="1"] .zy-orb{filter:hue-rotate(28deg) saturate(1.15)}
-.zy-hero[data-fs="2"] .zy-orb{filter:hue-rotate(-52deg) saturate(1.2)}
+.zy-hero[data-fs="1"] .zy-orb{filter:hue-rotate(12deg)}
+.zy-hero[data-fs="2"] .zy-orb{filter:hue-rotate(-18deg) saturate(.9)}
 /* Hero 幻灯左右分区:文字左、玻璃图卡右,整帧渐隐切换 */
 .zy-hero .zy-hero-swiper{height:400px}
-.zy-hero .swiper-wrapper{height:100% !important;align-items:center}
+.zy-hero .swiper-wrapper{height:calc(100% - 30px) !important;align-items:center}
 .zy-hero .swiper-slide{text-align:left;height:100% !important;display:flex !important;align-items:center}
 .zy-hero-flex{display:flex;align-items:center;gap:42px}
 .zy-hero-txt{flex:1;min-width:0}
