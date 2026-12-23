@@ -184,10 +184,7 @@ input,textarea,select{font-family:inherit}
     radial-gradient(700px 360px at 50% -10%, rgba(43,108,184,.18), transparent 62%),
     radial-gradient(520px 300px at 12% 100%, rgba(16,179,212,.14), transparent 60%),
     linear-gradient(180deg,#fdfeff,#edf4fd)}
-.zy-hero::before{content:'';position:absolute;inset:0;background:
-  linear-gradient(rgba(43,108,184,.055) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(43,108,184,.055) 1px,transparent 1px);background-size:44px 44px;
-  -webkit-mask-image:radial-gradient(680px 380px at 50% 26%,#000 26%,transparent 76%);mask-image:radial-gradient(680px 380px at 50% 26%,#000 26%,transparent 76%)}
+/* 网格纹理已移除:窄视口下遮罩边界切割内容区,观感像脏补丁 */
 .zy-hero>*{position:relative}
 .zy-orb-1{width:260px;height:260px;right:4%;top:4%;background:radial-gradient(circle at 32% 32%, rgba(43,108,184,.28), rgba(43,108,184,0) 70%);animation:zyFloat 7s ease-in-out infinite}
 .zy-orb-2{width:170px;height:170px;left:5%;bottom:8%;background:radial-gradient(circle at 32% 32%, rgba(16,179,212,.3), rgba(16,179,212,0) 70%);animation:zyFloat 9s ease-in-out infinite reverse}
