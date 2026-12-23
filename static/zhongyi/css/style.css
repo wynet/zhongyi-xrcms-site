@@ -121,7 +121,7 @@ input,textarea,select{font-family:inherit}
 /* 漂浮光斑与动效(纯 CSS,自设计稿 v0.4 映射) */
 @keyframes zyFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(3deg)}}
 @keyframes zyFadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-.zy-orb{position:absolute;border-radius:50%;pointer-events:none}
+/* 光斑装饰(orb)已全部移除:zyFloat 动画触发 GPU 合成层,径向渐变在部分显卡上渲染出竖向条纹断裂 */
 
 /* 入场动画(错峰,纯 CSS) */
 @media (prefers-reduced-motion:no-preference){
@@ -186,9 +186,7 @@ input,textarea,select{font-family:inherit}
   -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.85) 55%,transparent 100%);
   mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.85) 55%,transparent 100%)}
 .zy-hero>*{position:relative}
-.zy-orb-1{width:260px;height:260px;right:4%;top:4%;background:radial-gradient(circle at 50% 50%, rgba(43,108,184,.14), rgba(43,108,184,.05) 45%, rgba(43,108,184,0) 72%);animation:zyFloat 7s ease-in-out infinite}
-.zy-orb-2{width:170px;height:170px;left:5%;bottom:8%;background:radial-gradient(circle at 50% 50%, rgba(16,179,212,.16), rgba(16,179,212,.05) 45%, rgba(16,179,212,0) 72%);animation:zyFloat 9s ease-in-out infinite reverse}
-.zy-orb-3{width:90px;height:90px;right:22%;bottom:18%;background:radial-gradient(circle at 50% 50%, rgba(232,150,15,.12), rgba(232,150,15,.04) 45%, rgba(232,150,15,0) 72%);animation:zyFloat 11s ease-in-out infinite}
+/* (orb-1/2/3 已移除) */
 .zy-kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--zy-mono);font-size:12px;letter-spacing:3px;color:var(--zy-cyan);border:1px solid rgba(16,179,212,.35);border-radius:14px;padding:6px 18px;background:rgba(16,179,212,.07);margin-bottom:24px}
 .zy-hero h1{font-size:46px;line-height:1.3;letter-spacing:1px;font-weight:800;color:var(--zy-text)}
 .zy-hero h1 span{background:var(--zy-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -425,8 +423,7 @@ mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-ra
     radial-gradient(420px 220px at 78% 60%, rgba(16,179,212,.18), transparent 70%),
     linear-gradient(160deg,#f6faff,#e9f1fd)}
 .zy-d-banner img{width:auto;height:auto;max-width:86%;max-height:420px;object-fit:contain;background:#fff;padding:12px;border-radius:14px;box-shadow:0 18px 44px rgba(43,108,184,.25)}
-.zy-d-orb1{width:220px;height:220px;right:10%;top:-30%;background:radial-gradient(circle at 32% 32%, rgba(43,108,184,.24), rgba(43,108,184,0) 70%);animation:zyFloat 8s ease-in-out infinite}
-.zy-d-orb2{width:140px;height:140px;left:6%;bottom:-24%;background:radial-gradient(circle at 32% 32%, rgba(16,179,212,.26), rgba(16,179,212,0) 70%);animation:zyFloat 10s ease-in-out infinite reverse}
+/* (d-orb 已移除) */
 .zy-d-float{position:absolute;padding:10px 18px;border-radius:16px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border:1px solid var(--zy-line);box-shadow:0 10px 26px rgba(43,108,184,.14);font-size:13px;color:var(--zy-text);font-weight:700}
 .zy-d-float.f1{right:9%;top:30%;animation:zyFloat 6s ease-in-out infinite}
 .zy-d-float.f2{right:12%;top:58%;animation:zyFloat 8s ease-in-out infinite reverse;font-size:12px;color:var(--zy-muted);font-weight:400;background:rgba(255,255,255,.72);padding:8px 16px}
@@ -549,8 +546,7 @@ mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-ra
 .zy-page-hero .en{position:relative;font-family:var(--zy-mono);font-size:12px;color:var(--zy-cyan);letter-spacing:2px;margin-top:8px;display:block}
 .zy-page-hero p{position:relative;font-size:13px;color:var(--zy-muted);margin-top:10px;max-width:560px;line-height:1.9}
 .zy-page-hero .chip{position:absolute;right:26px;top:26px;padding:9px 16px;border-radius:12px;border:1px solid var(--zy-line);box-shadow:0 8px 22px rgba(43,108,184,.14);font-size:12px;color:var(--zy-text);font-weight:700}
-.zy-ph-orb1{width:200px;height:200px;right:6%;bottom:-60px;background:radial-gradient(circle at 32% 32%, rgba(43,108,184,.24), rgba(43,108,184,0) 70%);animation:zyFloat 8s ease-in-out infinite}
-.zy-ph-orb2{width:180px;height:180px;right:5%;bottom:-50px;background:radial-gradient(circle at 32% 32%, rgba(16,179,212,.26), rgba(16,179,212,0) 70%);animation:zyFloat 9s ease-in-out infinite reverse}
+/* (ph-orb 已移除) */
 .zy-about-page{display:grid;grid-template-columns:1fr 320px;gap:32px;padding:20px 0 48px}
 .zy-ap-sec{border:1px solid var(--zy-line);border-radius:18px;padding:26px 30px;margin-bottom:18px}
 .zy-ap-sec > h3{font-size:17px;color:var(--zy-text);font-weight:800;margin-bottom:12px;display:flex;align-items:baseline;gap:10px}
@@ -581,8 +577,7 @@ mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-ra
 .zy-contact-info .row b{color:var(--zy-text);flex-shrink:0;font-weight:700}
 .zy-map-box{position:relative;overflow:hidden;height:250px;margin-top:16px;border:1px solid var(--zy-line);border-radius:18px;background:radial-gradient(320px 160px at 50% 40%, rgba(43,108,184,.16), transparent 72%),linear-gradient(160deg,rgba(16,179,212,.12),rgba(43,108,184,.07));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8fa3c0;font-size:13px}
 .zy-map-box .pin{font-size:30px;position:relative;animation:zyFloat 5s ease-in-out infinite}
-.zy-map-orb1{width:150px;height:150px;left:-30px;top:-40px;background:radial-gradient(circle at 32% 32%, rgba(43,108,184,.22), rgba(43,108,184,0) 70%);animation:zyFloat 7s ease-in-out infinite}
-.zy-map-orb2{width:110px;height:110px;right:-20px;bottom:-30px;background:radial-gradient(circle at 32% 32%, rgba(16,179,212,.24), rgba(16,179,212,0) 70%);animation:zyFloat 9s ease-in-out infinite reverse}
+/* (map-orb 已移除) */
 
 /* ===== 16. 订单页(查询/结果/我的订单) ===== */
 .zy-order-page{padding:44px 0 56px}
