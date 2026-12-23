@@ -405,9 +405,14 @@ input,textarea,select{font-family:inherit}
 .zy-search-note{text-align:center;font-size:12px;color:#8fa3c0;margin-bottom:34px;font-family:var(--zy-mono)}
 .zy-search-note b{color:var(--zy-cyan)}
 .zy-result-item{border:1px solid var(--zy-line);border-radius:16px;padding:18px 22px;margin-bottom:12px}
-.zy-result-item h3{font-size:15px}
-.zy-result-item h3 a{color:var(--zy-primary)}
-.zy-result-item h3 a:hover{color:var(--zy-cyan)}
+.zy-result-item h5{font-size:15px;margin-bottom:8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.zy-result-item h5 a{color:var(--zy-text)}
+.zy-result-item h5 a:hover{color:var(--zy-primary)}
+.zy-result-item h5 a.zy-model{color:var(--zy-cyan)}
+.zy-group-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;color:var(--zy-text);margin:28px 0 14px}
+.zy-group-title::before{content:'';width:5px;height:16px;background:var(--zy-grad);border-radius:3px}
+.zy-group-title .n{font:700 11px/1 var(--zy-mono);color:var(--zy-cyan);background:rgba(16,179,212,.08);border:1px solid rgba(16,179,212,.35);padding:3px 10px;border-radius:999px}
+.zy-search-page{padding:34px 0 50px}
 mark{background:rgba(16,179,212,.2);color:var(--zy-cyan);padding:0 4px;border-radius:3px}
 /* ===== 13. 详情页(宽幅横幅 + 悬浮信息卡 + CTA 悬浮条) ===== */
 .zy-show-page{position:relative}
