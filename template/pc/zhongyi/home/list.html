@@ -147,6 +147,33 @@
     <div class="zy-pagination">{$pages}</div>
 </div>
 
+{elseif $catid == 220}
+<!-- 行业新闻:页头 + 文章卡列表 -->
+{module catid=$catid order=updatetime page=1 return=zn}{/module}
+<div class="zy-wrap" style="max-width:960px">
+    <div class="zy-page-hero cyan">
+        <span class="zy-orb zy-ph-orb2"></span>
+        <h2>{$cat.name}</h2>
+        <span class="en">INDUSTRY NEWS</span>
+        <p>表面处理行业环保法规、工艺趋势与市场动态,持续更新。</p>
+        <span class="chip zy-glass">共 {$count_zn} 篇 · 持续更新</span>
+    </div>
+    {module catid=$catid order=updatetime page=1}
+    <div class="zy-article-item zy-glass">
+        {if $t.thumb}<a class="zy-thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 320, 200)}" alt="{$t.title}" /></a>{/if}
+        <div class="zy-article-txt">
+            <h3><a href="{$t.url}">{$t.title}</a></h3>
+            <div class="zy-desc">{if $t.description}{dr_strcut($t.description, 90)}{else}{dr_strcut(dr_clearhtml($t['content']), 90)}{/if}</div>
+            <div class="zy-meta"><span>{$t.updatetime}</span></div>
+        </div>
+    </div>
+    {/module}
+    {if !$pages}
+    <div class="zy-empty">该栏目暂无文章。</div>
+    {/if}
+    <div class="zy-pagination">{$pages}</div>
+</div>
+
 {else}
 <!-- 文章列表（news：资讯等） -->
 <div class="zy-wrap zy-list-layout">

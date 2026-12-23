@@ -16,7 +16,9 @@
         <span class="zy-kicker">◆ 表面处理化学品 · 环保添加剂一站式供应商</span>
         <h1>特调定制 · 极速出样<br /><span>一对一专业技术服务</span></h1>
         <p>由美国 Brady 化学博士主持研发,2013 年创立于深圳;三大系列、超过三百种涂镀添加剂,覆盖电镀前处理、电镀添加剂、电镀后表面防护,免费提供适合您的个性化环保添加剂解决方案。</p>
-        <form class="zy-hero-search zy-glass" id="zy-hero-form" action="{dr_search_url([], '', '', 'product')}" method="get">
+        <form class="zy-hero-search zy-glass" id="zy-hero-form" action="{SITE_URL}index.php" method="get">
+            <input type="hidden" name="s" value="product" />
+            <input type="hidden" name="c" value="search" />
             <input type="text" id="zy-hero-kw" name="keyword" placeholder="输入型号或场景,如:TC-101 除蜡水、代铬添加剂" />
             <button type="submit">搜索选型</button>
         </form>
