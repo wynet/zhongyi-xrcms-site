@@ -356,7 +356,11 @@ input,textarea,select{font-family:inherit}
 .zy-faq-row .qt{font-size:14px;font-weight:600;color:var(--zy-text)}
 .zy-faq-row .qa{font-size:13px;color:var(--zy-muted);margin-top:12px;line-height:1.9;display:none;padding:12px 14px 14px 16px;border-top:1px dashed var(--zy-line);background:rgba(43,108,184,.035);border-radius:0 0 12px 12px}
 .zy-faq-row.open .qa{display:block}
-.zy-faq-row .ar{color:var(--zy-cyan);font-size:16px;font-weight:700;flex-shrink:0;align-self:center;width:24px;height:24px;border:1px solid rgba(16,179,212,.35);border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(16,179,212,.06)}
+.zy-faq-row .ar{position:relative;flex-shrink:0;align-self:center;width:24px;height:24px;border:1px solid rgba(16,179,212,.35);border-radius:50%;background:rgba(16,179,212,.06);transition:transform .12s}
+.zy-faq-row .ar::before,.zy-faq-row .ar::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:2px;border-radius:1px;background:var(--zy-cyan);transform:translate(-50%,-50%)}
+.zy-faq-row .ar::after{transform:translate(-50%,-50%) rotate(90deg)}
+.zy-faq-row.open .ar{transform:rotate(180deg)}
+.zy-faq-row.open .ar::after{transform:translate(-50%,-50%) rotate(0deg)}
 .zy-faq-row.open .ar::after{content:'－'}
 .zy-faq-row:not(.open) .ar::after{content:'＋'}
 /* ===== 11. 列表页(左类目栏 + 右 4 列网格) ===== */
