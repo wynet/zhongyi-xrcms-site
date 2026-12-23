@@ -244,7 +244,7 @@
 {/if}
 
 {if MOD_DIR == 'product' && $payable}
-<script src="{SITE_URL}static/assets/js/zy-area.js"></script>
+<script src="{SITE_URL}static/assets/js/zy-area.js?v=20261223a"></script>
 <script>
 (function () {
     // 页面级幂等键：固定一次，网络重试/双击不会重复建单
@@ -253,7 +253,6 @@
     var numEl = document.getElementById('zy-num');
     var amountEl = document.getElementById('zy-amount');
     var submitBtn = document.getElementById('zy-buy-submit');
-    zyAreaInit('zy', 'zy-addr');
     var msgEl = document.getElementById('zy-buy-msg');
 
     function currentSku() {
@@ -351,6 +350,9 @@
             submitBtn.textContent = '立即购买';
         });
     });
+
+    // 省市联动初始化放最后并兜底:加载失败不影响购买按钮滚动与下单
+    try { zyAreaInit('zy', 'zy-addr'); } catch (e) {}
 })();
 </script>
 {/if}
