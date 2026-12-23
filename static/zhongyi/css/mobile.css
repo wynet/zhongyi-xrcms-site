@@ -259,6 +259,29 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
 .m-pager{font-size:12px;text-align:center;color:var(--mmuted);padding:6px 16px 10px}
 .m-pager a{display:inline-block;color:var(--mblue);margin:2px 3px;background:rgba(255,255,255,.9);border:1px solid var(--mline);border-radius:12px;padding:5px 12px}
 .m-pager b,.m-pager strong{display:inline-block;margin:2px 3px;background:var(--mgrad);color:#fff;border-radius:12px;padding:5px 12px;font-weight:700}
+/* 迅睿分页结构 ul.pagination */
+.m-pager ul.pagination{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;list-style:none;margin:6px 0;padding:0}
+.m-pager ul.pagination li{margin:0;padding:0}
+.m-pager ul.pagination li a{
+  display:inline-block;min-width:34px;text-align:center;font-size:12px;color:var(--mblue);
+  background:rgba(255,255,255,.92);border:1px solid var(--mline);border-radius:12px;
+  padding:6px 12px;margin:0;box-shadow:0 2px 8px rgba(28,48,85,.04);
+}
+.m-pager ul.pagination li.active a{background:var(--mgrad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 5px 14px rgba(47,111,232,.3)}
+.m-pager ul.pagination li.disabled a{color:var(--mdim);background:rgba(255,255,255,.5)}
+/* 系列完整列表(频道页) */
+.m-ch-links{
+  margin:4px 16px 14px;border:1px solid var(--mline);border-radius:16px;
+  background:rgba(255,255,255,.85);padding:14px 16px;box-shadow:var(--mglow);
+}
+.m-ch-links b{font-size:13px;color:var(--mtext);display:block;margin-bottom:4px}
+.m-ch-links a{display:block;font-size:12px;color:var(--mblue);padding:9px 0;border-bottom:1px dashed var(--mline)}
+.m-ch-links a:last-child{border-bottom:0}
+/* 卡片上的系列小签 */
+.cat-chip{
+  font-size:10px;color:var(--mcyan);border:1px solid rgba(16,179,214,.4);
+  background:rgba(16,179,214,.06);border-radius:12px;padding:2px 9px;display:inline-block;
+}
 /* 进场动效(footer JS 配合 IntersectionObserver) */
 .m-rise{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
 .m-rise.in{opacity:1;transform:none}
