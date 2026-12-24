@@ -115,6 +115,8 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
 /* Hero 幻灯(v0.5):三帧文案轮换,搜索/标签固定;不用阴影/裁剪层(GPU banding) */
 .m-hero .m-swiper{overflow:hidden}
 .m-hero .swiper-slide{text-align:center}
+.m-hero-fig{position:relative;margin:0 0 10px;border-radius:14px;overflow:hidden;border:1px solid var(--mline);background:#fff}
+.m-hero-fig img{display:block;width:100%;height:140px;object-fit:cover}
 .m-hero .m-kick{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--mblue);background:rgba(47,111,232,.08);border-radius:14px;padding:4px 12px}
 .m-hero .m-slide-h1{font-size:20px;line-height:1.5;color:var(--mtext);font-weight:800;margin-top:10px}
 .m-hero .m-slide-h1 span{background:var(--mgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
