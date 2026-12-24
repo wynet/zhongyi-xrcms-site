@@ -124,6 +124,7 @@ class Lead extends \Phpcmf\Model {
                 'follow_status' => self::WAIT,
                 'follow_note' => '',
                 'uid' => (int)($in['uid'] ?? 0),
+                'client_request_id' => mb_substr(dr_safe_replace(trim((string)($in['client_request_id'] ?? ''))), 0, 64),
                 'ip' => $_SERVER['REMOTE_ADDR'] ?? '', // V-06：只记录不可伪造的 REMOTE_ADDR
                 'inputtime' => $now,
                 'updatetime' => $now,
