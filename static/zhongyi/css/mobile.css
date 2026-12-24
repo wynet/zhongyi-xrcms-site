@@ -445,8 +445,7 @@ mark{background:rgba(245,154,44,.3);color:var(--mamber);padding:0 2px;border-rad
   border-top:1px solid var(--mline);text-align:center;font-size:12px;
   color:var(--mmuted);padding:18px 16px 20px;
 }
-.m-foot .flinks{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 0;margin-top:8px}
-.m-foot .flinks a{color:var(--mmuted);margin:0 8px}
+/* 页脚导航链接(.flinks)已移除:与顶部导航/Tabbar三重重复 */
 .m-foot .fcopy{margin-top:10px;font-size:11px;color:var(--mdim);line-height:1.8}
 /* 底部 Tabbar(固定):横排玻璃胶囊,激活项渐变填充 */
 .m-tabbar{
