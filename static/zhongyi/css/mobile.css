@@ -90,12 +90,7 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
     linear-gradient(180deg,#fdfeff,#ecf3fd);
   border-bottom:1px solid var(--mline);
 }
-.m-hero .bd{
-  display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;
-  letter-spacing:2px;margin-bottom:12px;color:var(--mblue);
-  animation:fadeUp .55s ease both;
-}
-.m-hero .bd svg{flex-shrink:0}
+/* 品牌徽标(.bd)已移除:头部已有 logo,重复 */
 .m-hero h1{font-size:20px;line-height:1.5;color:var(--mtext);font-weight:800;animation:fadeUp .65s .08s ease both}
 .m-hero h1 span{background:var(--mgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .m-hero p{font-size:12px;color:var(--mmuted);margin-top:8px;line-height:1.8;animation:fadeUp .65s .16s ease both}
