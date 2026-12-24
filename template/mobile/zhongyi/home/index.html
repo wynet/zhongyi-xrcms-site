@@ -7,15 +7,31 @@
 {if $pc0.id == 214}{php $zy_faq_url = $pc0['url'];}{/if}
 {/category}
 
-<!-- ① Hero(PG-WAP-01):居中 + 光斑 + 错峰入场 -->
+<!-- ① Hero(PG-WAP-01):三帧文案轮换 + 固定搜索/标签 -->
 <section class="m-hero">
-    <span class="orb" style="position:absolute;width:180px;height:180px;right:-40px;top:-30px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 32%, rgba(47,111,232,.24), rgba(47,111,232,0) 70%);animation:floaty 7s ease-in-out infinite"></span>
-    <span class="orb" style="position:absolute;width:120px;height:120px;left:-30px;bottom:-20px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 32%, rgba(16,179,214,.26), rgba(16,179,214,0) 70%);animation:floaty 9s ease-in-out infinite reverse"></span>
     <div class="bd">
         <svg width="18" height="18" viewBox="0 0 22 22"><defs><linearGradient id="zyhg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6fe8"/><stop offset="1" stop-color="#10b3d6"/></linearGradient></defs><rect x="1" y="1" width="20" height="20" rx="6" fill="none" stroke="url(#zyhg)" stroke-width="1.6"/><circle cx="11" cy="11" r="4.4" fill="url(#zyhg)"/></svg>中亿泰昌
     </div>
-    <h1>特调定制 · 极速出样<br><span>一对一专业技术服务</span></h1>
-    <p>由美国 Brady 化学博士主持研发,2013 年创立于深圳;三大系列 300+ 涂镀添加剂,环保添加剂一站式供应。</p>
+    <div class="m-swiper swiper" id="m-hero-swiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide">
+                <span class="m-kick">表面处理化学品 · 一站式供应商</span>
+                <h1>特调定制 · 极速出样<br><span>一对一专业技术服务</span></h1>
+                <p>由美国 Brady 化学博士主持研发,2013 年创立于深圳;三大系列 300+ 涂镀添加剂,环保添加剂一站式供应。</p>
+            </div>
+            <div class="swiper-slide">
+                <span class="m-kick">三大系列 · 300+ 型号常备现货</span>
+                <div class="m-slide-h1">前处理 / 添加剂 / 后防护<br><span>涂镀全流程一站备齐</span></div>
+                <p>除蜡水、除油粉、代铬添加剂、枪色添加剂、银保护剂等常备库存,参数可比对、配方可定制,全国速发。</p>
+            </div>
+            <div class="swiper-slide">
+                <span class="m-kick">免费寄样 · 到付可抵扣</span>
+                <div class="m-slide-h1">先寄样验证<br><span>参数达标再合作</span></div>
+                <p>提供贴近您产线的样品试用,技术工程师一对一跟进调校;批量采购享梯度价格,长期供应稳定可靠。</p>
+            </div>
+        </div>
+        <div class="swiper-pagination"></div>
+    </div>
     <form class="m-hero-search" action="{SITE_URL}index.php" method="get">
         <input type="hidden" name="s" value="product" />
         <input type="hidden" name="c" value="search" />
@@ -25,6 +41,21 @@
     <div class="tags">
         <span>除蜡水</span><span>除油粉</span><span>代铬添加剂</span><span>枪色添加剂</span><span>银保护剂</span>
     </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var el = document.getElementById('m-hero-swiper');
+        if (!el || typeof Swiper === 'undefined') { return; }
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        new Swiper(el, {
+            loop: true,
+            speed: 600,
+            observer: true,
+            observeParents: true,
+            autoplay: reduced ? false : { delay: 5200, disableOnInteraction: false },
+            pagination: { el: el.querySelector('.swiper-pagination'), clickable: true }
+        });
+    });
+    </script>
 </section>
 
 <!-- ② 产品三大类(PG-WAP-01):横向滑轨玻璃卡 -->

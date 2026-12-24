@@ -121,7 +121,6 @@ input,textarea,select{font-family:inherit}
 /* 漂浮光斑与动效(纯 CSS,自设计稿 v0.4 映射) */
 @keyframes zyFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(3deg)}}
 @keyframes zyFadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-body::after{content:'v20261223o · 本地版';position:fixed;left:6px;bottom:6px;z-index:99999;font-size:10px;font-family:Consolas,monospace;color:#8fa3c0;opacity:.55;pointer-events:none}
 /* 光斑装饰(orb)已全部移除:zyFloat 动画触发 GPU 合成层,径向渐变在部分显卡上渲染出竖向条纹断裂 */
 
 /* 入场动画(错峰,纯 CSS) */

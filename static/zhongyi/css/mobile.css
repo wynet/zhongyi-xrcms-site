@@ -84,7 +84,7 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(3deg)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 .m-hero{
-  text-align:center;padding:26px 18px 24px;position:relative;overflow:hidden;
+  text-align:center;padding:26px 18px 24px;position:relative;
   background:
     radial-gradient(420px 220px at 50% -8%, rgba(47,111,232,.18), transparent 64%),
     linear-gradient(180deg,#fdfeff,#ecf3fd);
@@ -112,6 +112,16 @@ input,textarea,select,button{font-family:inherit;font-size:15px}
   font-size:10px;border:1px solid var(--mline);background:rgba(255,255,255,.7);
   padding:4px 12px;border-radius:14px;color:var(--mmuted);
 }
+/* Hero 幻灯(v0.5):三帧文案轮换,搜索/标签固定;不用阴影/裁剪层(GPU banding) */
+.m-hero .m-swiper{overflow:hidden}
+.m-hero .swiper-slide{text-align:center}
+.m-hero .m-kick{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--mblue);background:rgba(47,111,232,.08);border-radius:14px;padding:4px 12px}
+.m-hero .m-slide-h1{font-size:20px;line-height:1.5;color:var(--mtext);font-weight:800;margin-top:10px}
+.m-hero .m-slide-h1 span{background:var(--mgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.m-hero .swiper-slide p{font-size:12px;color:var(--mmuted);margin-top:8px;line-height:1.8}
+.m-hero .swiper-pagination{position:static;margin-top:10px}
+.m-hero .swiper-pagination-bullet{background:var(--mblue);opacity:.22;width:7px;height:7px;border-radius:6px;transition:.25s;margin:0 3px !important}
+.m-hero .swiper-pagination-bullet-active{opacity:1;width:20px;background:var(--mgrad)}
 /* ---------- 通用区块 ---------- */
 .m-sec{padding:16px 16px 2px}
 .m-sec h3{font-size:15px;color:var(--mtext);display:flex;align-items:baseline;gap:8px;margin-bottom:12px;font-weight:800}
