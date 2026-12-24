@@ -1,0 +1,136 @@
+<view class="page has-ctabar">
+  <zy-nav title="产品详情" theme="light" back="{{true}}" />
+
+  <view wx:if="{{loading}}" class="loading"><view class="spin"></view>LOADING</view>
+
+  <view wx:elif="{{error}}" class="state">
+    <text class="state-title">{{errorCode === 40400 ? '产品不存在或已下架' : '加载失败'}}</text>
+    <view class="state-desc">{{error}}</view>
+    <view class="state-btn" bindtap="retry">重新加载</view>
+    <view class="state-link" bindtap="goHome">返回首页</view>
+  </view>
+
+  <block wx:else>
+    <!-- 宽幅图 -->
+    <view class="banner">
+      <image class="banner-img" src="{{cover}}" mode="aspectFill" />
+      <text class="flag {{product.payable ? 'flag-pay' : 'flag-inq'}} banner-flag">{{product.payable ? '可直购 · 示例价' : '仅询价 · 特调定制'}}</text>
+    </view>
+
+    <!-- 浮层信息卡 -->
+    <view class="info">
+      <view class="info-top">
+        <text wx:if="{{product.code}}" class="info-code mono">{{product.code}}</text>
+        <text class="info-name">{{product.title}}</text>
+      </view>
+      <view class="dtags">
+        <text wx:for="{{tags}}" wx:key="*this" class="dtag">{{item}}</text>
+      </view>
+      <view class="price-row">
+        <block wx:if="{{product.payable}}">
+          <text class="price mono">{{product.priceText}}</text>
+          <text class="price-note">起（以规格价为准）</text>
+        </block>
+        <block wx:else>
+          <view class="price-inq">
+            <text class="price-dim">热线询价</text>
+            <text class="price-tel mono">{{tel}}</text>
+          </view>
+        </block>
+        <text class="service">{{serviceNote}}</text>
+      </view>
+      <text wx:if="{{product.description}}" class="desc">{{product.description}}</text>
+    </view>
+
+    <!-- 资料直链（有才显示） -->
+    <view wx:if="{{sdsUrl}}" class="sds" bindtap="downloadSds" hover-class="pressed">
+      <text class="sds-ic mono">SDS</text>
+      <text class="sds-txt">安全数据表 · 点击直接下载，无需留资</text>
+      <view class="sds-ar"></view>
+    </view>
+
+    <!-- 技术参数（结构化表格，禁用 rich-text 直塞） -->
+    <view wx:if="{{params.length}}" class="block">
+      <view class="block-head" bindtap="toggleParams">
+        <text class="block-title">技术参数</text>
+        <text class="block-meta mono">{{params.length}} 项 {{paramsOpen ? '收起' : '展开'}}</text>
+        <view class="chev {{paramsOpen ? 'up' : ''}}"></view>
+      </view>
+      <view wx:if="{{paramsOpen}}" class="table">
+        <view wx:for="{{params}}" wx:key="id" class="trow">
+          <text class="tkey">{{item.key}}</text>
+          <text class="tval">{{item.value}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 详情正文（富文本仅用于正文；参数已表格化） -->
+    <view wx:if="{{hasContent}}" class="block">
+      <view class="block-head static">
+        <text class="block-title">产品详情</text>
+      </view>
+      <view class="content">
+        <rich-text nodes="{{content}}"></rich-text>
+      </view>
+    </view>
+
+    <!-- 相关产品 -->
+    <view wx:if="{{recommend.length}}" class="rel-sec">
+      <view class="sec-head">
+        <text class="sec-title">相关产品</text>
+        <text class="sec-en">RELATED</text>
+        <view class="sec-more" bindtap="goCat">更多</view>
+      </view>
+      <scroll-view class="rel-swipe" scroll-x="{{true}}" enable-flex="{{true}}">
+        <view
+          wx:for="{{recommend}}"
+          wx:key="id"
+          class="rel-card"
+          data-id="{{item.id}}"
+          bindtap="goRelated"
+          hover-class="pressed"
+        >
+          <view class="rel-fig">
+            <image class="rel-img" src="{{item.cover}}" mode="aspectFill" lazy-load="{{true}}" />
+            <text class="flag {{item.payable ? 'flag-pay' : 'flag-inq'}} rel-flag">{{item.payable ? '可直购' : '仅询价'}}</text>
+          </view>
+          <view class="rel-body">
+            <text wx:if="{{item.code}}" class="rel-code mono">{{item.code}}</text>
+            <text class="rel-name">{{item.title}}</text>
+            <view class="rel-foot">
+              <text class="rel-price mono {{item.payable ? '' : 'rel-price-dim'}}">{{item.payable ? item.priceText : '询价'}}</text>
+              <text class="rel-act">{{item.payable ? '购买' : '询价'}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </block>
+
+  <!-- 吸底 CTA：联系业务 / 要报价或寄样 / 申请寄样或立即购买 -->
+  <view wx:if="{{!loading && !error}}" class="ctabar">
+    <view class="cta-btn cta-ghost" bindtap="callTel" hover-class="pressed">联系业务</view>
+    <view
+      wx:if="{{product.payable}}"
+      class="cta-btn cta-amber"
+      data-type="sample"
+      bindtap="goForm"
+      hover-class="pressed"
+    >申请寄样</view>
+    <view
+      wx:else
+      class="cta-btn cta-amber"
+      data-type="quote"
+      bindtap="goForm"
+      hover-class="pressed"
+    >要报价</view>
+    <view wx:if="{{product.payable}}" class="cta-btn cta-pri" bindtap="goBuy" hover-class="pressed">立即购买</view>
+    <view
+      wx:else
+      class="cta-btn cta-pri"
+      data-type="sample"
+      bindtap="goForm"
+      hover-class="pressed"
+    >申请寄样</view>
+  </view>
+</view>

@@ -49,6 +49,9 @@ static/assets/js/*
 !static/assets/js/zy-area.js
 !static/assets/js/zy-area.json
 
+# ---- 微信小程序客户端（原生 WXML/WXSS/JS，方案C） ----
+!/miniprogram
+
 # ---- 项目文档（画像规则/流程图等，全部自有内容） ----
 !/docs
 

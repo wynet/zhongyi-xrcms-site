@@ -1,0 +1,66 @@
+<view class="page">
+  <zy-nav title="我的订单" theme="light" back="{{true}}" />
+
+  <!-- 状态 Tab -->
+  <scroll-view class="tabs" scroll-x="{{true}}" enable-flex="{{true}}">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="value"
+      class="tab {{status === item.value ? 'on' : ''}}"
+      data-value="{{item.value}}"
+      bindtap="onTab"
+    >{{item.label}}</view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}" class="loading"><view class="spin"></view>LOADING</view>
+
+  <view wx:elif="{{needBind}}" class="state">
+    <text class="state-title">尚未绑定会员</text>
+    <view class="state-desc">授权手机号后即可查看您的历史订单与物流状态。</view>
+    <view class="state-btn" bindtap="goProfile">去「我的」授权</view>
+    <view class="state-link" bindtap="goHome">返回首页</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state">
+    <text class="state-title">订单加载失败</text>
+    <view class="state-desc">{{error}}</view>
+    <view class="state-btn" bindtap="retry">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view class="list">
+      <view
+        wx:for="{{items}}"
+        wx:key="orderSn"
+        class="o-card"
+        data-index="{{index}}"
+        bindtap="tapOrder"
+        hover-class="pressed"
+      >
+        <view class="o-head">
+          <text class="o-date mono">{{item.dateText}}</text>
+          <text class="o-st {{item.statusCls}}">{{item.statusName}}</text>
+        </view>
+        <text class="o-title">{{item.title}}</text>
+        <view class="o-meta">
+          <text class="o-type">{{item.typeLabel}}</text>
+          <text class="o-sn mono">{{item.orderSn}}</text>
+        </view>
+        <view class="o-foot">
+          <text class="o-amt-label">订单金额</text>
+          <text class="o-amt mono">¥{{item.amountText}}</text>
+          <view class="o-detail">查看状态</view>
+        </view>
+      </view>
+
+      <view wx:if="{{!items.length}}" class="empty">
+        <text>暂无订单记录</text>
+        <view class="empty-act" bindtap="goHome" hover-class="pressed">去逛逛产品</view>
+      </view>
+
+      <view wx:if="{{items.length && loadingMore}}" class="loading"><view class="spin"></view>LOADING</view>
+      <view wx:elif="{{items.length && hasMore}}" class="load-end">上拉加载更多</view>
+      <view wx:elif="{{items.length && !hasMore}}" class="load-end">— 已加载全部 —</view>
+    </view>
+  </block>
+</view>

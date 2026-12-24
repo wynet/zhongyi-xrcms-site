@@ -1,0 +1,193 @@
+<view class="page has-tabbar">
+  <zy-nav title="中亿泰昌" theme="brand" />
+
+  <!-- ① Hero：实拍图 + 浮层信息卡（三帧轮播） -->
+  <view class="hero">
+    <swiper
+      class="hero-swiper"
+      autoplay="{{true}}"
+      interval="5200"
+      duration="600"
+      circular="{{true}}"
+      bindchange="onHeroChange"
+    >
+      <swiper-item wx:for="{{heroSlides}}" wx:key="key">
+        <view class="hero-slide">
+          <view class="hero-fig">
+            <image class="hero-img" src="/assets/img/hero-line.jpg" mode="aspectFill" />
+            <view class="hero-idx mono">0{{index + 1}} / 03</view>
+          </view>
+          <view class="hero-panel">
+            <text class="hero-kicker">{{item.kicker}}</text>
+            <view class="hero-h1">{{item.h1a}}<text class="hero-h1-em">{{item.h1b}}</text></view>
+            <text class="hero-p">{{item.p}}</text>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+    <view class="hero-dots">
+      <view wx:for="{{heroSlides}}" wx:key="key" class="dot {{heroIndex === index ? 'on' : ''}}"></view>
+    </view>
+  </view>
+
+  <!-- 固定搜索与快捷标签 -->
+  <view class="wrap hero-search">
+    <view class="search">
+      <image class="search-ic" src="/assets/icons/search.svg" mode="aspectFit" />
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="搜索型号或场景，如 TC-101 除蜡水"
+        placeholder-class="ph"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onSearch"
+      />
+      <view class="search-btn" bindtap="onSearch" hover-class="pressed">搜索</view>
+    </view>
+    <view class="tags">
+      <text
+        wx:for="{{tags}}"
+        wx:key="*this"
+        class="tag"
+        data-kw="{{item}}"
+        bindtap="goTag"
+        hover-class="pressed"
+      >{{item}}</text>
+    </view>
+  </view>
+
+  <!-- ② 产品三大类 -->
+  <view class="sec">
+    <view class="sec-head">
+      <text class="sec-title">产品三大类</text>
+      <text class="sec-en">LINES</text>
+      <view class="sec-more" bindtap="goAllProducts">全部</view>
+    </view>
+    <scroll-view class="rail" scroll-x="{{true}}" enable-flex="{{true}}">
+      <view
+        wx:for="{{lines}}"
+        wx:key="id"
+        class="line-card"
+        data-id="{{item.id}}"
+        bindtap="goLine"
+        hover-class="pressed"
+      >
+        <view class="line-fig">
+          <image class="line-img" src="{{item.img}}" mode="aspectFill" lazy-load="{{true}}" />
+          <text class="line-no mono">LINE 0{{index + 1}}</text>
+        </view>
+        <view class="line-body">
+          <text class="line-name">{{item.name}}</text>
+          <text class="line-sub">{{item.sub}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ③ 热门产品：横向滑动 -->
+  <view class="sec">
+    <view class="sec-head">
+      <text class="sec-title">热门产品</text>
+      <text class="sec-en">POPULAR</text>
+      <view class="sec-more" bindtap="goAllProducts">更多</view>
+    </view>
+    <view wx:if="{{popularLoading}}" class="loading"><view class="spin"></view>LOADING</view>
+    <view wx:elif="{{popularError}}" class="state">
+      <text class="state-title">产品加载失败</text>
+      <view class="state-desc">{{popularError}}</view>
+      <view class="state-btn" bindtap="retryPopular">重新加载</view>
+    </view>
+    <scroll-view wx:else class="swipe" scroll-x="{{true}}" enable-flex="{{true}}">
+      <view
+        wx:for="{{popular}}"
+        wx:key="id"
+        class="p-card"
+        data-id="{{item.id}}"
+        bindtap="goDetail"
+        hover-class="pressed"
+      >
+        <view class="p-fig">
+          <image class="p-img" src="{{item.cover}}" mode="aspectFill" lazy-load="{{true}}" />
+          <text class="flag {{item.payable ? 'flag-pay' : 'flag-inq'}} p-flag">{{item.payable ? '可直购' : '仅询价'}}</text>
+        </view>
+        <view class="p-body">
+          <text wx:if="{{item.code}}" class="p-code mono">{{item.code}}</text>
+          <text class="p-name">{{item.title}}</text>
+          <view class="p-foot">
+            <text class="p-price mono {{item.payable ? '' : 'p-price-dim'}}">{{item.payable ? item.priceText + ' 起' : '热线询价'}}</text>
+            <view
+              class="p-act"
+              data-id="{{item.id}}"
+              data-pay="{{item.payable ? 1 : 0}}"
+              data-model="{{item.rawTitle}}"
+              catchtap="goPopularAct"
+            >{{item.payable ? '购买' : '寄样'}}</view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ④ 数据条 -->
+  <view class="wrap stats-wrap">
+    <view class="stats">
+      <view wx:for="{{stats}}" wx:key="num" class="stat">
+        <text class="stat-num mono">{{item.num}}</text>
+        <text class="stat-label">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ⑤ 热门问题 -->
+  <view class="sec">
+    <view class="sec-head">
+      <text class="sec-title">热门问题</text>
+      <text class="sec-en">FAQ</text>
+      <view class="sec-more" bindtap="goFaq">全部</view>
+    </view>
+    <view wx:if="{{faqLoading}}" class="loading"><view class="spin"></view>LOADING</view>
+    <view wx:elif="{{faqError}}" class="state">
+      <text class="state-title">问题加载失败</text>
+      <view class="state-desc">{{faqError}}</view>
+      <view class="state-btn" bindtap="retryFaq">重新加载</view>
+    </view>
+    <view wx:else class="faq-card">
+      <view
+        wx:for="{{faqs}}"
+        wx:key="id"
+        class="faq-row {{faqOpen === index ? 'open' : ''}}"
+        data-index="{{index}}"
+        bindtap="toggleFaq"
+      >
+        <text class="faq-qn mono">Q0{{index + 1}}</text>
+        <view class="faq-main">
+          <text class="faq-q">{{item.question}}</text>
+          <text wx:if="{{faqOpen === index}}" class="faq-a">{{item.answer}}</text>
+        </view>
+        <view class="faq-plus"></view>
+      </view>
+      <view wx:if="{{!faqs.length}}" class="empty faq-empty">暂无可展示的问题</view>
+    </view>
+  </view>
+
+  <!-- ⑥ CTA -->
+  <view class="sec">
+    <view class="cta">
+      <text class="cta-en mono">SAMPLE / QUOTE</text>
+      <text class="cta-title">需要产品报价或寄样试用？</text>
+      <text class="cta-p">提交需求后，业务专员将尽快与您联系</text>
+      <view class="cta-btns">
+        <view class="btn cta-btn-a" bindtap="goQuote" hover-class="pressed">申请报价</view>
+        <view class="btn cta-btn-b" bindtap="goSample" hover-class="pressed">申请寄样</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 页脚（极简：公司/热线/版权，不堆导航链接） -->
+  <view class="foot">
+    <text class="foot-line">{{site.company}}</text>
+    <text class="foot-line">服务热线 <text class="foot-tel mono" bindtap="callTel">{{site.tel}}</text>（{{site.time}}）</text>
+    <text class="foot-copy">© 2026 中亿泰昌 · 版权所有</text>
+  </view>
+</view>

@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "我的",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#eef4fc",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "zy-nav": "/components/zy-nav/index"
+  }
+}

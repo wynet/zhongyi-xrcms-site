@@ -1,0 +1,112 @@
+<view class="page has-tabbar">
+  <zy-nav title="产品中心" theme="brand" />
+
+  <!-- 搜索 -->
+  <view class="wrap top">
+    <view class="search">
+      <image class="search-ic" src="/assets/icons/search.svg" mode="aspectFit" />
+      <input
+        class="search-input"
+        value="{{kwInput}}"
+        placeholder="型号 / 名称 / 场景关键词"
+        placeholder-class="ph"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onSearch"
+      />
+      <view wx:if="{{kw}}" class="kw-clear" bindtap="onClearKw" hover-class="pressed">清除</view>
+      <view class="search-btn" bindtap="onSearch" hover-class="pressed">搜索</view>
+    </view>
+  </view>
+
+  <!-- 系列 Tab -->
+  <scroll-view class="tabs" scroll-x="{{true}}" enable-flex="{{true}}">
+    <view class="tab {{catid === 0 ? 'on' : ''}}" data-id="0" bindtap="onTab">全部</view>
+    <view
+      wx:for="{{lines}}"
+      wx:key="id"
+      class="tab {{catid === item.id ? 'on' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onTab"
+    >{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 筛选条 -->
+  <view class="wrap filters-wrap">
+    <view class="filters">
+      <view class="fchip {{filter === 'all' ? 'on' : ''}}" data-f="all" bindtap="onFilter">全部</view>
+      <view class="fchip {{filter === 'pay' ? 'on' : ''}}" data-f="pay" bindtap="onFilter">可直购</view>
+      <view class="fchip {{filter === 'inq' ? 'on' : ''}}" data-f="inq" bindtap="onFilter">仅询价</view>
+      <text class="fcount mono">{{countText}}</text>
+    </view>
+  </view>
+
+  <!-- 首屏加载 -->
+  <view wx:if="{{loading}}" class="loading"><view class="spin"></view>LOADING</view>
+
+  <!-- 错误 -->
+  <view wx:elif="{{error}}" class="state">
+    <text class="state-title">产品加载失败</text>
+    <view class="state-desc">{{error}}</view>
+    <view class="state-btn" bindtap="retry">重新加载</view>
+  </view>
+
+  <!-- 列表 -->
+  <view wx:else class="list">
+    <view
+      wx:for="{{displayItems}}"
+      wx:key="id"
+      class="big-card"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+      hover-class="pressed"
+    >
+      <view class="big-fig">
+        <image class="big-img" src="{{item.cover}}" mode="aspectFill" lazy-load="{{true}}" />
+        <text class="flag {{item.payable ? 'flag-pay' : 'flag-inq'}} big-flag">{{item.payable ? '可直购 · 示例价' : '仅询价 · 特调定制'}}</text>
+      </view>
+      <view class="big-body">
+        <view class="big-top">
+          <text wx:if="{{item.code}}" class="big-code mono">{{item.code}}</text>
+          <text wx:if="{{item.catName}}" class="big-cat">{{item.catName}}</text>
+        </view>
+        <text class="big-name">{{item.title}}</text>
+        <text wx:if="{{item.description}}" class="big-desc">{{item.description}}</text>
+        <view class="big-foot">
+          <text class="big-price mono {{item.payable ? '' : 'big-price-dim'}}">{{item.payable ? item.priceText + ' 起' : '热线询价'}}</text>
+          <view class="big-acts">
+            <view
+              class="btn btn-ghost btn-sm"
+              data-model="{{item.rawTitle}}"
+              catchtap="goQuote"
+              hover-class="pressed"
+            >询价</view>
+            <view
+              wx:if="{{item.payable}}"
+              class="btn btn-pri btn-sm"
+              data-id="{{item.id}}"
+              catchtap="goDetail"
+              hover-class="pressed"
+            >购买</view>
+            <view
+              wx:else
+              class="btn btn-pri btn-sm"
+              data-model="{{item.rawTitle}}"
+              catchtap="goSample"
+              hover-class="pressed"
+            >申请寄样</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!displayItems.length}}" class="empty">
+      <text>没有符合条件的产品</text>
+      <view class="empty-act" bindtap="resetAll" hover-class="pressed">查看全部产品</view>
+    </view>
+
+    <view wx:if="{{displayItems.length && loadingMore}}" class="loading"><view class="spin"></view>LOADING</view>
+    <view wx:elif="{{displayItems.length && hasMore}}" class="load-end">上拉加载更多</view>
+    <view wx:elif="{{displayItems.length && !hasMore}}" class="load-end">— 已加载全部 —</view>
+  </view>
+</view>

@@ -1,0 +1,42 @@
+<view class="page">
+  <zy-nav title="收银台" theme="light" back="{{true}}" />
+
+  <view wx:if="{{!ready}}" class="state">
+    <text class="state-title">支付信息已失效</text>
+    <view class="state-desc">订单信息未找到，可能页面已过期；可前往「我的订单」查看待支付订单。</view>
+    <view class="state-btn" bindtap="goOrders">查看我的订单</view>
+    <view class="state-link" bindtap="goHome">返回首页</view>
+  </view>
+
+  <block wx:else>
+    <view class="cash-head">
+      <text class="cash-label mono">AMOUNT DUE</text>
+      <text class="cash-amt mono">¥{{amountText}}</text>
+      <text wx:if="{{title}}" class="cash-title">{{title}}</text>
+      <text class="cash-sn mono">订单号 {{orderSn}}</text>
+    </view>
+
+    <view class="cash-card">
+      <view class="cash-row">
+        <view class="cash-lft">
+          <view class="wx-ic">微</view>
+          <text class="cash-name">微信支付</text>
+        </view>
+        <text class="cash-default">默认</text>
+      </view>
+      <view class="cash-row">
+        <text class="cash-lft-text">支付确认</text>
+        <text class="cash-val">以服务端回调结果为准</text>
+      </view>
+    </view>
+
+    <view class="pay-wrap">
+      <view class="btn btn-wx btn-block pay-btn {{paying ? 'btn-disabled' : ''}}" bindtap="onPay" hover-class="pressed">{{paying ? '支付中…' : '立即支付 ¥' + amountText}}</view>
+    </view>
+
+    <view class="cash-note">
+      <text class="cash-note-line">取消或支付失败将停留在本页，订单保持「待支付」</text>
+      <text class="cash-note-line">可重试支付，或 <text class="cash-link" bindtap="callTel">联系客服</text></text>
+    </view>
+  </block>
+</view>

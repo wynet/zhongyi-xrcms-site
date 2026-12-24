@@ -1,0 +1,102 @@
+<view class="page has-tabbar">
+  <zy-nav title="常见问题" theme="brand" />
+
+  <!-- 页头：左对齐技术刊物风 -->
+  <view class="mast">
+    <text class="mast-en mono">KNOWLEDGE BASE</text>
+    <text class="mast-title">{{tab === 'faq' ? '常见问题' : '资料下载'}}</text>
+    <text class="mast-p">{{tab === 'faq' ? '选型、工艺、寄样与售后常见疑问，点开即看；未覆盖的问题请直接来电。' : 'TDS / SDS 工艺资料点击即下，不注册、不留资。'}}</text>
+    <view wx:if="{{tab === 'faq' && !faqLoading && faqLoaded && !faqError}}" class="mast-chip mono">{{faqTotal}} 条问题</view>
+    <view wx:if="{{tab === 'download' && !dlLoading && dlLoaded && !dlError}}" class="mast-chip mono">{{dlTotal}} 份资料</view>
+  </view>
+
+  <view class="wrap tools">
+    <!-- 分段切换 -->
+    <view class="seg">
+      <view class="seg-item {{tab === 'faq' ? 'on' : ''}}" data-tab="faq" bindtap="switchTab">常见问题</view>
+      <view class="seg-item {{tab === 'download' ? 'on' : ''}}" data-tab="download" bindtap="switchTab">资料下载</view>
+    </view>
+    <!-- 搜索 -->
+    <view class="search mt24">
+      <image class="search-ic" src="/assets/icons/search.svg" mode="aspectFit" />
+      <input
+        class="search-input"
+        value="{{kwInput}}"
+        placeholder="{{tab === 'faq' ? '搜索问题关键词' : '搜索资料标题'}}"
+        placeholder-class="ph"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onSearch"
+      />
+      <view wx:if="{{kw}}" class="kw-clear" bindtap="onClearKw" hover-class="pressed">清除</view>
+      <view class="search-btn" bindtap="onSearch" hover-class="pressed">搜索</view>
+    </view>
+  </view>
+
+  <!-- FAQ 列表 -->
+  <block wx:if="{{tab === 'faq'}}">
+    <view wx:if="{{faqLoading}}" class="loading"><view class="spin"></view>LOADING</view>
+    <view wx:elif="{{faqError}}" class="state">
+      <text class="state-title">问题加载失败</text>
+      <view class="state-desc">{{faqError}}</view>
+      <view class="state-btn" bindtap="retry">重新加载</view>
+    </view>
+    <block wx:else>
+      <view class="faq-wrap">
+        <view class="faq-card">
+          <view
+            wx:for="{{faqs}}"
+            wx:key="id"
+            class="faq-row {{faqOpen === index ? 'open' : ''}}"
+            data-index="{{index}}"
+            bindtap="toggleFaq"
+          >
+            <text class="faq-qn mono">Q{{item.qno}}</text>
+            <view class="faq-main">
+              <text class="faq-q">{{item.question}}</text>
+              <text wx:if="{{faqOpen === index}}" class="faq-a">{{item.answer}}</text>
+            </view>
+            <view class="faq-plus"></view>
+          </view>
+        </view>
+        <view wx:if="{{!faqs.length}}" class="empty">没有找到相关问题，可换关键词或直接联系业务</view>
+        <view wx:if="{{loadingMore}}" class="loading"><view class="spin"></view>LOADING</view>
+        <view wx:elif="{{faqs.length && faqHasMore}}" class="load-end">上拉加载更多</view>
+        <view wx:elif="{{faqs.length && !faqHasMore}}" class="load-end">— 已加载全部 —</view>
+      </view>
+    </block>
+  </block>
+
+  <!-- 资料下载 -->
+  <block wx:else>
+    <view wx:if="{{dlLoading}}" class="loading"><view class="spin"></view>LOADING</view>
+    <view wx:elif="{{dlError}}" class="state">
+      <text class="state-title">资料加载失败</text>
+      <view class="state-desc">{{dlError}}</view>
+      <view class="state-btn" bindtap="retry">重新加载</view>
+    </view>
+    <block wx:else>
+      <view class="dl-wrap">
+        <view
+          wx:for="{{dls}}"
+          wx:key="id"
+          class="dl-row"
+          data-index="{{index}}"
+          bindtap="openFile"
+          hover-class="pressed"
+        >
+          <view class="dl-ic mono">{{item.ext}}</view>
+          <view class="dl-info">
+            <text class="dl-title">{{item.title}}</text>
+            <text class="dl-meta mono">{{item.meta}}</text>
+          </view>
+          <view class="dl-act {{item.hasFile ? '' : 'off'}}">{{item.hasFile ? '下载' : '整理中'}}</view>
+        </view>
+        <view wx:if="{{!dls.length}}" class="empty">暂无相关资料</view>
+        <view wx:if="{{loadingMore}}" class="loading"><view class="spin"></view>LOADING</view>
+        <view wx:elif="{{dls.length && dlHasMore}}" class="load-end">上拉加载更多</view>
+        <view wx:elif="{{dls.length && !dlHasMore}}" class="load-end">— 已加载全部 —</view>
+      </view>
+    </block>
+  </block>
+</view>

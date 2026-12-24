@@ -1,0 +1,128 @@
+<view class="page has-ctabar">
+  <zy-nav title="确认订单" theme="light" back="{{true}}" />
+
+  <view wx:if="{{loading}}" class="loading"><view class="spin"></view>LOADING</view>
+
+  <view wx:elif="{{error}}" class="state">
+    <text class="state-title">订单信息加载失败</text>
+    <view class="state-desc">{{error}}</view>
+    <view class="state-btn" bindtap="retry">重新加载</view>
+    <view class="state-link" bindtap="goHome">返回首页</view>
+  </view>
+
+  <!-- 不可在线支付（payable=0）：不展示价格与购买入口 -->
+  <block wx:elif="{{blocked}}">
+    <view class="blocked">
+      <text class="blocked-code mono">INQUIRY ONLY</text>
+      <text class="blocked-title">该产品仅支持询价</text>
+      <text class="blocked-p">此类型号需按工艺与资质确认，不支持在线支付；可申请报价或寄样，由业务专员一对一跟进。</text>
+      <view class="blocked-prod" wx:if="{{product}}">
+        <image class="blocked-img" src="{{cover}}" mode="aspectFill" />
+        <view class="blocked-info">
+          <text wx:if="{{product.code}}" class="blocked-model mono">{{product.code}}</text>
+          <text class="blocked-name">{{product.title}}</text>
+        </view>
+      </view>
+      <view class="blocked-btns">
+        <view class="btn btn-pri btn-block" bindtap="goSample" hover-class="pressed">申请寄样</view>
+        <view class="btn btn-amber btn-block mt16" bindtap="goQuote" hover-class="pressed">申请报价</view>
+        <view class="blocked-home" bindtap="goHome">返回首页</view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 收货地址 -->
+    <view class="addr" bindtap="chooseAddr" hover-class="pressed">
+      <view class="addr-badge mono">ADDR</view>
+      <view class="addr-main">
+        <block wx:if="{{address && !manual}}">
+          <view class="addr-name">{{address.name}} <text class="addr-phone mono">{{address.phone}}</text></view>
+          <text class="addr-text">{{address.full}}</text>
+        </block>
+        <block wx:else>
+          <text class="addr-empty">选择收货地址</text>
+          <text class="addr-hint">点击使用微信收货地址，或手动填写</text>
+        </block>
+      </view>
+      <view class="addr-ar"></view>
+    </view>
+    <view class="addr-tools">
+      <text class="addr-tool" bindtap="chooseAddr">微信地址</text>
+      <text class="addr-dot">·</text>
+      <text class="addr-tool" bindtap="toggleManual">{{manual ? '收起手动填写' : '手动填写'}}</text>
+    </view>
+
+    <view wx:if="{{manual}}" class="manual">
+      <view class="field">
+        <view class="field-label">收货人<text class="field-req">*</text></view>
+        <input class="field-input" value="{{mName}}" maxlength="20" placeholder="收货人姓名" placeholder-class="ph" bindinput="onMNameInput" />
+      </view>
+      <view class="field">
+        <view class="field-label">手机号<text class="field-req">*</text></view>
+        <input class="field-input" type="number" value="{{mPhone}}" maxlength="11" placeholder="收货人手机号" placeholder-class="ph" bindinput="onMPhoneInput" />
+      </view>
+      <view class="field">
+        <view class="field-label">收货地址<text class="field-req">*</text></view>
+        <textarea class="field-textarea" value="{{mAddr}}" maxlength="160" placeholder="省 / 市 / 区 / 街道门牌号" placeholder-class="ph" bindinput="onMAddrInput" />
+      </view>
+    </view>
+
+    <!-- 商品 -->
+    <view class="item">
+      <view class="item-head">
+        <text class="item-h">订单商品</text>
+        <text class="item-en mono">ITEM</text>
+      </view>
+      <view class="item-prod">
+        <image class="item-img" src="{{cover}}" mode="aspectFill" />
+        <view class="item-info">
+          <text wx:if="{{product.code}}" class="item-code mono">{{product.code}}</text>
+          <text class="item-name">{{product.title}}</text>
+          <text class="item-price mono">{{product.priceText}}</text>
+        </view>
+      </view>
+      <view class="qty-row">
+        <text class="qty-label">购买数量</text>
+        <view class="qty">
+          <view class="qty-btn {{num <= 1 ? 'off' : ''}}" bindtap="onMinus">−</view>
+          <text class="qty-num mono">{{num}}</text>
+          <view class="qty-btn" bindtap="onPlus">+</view>
+        </view>
+      </view>
+      <view class="sum-row">
+        <text class="sum-label">商品金额</text>
+        <text class="sum-val mono">¥{{subtotalText}}</text>
+      </view>
+      <view class="sum-row">
+        <text class="sum-label">运费</text>
+        <text class="sum-val sum-free">全国包邮</text>
+      </view>
+      <view class="sum-total">
+        <text class="sum-total-label">合计</text>
+        <text class="sum-total-val mono">¥{{subtotalText}}</text>
+      </view>
+    </view>
+
+    <view class="brief">
+      <text class="brief-line">· 仅可直购标准品可进入本页，询价品类服务端会直接拒绝下单</text>
+      <text class="brief-line">· 支付结果以微信回调与服务器确认为准，不以客户端返回为准</text>
+    </view>
+
+    <view wx:if="{{submitError}}" class="msg msg-err brief-err">{{submitError}}</view>
+    <view class="brief-links">
+      <text class="brief-link" bindtap="goQuote">需要报价？</text>
+      <text class="brief-link" bindtap="goSample">申请寄样</text>
+      <text class="brief-link" bindtap="callTel">联系客服</text>
+    </view>
+  </block>
+
+  <!-- 吸底支付条 -->
+  <view wx:if="{{!loading && !error && !blocked}}" class="ctabar">
+    <view class="cta-amt">
+      <text class="cta-amt-label">合计</text>
+      <text class="cta-amt-num mono">¥{{subtotalText}}</text>
+    </view>
+    <view class="btn btn-wx cta-pay {{submitting ? 'btn-disabled' : ''}}" bindtap="onSubmit" hover-class="pressed">{{submitting ? '正在创建订单…' : '微信支付'}}</view>
+  </view>
+</view>

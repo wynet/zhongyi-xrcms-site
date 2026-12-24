@@ -1,0 +1,42 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/product/list",
+    "pages/product/detail",
+    "pages/faq/list",
+    "pages/profile/index",
+    "pages/form/index"
+  ],
+  "subPackages": [
+    {
+      "root": "packageOrder",
+      "pages": [
+        "pages/order/confirm",
+        "pages/pay/cashier",
+        "pages/pay/result",
+        "pages/user/orders"
+      ]
+    }
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#eef4fc",
+    "backgroundTextStyle": "dark",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "中亿泰昌"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8fa3c0",
+    "selectedColor": "#2f6fe8",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/product/list", "text": "产品" },
+      { "pagePath": "pages/faq/list", "text": "FAQ" },
+      { "pagePath": "pages/profile/index", "text": "我的" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,178 @@
+.result {
+  padding: 64rpx 40rpx 0;
+  text-align: center;
+}
+
+.ring {
+  position: relative;
+  width: 136rpx;
+  height: 136rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-blue {
+  background: #eef5ff;
+  border: 2rpx solid #c9dcff;
+}
+
+.ring-green {
+  background: #e9f7ee;
+  border: 2rpx solid #b7e2c6;
+}
+
+.ring-amber {
+  background: #fff6e8;
+  border: 2rpx solid #f0cb92;
+}
+
+.ring-gray {
+  background: #f1f5fb;
+  border: 2rpx solid var(--line);
+}
+
+.ring-spin {
+  position: absolute;
+  left: -6rpx;
+  right: -6rpx;
+  top: -6rpx;
+  bottom: -6rpx;
+  border: 4rpx solid rgba(15, 168, 204, 0.28);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.check {
+  width: 34rpx;
+  height: 64rpx;
+  border-right: 7rpx solid #1e7b3c;
+  border-bottom: 7rpx solid #1e7b3c;
+  transform: rotate(45deg) translate(-4rpx, -6rpx);
+}
+
+.clock {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  border: 5rpx solid var(--amber);
+  position: relative;
+}
+
+.clock::before,
+.clock::after {
+  content: '';
+  position: absolute;
+  background: var(--amber);
+  border-radius: 2rpx;
+}
+
+.clock::before {
+  left: 50%;
+  top: 8rpx;
+  width: 4rpx;
+  height: 16rpx;
+  margin-left: -2rpx;
+}
+
+.clock::after {
+  left: 50%;
+  top: 50%;
+  width: 16rpx;
+  height: 4rpx;
+  margin-top: -2rpx;
+  margin-left: -2rpx;
+}
+
+.minus {
+  width: 44rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: var(--dim);
+}
+
+.r-title {
+  display: block;
+  margin-top: 32rpx;
+  font-size: 38rpx;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.r-p {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: var(--muted);
+  line-height: 1.85;
+}
+
+.r-p-sub {
+  margin-top: 4rpx;
+}
+
+/* 订单摘要 */
+.summary {
+  margin: 44rpx 32rpx 0;
+  padding: 8rpx 26rpx;
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 24rpx;
+}
+
+.srow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 22rpx 0;
+  border-bottom: 2rpx solid #eef3fa;
+  gap: 24rpx;
+}
+
+.srow:last-child {
+  border-bottom: 0;
+}
+
+.sk {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--muted);
+}
+
+.sv {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: 25rpx;
+  color: var(--ink);
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+.sv-amt {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.act-btns {
+  display: flex;
+  gap: 18rpx;
+  padding: 36rpx 32rpx 0;
+}
+
+.act-btns .btn {
+  flex: 1;
+  font-size: 26rpx;
+  height: 84rpx;
+}
+
+.act-tel {
+  margin-top: 28rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--dim);
+}

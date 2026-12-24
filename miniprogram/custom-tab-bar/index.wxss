@@ -1,0 +1,48 @@
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  background: #fbfdff;
+  border-top: 2rpx solid #dbe6f6;
+  padding: 12rpx 16rpx calc(12rpx + env(safe-area-inset-bottom));
+}
+
+.tab {
+  flex: 1;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 72rpx;
+  padding: 0 26rpx;
+  border-radius: 36rpx;
+  color: #8fa3c0;
+  font-size: 22rpx;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.ic {
+  width: 34rpx;
+  height: 34rpx;
+  margin-right: 8rpx;
+  flex-shrink: 0;
+}
+
+.lb {
+  line-height: 1;
+}
+
+.tab.on .pill {
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+  color: #ffffff;
+  font-weight: 700;
+}

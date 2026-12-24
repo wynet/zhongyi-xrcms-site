@@ -1,0 +1,8 @@
+<view class="nav {{theme}}" style="padding-top: {{statusBarHeight}}px;">
+  <view class="bar" style="height: {{navHeight}}px;">
+    <view wx:if="{{back}}" class="back" bindtap="goBack" hover-class="back-press">
+      <view class="back-ic"></view>
+    </view>
+    <text class="title">{{title}}</text>
+  </view>
+</view>

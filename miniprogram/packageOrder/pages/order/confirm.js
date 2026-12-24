@@ -1,0 +1,214 @@
+const cfg = require('../../../config/index');
+const api = require('../../../utils/api');
+const fmt = require('../../../utils/format');
+const nav = require('../../../utils/nav');
+const req = require('../../../utils/request');
+
+Page({
+  data: {
+    loading: true,
+    error: '',
+    blocked: false,
+    product: null,
+    cover: '',
+    id: 0,
+    num: 1,
+    subtotalText: '0.00',
+    address: null,
+    manual: false,
+    mName: '',
+    mPhone: '',
+    mAddr: '',
+    submitting: false,
+    submitError: ''
+  },
+
+  onLoad: function (options) {
+    const id = options.id ? Number(options.id) : 0;
+    const num = Math.max(1, parseInt(options.num || '1', 10) || 1);
+    this._clientRequestId = fmt.uuid();
+    this.setData({ id: id, num: num });
+    if (!id) {
+      this.setData({ loading: false, error: '缺少产品参数' });
+      return;
+    }
+    this.load();
+  },
+
+  load: function () {
+    const self = this;
+    this.setData({ loading: true, error: '', blocked: false });
+    return api
+      .productDetail({ id: this.data.id })
+      .then(function (body) {
+        const raw = body.data || {};
+        const mapped = fmt.mapProduct(raw, 0);
+        self.setData({
+          loading: false,
+          product: mapped,
+          cover: fmt.coverUrl(raw.thumb, raw.id, 0),
+          blocked: !mapped.payable
+        });
+        self.updateTotal();
+      })
+      .catch(function (err) {
+        req.reportTrace(err);
+        self.setData({ loading: false, error: req.friendlyError(err) });
+      });
+  },
+
+  updateTotal: function () {
+    const p = this.data.product;
+    if (!p) {
+      return;
+    }
+    const total = (Number(p.price) || 0) * this.data.num;
+    this.setData({ subtotalText: fmt.formatMoney(total) });
+  },
+
+  onMinus: function () {
+    if (this.data.num <= 1) {
+      return;
+    }
+    this.setData({ num: this.data.num - 1 });
+    this.updateTotal();
+  },
+
+  onPlus: function () {
+    if (this.data.num >= 99) {
+      wx.showToast({ title: '单次最多购买 99 件', icon: 'none' });
+      return;
+    }
+    this.setData({ num: this.data.num + 1 });
+    this.updateTotal();
+  },
+
+  chooseAddr: function () {
+    const self = this;
+    wx.chooseAddress({
+      success: function (res) {
+        const full =
+          (res.provinceName || '') +
+          (res.cityName || '') +
+          (res.countyName || '') +
+          (res.detailInfo || '');
+        self.setData({
+          address: {
+            name: res.userName || '',
+            phone: res.telNumber || '',
+            full: full
+          },
+          manual: false,
+          submitError: ''
+        });
+      },
+      fail: function () {
+        self.setData({ manual: true });
+      }
+    });
+  },
+
+  toggleManual: function () {
+    this.setData({ manual: !this.data.manual, submitError: '' });
+  },
+
+  onMNameInput: function (e) {
+    this.setData({ mName: e.detail.value });
+  },
+
+  onMPhoneInput: function (e) {
+    this.setData({ mPhone: e.detail.value });
+  },
+
+  onMAddrInput: function (e) {
+    this.setData({ mAddr: e.detail.value });
+  },
+
+  currentAddr: function () {
+    if (this.data.manual) {
+      const name = (this.data.mName || '').trim();
+      const phone = (this.data.mPhone || '').trim();
+      const full = (this.data.mAddr || '').trim();
+      if (!name) return { err: '请填写收货人姓名' };
+      if (!/^1[3-9]\d{9}$/.test(phone)) return { err: '请填写正确的手机号' };
+      if (!full) return { err: '请填写收货地址' };
+      return { name: name, phone: phone, full: full };
+    }
+    const a = this.data.address;
+    if (!a) return { err: '请选择收货地址' };
+    if (!a.name) return { err: '请填写收货人姓名' };
+    if (!/^1[3-9]\d{9}$/.test(a.phone)) return { err: '请填写正确的手机号' };
+    if (!a.full) return { err: '请填写收货地址' };
+    return a;
+  },
+
+  onSubmit: function () {
+    const self = this;
+    if (this.data.submitting || this.data.blocked || !this.data.product) {
+      return;
+    }
+    const a = this.currentAddr();
+    if (a.err) {
+      this.setData({ submitError: a.err });
+      return;
+    }
+    const p = this.data.product;
+    this.setData({ submitting: true, submitError: '' });
+    api
+      .orderCreate({
+        bizType: 'B1',
+        clientRequestId: this._clientRequestId,
+        productId: p.id,
+        num: this.data.num,
+        contactName: a.name,
+        contactPhone: a.phone,
+        shipAddress: a.full
+      })
+      .then(function (res) {
+        const d = res.data || {};
+        const app = getApp();
+        app.globalData.pendingPay = {
+          orderSn: d.orderSn || '',
+          amount: d.amount != null ? d.amount : (Number(p.price) || 0) * self.data.num,
+          payParams: d.payParams || null,
+          title: (p.code ? p.code + ' ' : '') + p.title,
+          num: self.data.num
+        };
+        self.setData({ submitting: false });
+        wx.navigateTo({
+          url: '/packageOrder/pages/pay/cashier?orderSn=' + encodeURIComponent(app.globalData.pendingPay.orderSn)
+        });
+      })
+      .catch(function (err) {
+        req.reportTrace(err);
+        if (err && err.code === 43001) {
+          self._clientRequestId = fmt.uuid();
+        }
+        let msg = req.friendlyError(err);
+        if (err && err.code === 40400) {
+          msg = '在线支付暂未开放，可先申请报价或寄样，业务专员一对一跟进';
+        }
+        self.setData({ submitting: false, submitError: msg });
+      });
+  },
+
+  goQuote: function () {
+    nav.toForm('quote', this.data.product ? this.data.product.rawTitle : '', 'mp:order-confirm');
+  },
+
+  goSample: function () {
+    nav.toForm('sample', this.data.product ? this.data.product.rawTitle : '', 'mp:order-confirm');
+  },
+
+  goHome: function () {
+    wx.switchTab({ url: '/pages/index/index' });
+  },
+
+  callTel: function () {
+    nav.callTel();
+  },
+
+  retry: function () {
+    this.load();
+  }
+});

@@ -1,0 +1,127 @@
+.cash-head {
+  margin: 28rpx 32rpx 0;
+  padding: 52rpx 32rpx 44rpx;
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 28rpx;
+  text-align: center;
+}
+
+.cash-label {
+  display: block;
+  font-size: 19rpx;
+  color: var(--dim);
+  letter-spacing: 4rpx;
+}
+
+.cash-amt {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 76rpx;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.15;
+  letter-spacing: -1rpx;
+}
+
+.cash-title {
+  display: block;
+  margin-top: 18rpx;
+  font-size: 26rpx;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.cash-sn {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 21rpx;
+  color: var(--dim);
+  letter-spacing: 0.5rpx;
+  word-break: break-all;
+}
+
+.cash-card {
+  margin: 24rpx 32rpx 0;
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+
+.cash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 26rpx;
+  border-bottom: 2rpx solid #eef3fa;
+}
+
+.cash-row:last-child {
+  border-bottom: 0;
+}
+
+.cash-lft {
+  display: flex;
+  align-items: center;
+}
+
+.wx-ic {
+  width: 52rpx;
+  height: 52rpx;
+  line-height: 52rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  background: #07c160;
+  color: #ffffff;
+  font-size: 23rpx;
+  font-weight: 700;
+  margin-right: 16rpx;
+}
+
+.cash-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cash-default {
+  font-size: 23rpx;
+  color: #07c160;
+  font-weight: 600;
+}
+
+.cash-lft-text {
+  font-size: 25rpx;
+  color: var(--muted);
+}
+
+.cash-val {
+  font-size: 23rpx;
+  color: var(--muted);
+}
+
+.pay-wrap {
+  padding: 36rpx 32rpx 0;
+}
+
+.pay-btn {
+  height: 96rpx;
+  font-size: 32rpx;
+}
+
+.cash-note {
+  padding: 28rpx 48rpx 0;
+  text-align: center;
+}
+
+.cash-note-line {
+  display: block;
+  font-size: 22rpx;
+  color: var(--dim);
+  line-height: 1.8;
+}
+
+.cash-link {
+  color: var(--blue);
+}

@@ -1,0 +1,87 @@
+<view class="page">
+  <zy-nav title="支付结果" theme="light" back="{{true}}" />
+
+  <view wx:if="{{state === 'invalid'}}" class="state">
+    <text class="state-title">订单信息缺失</text>
+    <view class="state-desc">未找到订单编号，请前往「我的订单」查看。</view>
+    <view class="state-btn" bindtap="goOrders">查看我的订单</view>
+    <view class="state-link" bindtap="goHome">返回首页</view>
+  </view>
+
+  <block wx:else>
+    <view class="result">
+      <!-- 确认中 -->
+      <block wx:if="{{state === 'confirming'}}">
+        <view class="ring ring-blue">
+          <view class="ring-spin"></view>
+        </view>
+        <text class="r-title">支付确认中…</text>
+        <text class="r-p">已拉起微信支付，正在等待服务端确认</text>
+        <text class="r-p r-p-sub">轮询订单状态 ≤3 次，以回调验签结果为准</text>
+      </block>
+
+      <!-- 成功 -->
+      <block wx:elif="{{state === 'success'}}">
+        <view class="ring ring-green">
+          <view class="check"></view>
+        </view>
+        <text class="r-title">支付成功</text>
+        <text class="r-p">订单已确认{{statusName ? ' · ' + statusName : ''}}，我们将尽快为您安排发货</text>
+      </block>
+
+      <!-- 待确认/未完成 -->
+      <block wx:elif="{{state === 'pending'}}">
+        <view class="ring ring-amber">
+          <view class="clock"></view>
+        </view>
+        <text class="r-title">支付结果确认中</text>
+        <text class="r-p">{{hint}}</text>
+      </block>
+
+      <!-- 已退款 -->
+      <block wx:elif="{{state === 'refunded'}}">
+        <view class="ring ring-gray">
+          <view class="minus"></view>
+        </view>
+        <text class="r-title">订单已退款</text>
+        <text class="r-p">退款状态以服务端记录为准，如有疑问请联系客服</text>
+      </block>
+
+      <!-- 已取消 -->
+      <block wx:else>
+        <view class="ring ring-gray">
+          <view class="minus"></view>
+        </view>
+        <text class="r-title">订单已取消</text>
+        <text class="r-p">该订单已关闭，可返回首页重新选购或联系客服</text>
+      </block>
+    </view>
+
+    <!-- 订单摘要 -->
+    <view class="summary">
+      <view class="srow">
+        <text class="sk">订单编号</text>
+        <text class="sv mono">{{orderSn}}</text>
+      </view>
+      <view wx:if="{{title}}" class="srow">
+        <text class="sk">商品</text>
+        <text class="sv">{{title}}</text>
+      </view>
+      <view wx:if="{{hasAmount}}" class="srow">
+        <text class="sk">金额</text>
+        <text class="sv sv-amt mono">¥{{amountText}}</text>
+      </view>
+      <view wx:if="{{statusName}}" class="srow">
+        <text class="sk">订单状态</text>
+        <text class="sv">{{statusName}}</text>
+      </view>
+    </view>
+
+    <view class="act-btns">
+      <view wx:if="{{state === 'pending' || state === 'confirming'}}" class="btn btn-ghost" bindtap="recheck" hover-class="pressed">刷新状态</view>
+      <view class="btn btn-ghost" bindtap="goHome" hover-class="pressed">返回首页</view>
+      <view class="btn btn-pri" bindtap="goOrders" hover-class="pressed">查看订单</view>
+    </view>
+    <view class="act-tel" bindtap="callTel" hover-class="pressed">支付遇到问题？联系客服 0755-84067419</view>
+  </block>
+</view>
