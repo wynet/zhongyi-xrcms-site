@@ -108,20 +108,52 @@ class Api extends \Phpcmf\Common {
     // ==================== 鉴权 ====================
 
     /**
-     * 密钥配置：WEBPATH.config/zy_api.php（生产线下配置，不入库）优先，
-     * 回退 App 默认（开发值）。
-     * 注意：不可用 config/api.php——该文件名被迅睿框架占用为「访问检测」文件。
+     * 密钥配置，读取优先级：
+     *   1) 后台「业务 → 接口 → API 参数配置」（Service::M('app')->get_config，
+     *      生产环境主配置入口，后台改值即轮换）
+     *   2) WEBPATH.config/zy_api.php（线下应急覆盖文件，可选）
+     *   3) App 默认 Config/api.php（开发默认值兜底）
+     * 后台非空字段覆盖文件值；注意不可用 config/api.php——该文件名被迅睿
+     * 框架占用为「访问检测」文件。
      */
     private function _config() {
         static $cfg = null;
         if ($cfg === null) {
+            // 开发默认 → 线下文件覆盖
             $prod = WEBPATH.'config/zy_api.php';
             $cfg = is_file($prod) ? require $prod : require APPPATH.'Config/api.php';
             if (!is_array($cfg)) {
                 $cfg = [];
             }
+            // 后台配置覆盖（非空才生效，避免后台清空某端密钥时误回退）
+            $saved = \Phpcmf\Service::M('app')->get_config('zybiz');
+            if (is_array($saved['api'] ?? null)) {
+                foreach ($saved['api'] as $group => $vals) {
+                    if ($group === 'user_token_days') {
+                        if ((int)$vals > 0) {
+                            $cfg['user_token_days'] = (int)$vals;
+                        }
+                        continue;
+                    }
+                    if (!is_array($vals)) {
+                        continue;
+                    }
+                    foreach ($vals as $k => $v) {
+                        if ((string)$v !== '') {
+                            $cfg[$group][$k] = $v;
+                        }
+                    }
+                }
+            }
         }
         return $cfg;
+    }
+
+    /** user_token 有效期（天），后台可配，默认 7 */
+    private function _token_days() {
+        $cfg = $this->_config();
+        $d = (int)($cfg['user_token_days'] ?? 7);
+        return $d > 0 ? $d : 7;
     }
 
     /** app_token 校验（任一端密钥有效即通过，端细分由密钥本身隔离） */
@@ -160,8 +192,8 @@ class Api extends \Phpcmf\Common {
             $this->_out(40002, 'user_token 无效或已过期');
         }
 
-        // 滑动续期：剩余不足 7 天时顺延
-        \Phpcmf\Service::M('mp_user', 'zybiz')->renew_if_needed($row, 7 * 86400);
+        // 滑动续期：剩余不足有效期时顺延（天数后台可配）
+        \Phpcmf\Service::M('mp_user', 'zybiz')->renew_if_needed($row, $this->_token_days() * 86400);
 
         // 补充会员手机号（订单按 contact_phone 归并匹配用）
         if ((int)($row['member_id'] ?? 0) > 0) {

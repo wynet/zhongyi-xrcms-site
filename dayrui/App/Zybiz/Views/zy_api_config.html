@@ -1,0 +1,120 @@
+{template "header.html"}
+
+<div class="right-card-bar">
+    <ul class="right-card-breadcrumb">
+        {$menu_btn}
+    </ul>
+</div>
+
+<div class="right-card-box">
+
+    <form id="zy-api-form" class="form-horizontal" role="form" onsubmit="return false;">
+
+        <div class="form-body" style="max-width:860px;">
+
+            <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:4px;padding:10px 14px;margin-bottom:15px;color:#8a6d3b;">
+                <b>说明：</b>此处配置保存在系统缓存中，<b>保存后立即生效</b>，上线/换环境不需要改任何代码文件。
+                密钥若疑似泄露，直接在本页换新值即完成轮换。
+            </div>
+
+            <h5 style="border-bottom:1px solid #eee;padding-bottom:6px;"><i class="fa fa-mobile"></i> 小程序端（mp）</h5>
+
+            <div class="form-group">
+                <label class="col-md-3 control-label">app_token</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control" name="data[mp][app_token]" value="{$data.mp.app_token}" />
+                    <span class="help-block">请求头 <code>X-API-Token</code> 校验值，泄露即轮换；建议 ≥12 位随机字符串</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-md-3 control-label">微信 AppID</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control" name="data[mp][wx_appid]" value="{$data.mp.wx_appid}" placeholder="P1 登录/支付时填写" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-md-3 control-label">微信 AppSecret</label>
+                <div class="col-md-7">
+                    <input type="password" class="form-control" name="data[mp][wx_secret]" value="{$data.mp.wx_secret}" placeholder="P1 登录时填写" />
+                </div>
+            </div>
+
+            <h5 style="border-bottom:1px solid #eee;padding:14px 0 6px;"><i class="fa fa-globe"></i> 官网前端（web）</h5>
+
+            <div class="form-group">
+                <label class="col-md-3 control-label">app_token</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control" name="data[web][app_token]" value="{$data.web.app_token}" />
+                </div>
+            </div>
+
+            <h5 style="border-bottom:1px solid #eee;padding:14px 0 6px;"><i class="fa fa-shield"></i> 管理端（admin，P2）</h5>
+
+            <div class="form-group">
+                <label class="col-md-3 control-label">app_token</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control" name="data[admin][app_token]" value="{$data.admin.app_token}" />
+                </div>
+            </div>
+
+            <h5 style="border-bottom:1px solid #eee;padding:14px 0 6px;"><i class="fa fa-credit-card"></i> 微信支付（pay，P1 JSAPI）</h5>
+
+            <div class="form-group">
+                <label class="col-md-3 control-label">商户号 mchid</label>
+                <div class="col-md-7"><input type="text" class="form-control" name="data[pay][mchid]" value="{$data.pay.mchid}" /></div>
+            </div>
+            <div class="form-group">
+                <label class="col-md-3 control-label">APIv3 密钥</label>
+                <div class="col-md-7"><input type="password" class="form-control" name="data[pay][apiv3_key]" value="{$data.pay.apiv3_key}" /></div>
+            </div>
+            <div class="form-group">
+                <label class="col-md-3 control-label">证书序列号</label>
+                <div class="col-md-7"><input type="text" class="form-control" name="data[pay][serial_no]" value="{$data.pay.serial_no}" /></div>
+            </div>
+            <div class="form-group">
+                <label class="col-md-3 control-label">证书路径</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control" name="data[pay][cert_path]" value="{$data.pay.cert_path}" placeholder="如：/www/wwwroot/cert/apiclient_key.pem" />
+                    <span class="help-block">服务器上的绝对路径，证书文件不放网站目录内</span>
+                </div>
+            </div>
+
+            <h5 style="border-bottom:1px solid #eee;padding:14px 0 6px;"><i class="fa fa-clock-o"></i> 会话</h5>
+
+            <div class="form-group">
+                <label class="col-md-3 control-label">user_token 有效期</label>
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <input type="number" min="1" class="form-control" name="data[user_token_days]" value="{$data.user_token_days}" />
+                        <span class="input-group-addon">天（滑动续期）</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-actions" style="margin-top:15px;">
+            <button type="button" class="btn blue" onclick="zy_api_save()"><i class="fa fa-save"></i> 保存</button>
+        </div>
+    </form>
+
+</div>
+
+<script>
+function zy_api_save() {
+    $.ajax({
+        type: 'POST',
+        dataType: 'json',
+        url: '{dr_now_url()}',
+        data: $('#zy-api-form').serialize(),
+        success: function (ret) {
+            dr_tips(ret.code, ret.msg);
+        },
+        error: function () {
+            dr_tips(0, '网络错误，保存失败');
+        }
+    });
+}
+</script>
+
+{template "footer.html"}

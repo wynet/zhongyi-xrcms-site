@@ -42,6 +42,18 @@ return [
                         ],
                     ],
                 ],
+                'app-zybiz-api' => [
+                    'name' => '接口',
+                    'icon' => 'fa fa-plug',
+                    'link' => [
+                        [
+                            'name' => 'API 参数配置',
+                            'icon' => 'fa fa-key',
+                            'uri' => 'zybiz/zy_api_config/index',
+                            'displayorder' => '-1',
+                        ],
+                    ],
+                ],
                 'app-zybiz-member' => [
                     'name' => '客户档案',
                     'icon' => 'fa fa-users',

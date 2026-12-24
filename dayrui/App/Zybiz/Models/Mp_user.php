@@ -4,7 +4,8 @@
  * 小程序用户映射模型（API-08/09 落点，P0 先供 user_token 鉴权链路使用）
  *
  * 物理表：dr_zy_mp_user（openid ↔ member_id ↔ user_token）
- * user_token 7 天滑动续期；openid 由 P1 登录接口写入，本表不由客户端直接可见。
+ * user_token 有效期默认 7 天滑动续期（天数由后台「API 参数配置」下发）；
+ * openid 由 P1 登录接口写入，本表不由客户端直接可见。
  */
 
 class Mp_user extends \Phpcmf\Model {
@@ -34,14 +35,17 @@ class Mp_user extends \Phpcmf\Model {
 
     /**
      * （P1）登录落库：按 (site_id, openid) 查/建，签发 user_token
+     * @param int $days 有效期天数（后台可配，默认 7）
      * @return array [code, msg, ['userToken'=>, 'expiresIn'=>, 'isNew'=>]]
      */
-    public function login_by_openid($openid) {
+    public function login_by_openid($openid, $days = 7) {
 
         $openid = (string)$openid;
         if ($openid === '') {
             return [0, 'openid 为空', []];
         }
+        $days = $days > 0 ? (int)$days : 7;
+        $ttl = $days * 86400;
 
         $now = SYS_TIME;
         $row = $this->tb()->where('site_id', SITE_ID)->where('openid', $openid)->get()->getRowArray();
@@ -50,14 +54,14 @@ class Mp_user extends \Phpcmf\Model {
             $expire = (int)$row['token_expire'];
             if ((string)$token === '' || $expire < $now) {
                 $token = bin2hex(random_bytes(32));
-                $expire = $now + 7 * 86400;
+                $expire = $now + $ttl;
                 $this->tb()->where('id', (int)$row['id'])->update([
                     'user_token' => $token,
                     'token_expire' => $expire,
                     'updatetime' => $now,
                 ]);
             }
-            return [1, 'ok', ['userToken' => $token, 'expiresIn' => 7 * 86400, 'isNew' => false]];
+            return [1, 'ok', ['userToken' => $token, 'expiresIn' => $ttl, 'isNew' => false]];
         }
 
         $token = bin2hex(random_bytes(32));
@@ -66,10 +70,10 @@ class Mp_user extends \Phpcmf\Model {
             'openid' => $openid,
             'member_id' => 0,
             'user_token' => $token,
-            'token_expire' => $now + 7 * 86400,
+            'token_expire' => $now + $ttl,
             'inputtime' => $now,
             'updatetime' => $now,
         ]);
-        return [1, 'ok', ['userToken' => $token, 'expiresIn' => 7 * 86400, 'isNew' => true]];
+        return [1, 'ok', ['userToken' => $token, 'expiresIn' => $ttl, 'isNew' => true]];
     }
 }
