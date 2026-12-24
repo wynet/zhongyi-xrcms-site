@@ -121,7 +121,7 @@ input,textarea,select{font-family:inherit}
 /* 漂浮光斑与动效(纯 CSS,自设计稿 v0.4 映射) */
 @keyframes zyFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(3deg)}}
 @keyframes zyFadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-body::after{content:'v20261223m · 本地版';position:fixed;left:6px;bottom:6px;z-index:99999;font-size:10px;font-family:Consolas,monospace;color:#8fa3c0;opacity:.55;pointer-events:none}
+body::after{content:'v20261223n · 本地版';position:fixed;left:6px;bottom:6px;z-index:99999;font-size:10px;font-family:Consolas,monospace;color:#8fa3c0;opacity:.55;pointer-events:none}
 /* 光斑装饰(orb)已全部移除:zyFloat 动画触发 GPU 合成层,径向渐变在部分显卡上渲染出竖向条纹断裂 */
 
 /* 入场动画(错峰,纯 CSS) */
@@ -177,7 +177,10 @@ body::after{content:'v20261223m · 本地版';position:fixed;left:6px;bottom:6px
 /* ===== 4. 首页 ①Hero(居中式 + 光斑 + 玻璃胶囊) ===== */
 .zy-hero{position:relative;text-align:center;padding:90px 0 80px;overflow:hidden;
   overflow:clip visible;
-  background:linear-gradient(180deg,#fdfeff,#edf4fd)}
+  background:
+    radial-gradient(700px 360px at 50% -10%, rgba(43,108,184,.18), transparent 62%),
+    radial-gradient(520px 300px at 12% 100%, rgba(16,179,212,.14), transparent 60%),
+    linear-gradient(180deg,#fdfeff,#edf4fd)}
 .zy-hero::before{content:'';position:absolute;inset:0;background:
   linear-gradient(rgba(43,108,184,.04) 1px,transparent 1px),
   linear-gradient(90deg,rgba(43,108,184,.04) 1px,transparent 1px);background-size:44px 44px;
