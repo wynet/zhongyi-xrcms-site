@@ -3,6 +3,7 @@ const api = require('../../../utils/api');
 const fmt = require('../../../utils/format');
 const nav = require('../../../utils/nav');
 const req = require('../../../utils/request');
+const contact = require('../../../utils/contact');
 
 Page({
   data: {
@@ -16,6 +17,7 @@ Page({
     subtotalText: '0.00',
     address: null,
     manual: false,
+    autoFilled: false,
     mName: '',
     mPhone: '',
     mAddr: '',
@@ -28,11 +30,32 @@ Page({
     const num = Math.max(1, parseInt(options.num || '1', 10) || 1);
     this._clientRequestId = fmt.uuid();
     this.setData({ id: id, num: num });
+    this.restoreAddr();
     if (!id) {
       this.setData({ loading: false, error: '缺少产品参数' });
       return;
     }
     this.load();
+  },
+
+  restoreAddr: function () {
+    const c = contact.readContact();
+    const name = c.name || '';
+    const phone = c.phone || '';
+    let full = c.full || '';
+    if (!full && Array.isArray(c.region) && c.region.length) {
+      full = c.region.join('') + (c.detailAddr || '');
+    }
+    if (!name || !phone || !full) {
+      return;
+    }
+    this.setData({
+      address: { name: name, phone: phone, full: full },
+      mName: name,
+      mPhone: phone,
+      mAddr: full,
+      autoFilled: true
+    });
   },
 
   load: function () {
@@ -87,22 +110,36 @@ Page({
     const self = this;
     wx.chooseAddress({
       success: function (res) {
-        const full =
-          (res.provinceName || '') +
-          (res.cityName || '') +
-          (res.countyName || '') +
-          (res.detailInfo || '');
+        const region = [res.provinceName, res.cityName, res.countyName].filter(Boolean);
+        const detailAddr = res.detailInfo || '';
+        const full = region.join('') + detailAddr;
+        const addr = {
+          name: res.userName || '',
+          phone: res.telNumber || '',
+          full: full
+        };
         self.setData({
-          address: {
-            name: res.userName || '',
-            phone: res.telNumber || '',
-            full: full
-          },
+          address: addr,
+          mName: addr.name,
+          mPhone: addr.phone,
+          mAddr: addr.full,
           manual: false,
+          autoFilled: false,
           submitError: ''
         });
+        contact.saveContact({
+          name: addr.name,
+          phone: addr.phone,
+          region: region,
+          detailAddr: detailAddr,
+          full: full
+        });
       },
-      fail: function () {
+      fail: function (err) {
+        const msg = (err && err.errMsg) || '';
+        if (msg.indexOf('cancel') !== -1) {
+          return;
+        }
         self.setData({ manual: true });
       }
     });
@@ -153,6 +190,7 @@ Page({
       return;
     }
     const p = this.data.product;
+    contact.saveContact({ name: a.name, phone: a.phone, full: a.full });
     this.setData({ submitting: true, submitError: '' });
     api
       .orderCreate({

@@ -38,6 +38,7 @@
           <template v-if="address && !manual">
             <view class="addr-name">{{ address.name }} <text class="addr-phone mono">{{ address.phone }}</text></view>
             <text class="addr-text">{{ address.full }}</text>
+            <text v-if="autoFilled" class="addr-auto">已自动填入上次使用的收货信息，点击可更换</text>
           </template>
           <template v-else>
             <text class="addr-empty">选择收货地址</text>
@@ -47,7 +48,7 @@
         <view class="addr-ar"></view>
       </view>
       <view class="addr-tools">
-        <text class="addr-tool" @tap="chooseAddr">微信地址</text>
+        <text class="addr-tool" @tap="chooseAddr">{{ address && !manual ? '更换微信地址' : '微信地址' }}</text>
         <text class="addr-dot">·</text>
         <text class="addr-tool" @tap="toggleManual">{{ manual ? '收起手动填写' : '手动填写' }}</text>
       </view>
@@ -162,6 +163,7 @@ import api from '../../../common/api.js';
 import fmt from '../../../common/format.js';
 import nav from '../../../common/nav.js';
 import store from '../../../common/store.js';
+import { readContact, saveContact } from '../../../common/contact.js';
 import { friendlyError, reportTrace } from '../../../common/request.js';
 import ZyNav from '../../../components/zy-nav.vue';
 
@@ -179,6 +181,7 @@ export default {
       subtotalText: '0.00',
       address: null,
       manual: false,
+      autoFilled: false,
       mName: '',
       mPhone: '',
       mAddr: '',
@@ -194,6 +197,7 @@ export default {
     this._clientRequestId = fmt.uuid();
     this.id = id;
     this.num = num;
+    this.restoreAddr();
     if (!id) {
       this.loading = false;
       this.error = '缺少产品参数';
@@ -203,6 +207,22 @@ export default {
   },
 
   methods: {
+    restoreAddr() {
+      const c = readContact();
+      const name = c.name || '';
+      const phone = c.phone || '';
+      let full = c.full || '';
+      if (!full && Array.isArray(c.region) && c.region.length) {
+        full = c.region.join('') + (c.detailAddr || '');
+      }
+      if (!name || !phone || !full) return;
+      this.address = { name, phone, full };
+      this.mName = name;
+      this.mPhone = phone;
+      this.mAddr = full;
+      this.autoFilled = true;
+    },
+
     load() {
       this.loading = true;
       this.error = '';
@@ -254,16 +274,32 @@ export default {
       }
       uni.chooseAddress({
         success: (res) => {
-          const full = (res.provinceName || '') + (res.cityName || '') + (res.countyName || '') + (res.detailInfo || '');
-          this.address = {
+          const region = [res.provinceName, res.cityName, res.countyName].filter(Boolean);
+          const detailAddr = res.detailInfo || '';
+          const full = region.join('') + detailAddr;
+          const addr = {
             name: res.userName || '',
             phone: res.telNumber || '',
             full
           };
+          this.address = addr;
+          this.mName = addr.name;
+          this.mPhone = addr.phone;
+          this.mAddr = addr.full;
           this.manual = false;
+          this.autoFilled = false;
           this.submitError = '';
+          saveContact({
+            name: addr.name,
+            phone: addr.phone,
+            region,
+            detailAddr,
+            full
+          });
         },
-        fail: () => {
+        fail: (err) => {
+          const msg = (err && err.errMsg) || '';
+          if (msg.indexOf('cancel') !== -1) return;
           this.manual = true;
         }
       });
@@ -312,6 +348,7 @@ export default {
         return;
       }
       const p = this.product;
+      saveContact({ name: a.name, phone: a.phone, full: a.full });
       this.submitting = true;
       this.submitError = '';
       api
@@ -510,6 +547,13 @@ export default {
   font-size: 24rpx;
   color: var(--muted);
   line-height: 1.6;
+}
+
+.addr-auto {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: var(--dim);
 }
 
 .addr-empty {

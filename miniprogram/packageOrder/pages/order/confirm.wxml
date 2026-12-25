@@ -39,6 +39,7 @@
         <block wx:if="{{address && !manual}}">
           <view class="addr-name">{{address.name}} <text class="addr-phone mono">{{address.phone}}</text></view>
           <text class="addr-text">{{address.full}}</text>
+          <text wx:if="{{autoFilled}}" class="addr-auto">已自动填入上次使用的收货信息，点击可更换</text>
         </block>
         <block wx:else>
           <text class="addr-empty">选择收货地址</text>
@@ -48,7 +49,7 @@
       <view class="addr-ar"></view>
     </view>
     <view class="addr-tools">
-      <text class="addr-tool" bindtap="chooseAddr">微信地址</text>
+      <text class="addr-tool" bindtap="chooseAddr">{{address && !manual ? '更换微信地址' : '微信地址'}}</text>
       <text class="addr-dot">·</text>
       <text class="addr-tool" bindtap="toggleManual">{{manual ? '收起手动填写' : '手动填写'}}</text>
     </view>

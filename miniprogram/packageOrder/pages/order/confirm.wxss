@@ -134,6 +134,13 @@
   line-height: 1.6;
 }
 
+.addr-auto {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: var(--dim);
+}
+
 .addr-empty {
   display: block;
   font-size: 28rpx;

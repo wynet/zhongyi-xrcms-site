@@ -3,6 +3,7 @@ const api = require('../../utils/api');
 const fmt = require('../../utils/format');
 const nav = require('../../utils/nav');
 const req = require('../../utils/request');
+const contact = require('../../utils/contact');
 const track = require('../../utils/track').track;
 
 Page({
@@ -22,6 +23,7 @@ Page({
     detailAddr: '',
     remark: '',
     sourcePage: 'mp:form',
+    canChooseAddr: false,
     submitting: false,
     errorMsg: '',
     done: false,
@@ -41,10 +43,48 @@ Page({
       modelInput: model,
       modelValue: model,
       showManual: !!model,
-      sourcePage: source
+      sourcePage: source,
+      canChooseAddr: typeof wx.chooseAddress === 'function'
     });
     wx.setNavigationBarTitle({ title: type === 'sample' ? '申请寄样' : '申请报价' });
+    this.restoreContact();
     this.loadProducts(model);
+  },
+
+  restoreContact: function () {
+    const c = contact.readContact();
+    const patch = {};
+    if (c.name) patch.name = c.name;
+    if (c.phone) patch.phone = c.phone;
+    if (this.data.isSample) {
+      if (Array.isArray(c.region) && c.region.length) {
+        patch.region = c.region.slice(0);
+        patch.regionText = c.regionText || c.region.join(' / ');
+      }
+      if (c.detailAddr) patch.detailAddr = c.detailAddr;
+    }
+    if (Object.keys(patch).length) {
+      this.setData(patch);
+    }
+    if (!this.data.name) {
+      this.fillNameFromProfile();
+    }
+  },
+
+  fillNameFromProfile: function () {
+    const self = this;
+    if (!req.getStoredToken()) {
+      return;
+    }
+    api
+      .memberProfile()
+      .then(function (body) {
+        const p = body && body.data;
+        if (p && p.name && !self.data.name) {
+          self.setData({ name: String(p.name).trim() });
+        }
+      })
+      .catch(function () {});
   },
 
   loadProducts: function (prefill) {
@@ -142,22 +182,35 @@ Page({
     const self = this;
     wx.chooseAddress({
       success: function (res) {
-        const region = [res.provinceName, res.cityName, res.countyName];
+        const region = [res.provinceName, res.cityName, res.countyName].filter(Boolean);
+        const detailAddr = res.detailInfo || '';
         const patch = {
           region: region,
           regionText: region.join(' / '),
-          detailAddr: res.detailInfo || ''
+          detailAddr: detailAddr
         };
-        if (!self.data.name && res.userName) {
+        if (res.userName) {
           patch.name = res.userName;
         }
-        if (!self.data.phone && res.telNumber) {
+        if (res.telNumber) {
           patch.phone = res.telNumber;
         }
         self.setData(patch);
+        contact.saveContact({
+          name: patch.name || self.data.name,
+          phone: patch.phone || self.data.phone,
+          region: region,
+          regionText: patch.regionText,
+          detailAddr: detailAddr,
+          full: region.join('') + detailAddr
+        });
       },
-      fail: function () {
-        wx.showToast({ title: '可手动填写地区与详细地址', icon: 'none' });
+      fail: function (err) {
+        const msg = (err && err.errMsg) || '';
+        if (msg.indexOf('cancel') !== -1) {
+          return;
+        }
+        wx.showToast({ title: '未获取到微信地址，可手动填写', icon: 'none' });
       }
     });
   },
@@ -216,6 +269,13 @@ Page({
       remark: (this.data.remark || '').trim(),
       sourcePage: this.data.sourcePage || 'mp:form'
     };
+    const contactPatch = { name: name, phone: phone };
+    if (this.data.isSample) {
+      contactPatch.region = this.data.region;
+      contactPatch.regionText = this.data.regionText;
+      contactPatch.detailAddr = this.data.detailAddr;
+    }
+    contact.saveContact(contactPatch);
     this.setData({ submitting: true });
     api
       .formSubmit(body)
@@ -246,10 +306,7 @@ Page({
       doneLeadId: 0,
       doneDup: false,
       errorMsg: '',
-      remark: '',
-      detailAddr: '',
-      region: [],
-      regionText: ''
+      remark: ''
     });
   },
 

@@ -35,6 +35,15 @@
           <text class="prefill-val mono">{{ modelValue }}</text>
         </view>
 
+        <view v-if="showWxFill" class="wx-fill" hover-class="pressed" @tap="importAddress">
+          <view class="wx-fill-badge mono">WX</view>
+          <view class="wx-fill-main">
+            <text class="wx-fill-title">{{ isSample ? '一键填入微信收货信息' : '一键填入微信联系人' }}</text>
+            <text class="wx-fill-sub">{{ isSample ? '自动填写联系人、手机号、收货地区与详细地址，可再修改' : '自动填写联系人姓名与手机号，可再修改' }}</text>
+          </view>
+          <view class="wx-fill-ar"></view>
+        </view>
+
         <view class="field">
           <view class="field-label">联系人<text class="field-req">*</text></view>
           <input
@@ -146,7 +155,8 @@
 import api from '../../common/api.js';
 import fmt from '../../common/format.js';
 import nav from '../../common/nav.js';
-import { friendlyError, reportTrace } from '../../common/request.js';
+import { getStoredToken, friendlyError, reportTrace } from '../../common/request.js';
+import { readContact, saveContact } from '../../common/contact.js';
 import { track } from '../../common/track.js';
 import ZyNav from '../../components/zy-nav.vue';
 
@@ -169,6 +179,7 @@ export default {
       detailAddr: '',
       remark: '',
       sourcePage: 'mp:form',
+      canChooseAddr: false,
       submitting: false,
       errorMsg: '',
       done: false,
@@ -190,10 +201,46 @@ export default {
     this.modelValue = model;
     this.showManual = !!model;
     this.sourcePage = source;
+    this.canChooseAddr = typeof uni.chooseAddress === 'function';
+    this.restoreContact();
     this.loadProducts(model);
   },
 
+  computed: {
+    showWxFill() {
+      if (!this.canChooseAddr) return false;
+      return !this.name || !this.phone || (this.isSample && (!this.regionText || !this.detailAddr));
+    }
+  },
+
   methods: {
+    restoreContact() {
+      const c = readContact();
+      if (c.name) this.name = c.name;
+      if (c.phone) this.phone = c.phone;
+      if (this.isSample) {
+        if (Array.isArray(c.region) && c.region.length) {
+          this.region = c.region.slice(0);
+          this.regionText = c.regionText || c.region.join(' / ');
+        }
+        if (c.detailAddr) this.detailAddr = c.detailAddr;
+      }
+      if (!this.name) this.fillNameFromProfile();
+    },
+
+    fillNameFromProfile() {
+      if (!getStoredToken()) return;
+      api
+        .memberProfile()
+        .then((body) => {
+          const p = body && body.data;
+          if (p && p.name && !this.name) {
+            this.name = String(p.name).trim();
+          }
+        })
+        .catch(() => {});
+    },
+
     loadProducts(prefill) {
       api
         .productList({ page: 1, pageSize: 50, sort: 'inputtime', ord: 'desc' })
@@ -288,15 +335,26 @@ export default {
       }
       uni.chooseAddress({
         success: (res) => {
-          const region = [res.provinceName, res.cityName, res.countyName];
+          const region = [res.provinceName, res.cityName, res.countyName].filter(Boolean);
+          const detailAddr = res.detailInfo || '';
           this.region = region;
           this.regionText = region.join(' / ');
-          this.detailAddr = res.detailInfo || '';
-          if (!this.name && res.userName) this.name = res.userName;
-          if (!this.phone && res.telNumber) this.phone = res.telNumber;
+          this.detailAddr = detailAddr;
+          if (res.userName) this.name = res.userName;
+          if (res.telNumber) this.phone = res.telNumber;
+          saveContact({
+            name: this.name,
+            phone: this.phone,
+            region,
+            regionText: this.regionText,
+            detailAddr,
+            full: region.join('') + detailAddr
+          });
         },
-        fail: () => {
-          uni.showToast({ title: '可手动填写地区与详细地址', icon: 'none' });
+        fail: (err) => {
+          const msg = (err && err.errMsg) || '';
+          if (msg.indexOf('cancel') !== -1) return;
+          uni.showToast({ title: '未获取到微信地址，可手动填写', icon: 'none' });
         }
       });
     },
@@ -352,6 +410,13 @@ export default {
         remark: (this.remark || '').trim(),
         sourcePage: this.sourcePage || 'mp:form'
       };
+      const contactPatch = { name, phone };
+      if (this.isSample) {
+        contactPatch.region = this.region;
+        contactPatch.regionText = this.regionText;
+        contactPatch.detailAddr = this.detailAddr;
+      }
+      saveContact(contactPatch);
       this.submitting = true;
       api
         .formSubmit(body)
@@ -380,9 +445,6 @@ export default {
       this.doneDup = false;
       this.errorMsg = '';
       this.remark = '';
-      this.detailAddr = '';
-      this.region = [];
-      this.regionText = '';
     },
 
     goHome() {
@@ -478,6 +540,61 @@ export default {
   font-weight: 700;
   color: var(--cyan);
   word-break: break-all;
+}
+
+.wx-fill {
+  display: flex;
+  align-items: center;
+  margin-bottom: 28rpx;
+  padding: 20rpx 22rpx;
+  background: #f1f7ff;
+  border: 2rpx solid #c9dcff;
+  border-radius: 18rpx;
+}
+
+.wx-fill-badge {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  background: #ffffff;
+  border: 2rpx solid #cfe0f8;
+  color: var(--blue);
+  font-size: 20rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-right: 18rpx;
+}
+
+.wx-fill-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.wx-fill-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.wx-fill-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.wx-fill-ar {
+  width: 14rpx;
+  height: 14rpx;
+  border-top: 2rpx solid #8fb0dc;
+  border-right: 2rpx solid #8fb0dc;
+  transform: rotate(45deg);
+  margin-left: 16rpx;
+  flex-shrink: 0;
 }
 
 .picker-text {

@@ -34,6 +34,15 @@
         <text class="prefill-val mono">{{modelValue}}</text>
       </view>
 
+      <view wx:if="{{canChooseAddr && (!name || !phone || (isSample && (!regionText || !detailAddr)))}}" class="wx-fill" bindtap="importAddress" hover-class="pressed">
+        <view class="wx-fill-badge mono">WX</view>
+        <view class="wx-fill-main">
+          <text class="wx-fill-title">{{isSample ? '一键填入微信收货信息' : '一键填入微信联系人'}}</text>
+          <text class="wx-fill-sub">{{isSample ? '自动填写联系人、手机号、收货地区与详细地址，可再修改' : '自动填写联系人姓名与手机号，可再修改'}}</text>
+        </view>
+        <view class="wx-fill-ar"></view>
+      </view>
+
       <view class="field">
         <view class="field-label">联系人<text class="field-req">*</text></view>
         <input
