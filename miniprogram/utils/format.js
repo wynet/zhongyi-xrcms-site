@@ -104,12 +104,30 @@ function assetUrl(url) {
   return cfg.apiBase + (url.charAt(0) === '/' ? url : '/' + url);
 }
 
-/** 富文本：补全图片绝对地址、限制图片宽度、去掉脚本 */
+/** 解码后端富文本里被转义过的 HTML 实体（如 &lt;div&gt;、&quot;） */
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;/gi, "'")
+    .replace(/&apos;/gi, "'")
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#(\d+);/g, function (m, d) {
+      return String.fromCharCode(Number(d));
+    })
+    .replace(/&#x([0-9a-f]+);/gi, function (m, h) {
+      return String.fromCharCode(parseInt(h, 16));
+    })
+    .replace(/&amp;/gi, '&');
+}
+
+/** 富文本：先解实体，再补全图片绝对地址、限制图片宽度、去掉脚本 */
 function normalizeHtml(html) {
   if (!html) {
     return '';
   }
-  let s = String(html).replace(/\r/g, '');
+  let s = decodeHtmlEntities(html).replace(/\r/g, '');
   s = s.replace(/<script[\s\S]*?<\/script>/gi, '');
   s = s.replace(/(src\s*=\s*["'])\/(?!\/)/gi, '$1' + cfg.apiBase + '/');
   s = s.replace(/<img([^>]*)>/gi, function (m, attrs) {
@@ -120,7 +138,7 @@ function normalizeHtml(html) {
 }
 
 function stripTags(html) {
-  return String(html || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+  return decodeHtmlEntities(html).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 }
 
 /** 列表项 → 视图模型（payable=0 服务端不下发 price，这里只按 payable 渲染） */
