@@ -1,4 +1,22 @@
+.nav-wrap {
+  width: 100%;
+}
+
 .nav {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 二级页导航固定在顶部：页面滚动到详情表格/相关产品时，「返回 + 首页」始终可见可点 */
+.nav.fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+}
+
+.nav-holder {
   width: 100%;
 }
 

@@ -1,16 +1,20 @@
-<view class="nav {{theme}}" style="padding-top: {{statusBarHeight}}px;">
-  <view class="bar" style="height: {{navHeight}}px;">
-    <view wx:if="{{back}}" class="acts">
-      <view class="back" bindtap="goBack" hover-class="press" aria-role="button" aria-label="返回上一页">
-        <view class="back-ic"></view>
-      </view>
-      <block wx:if="{{home}}">
-        <view class="sep"></view>
-        <view class="home" bindtap="goHome" hover-class="press" aria-role="button" aria-label="返回首页">
-          <text class="home-tx">首页</text>
+<view class="nav-wrap">
+  <view class="nav {{theme}} {{back ? 'fixed' : ''}}" style="padding-top: {{statusBarHeight}}px;">
+    <view class="bar" style="height: {{navHeight}}px;">
+      <view wx:if="{{back}}" class="acts">
+        <view class="back" bindtap="goBack" hover-class="press" aria-role="button" aria-label="返回上一页">
+          <view class="back-ic"></view>
         </view>
-      </block>
+        <block wx:if="{{home}}">
+          <view class="sep"></view>
+          <view class="home" bindtap="goHome" hover-class="press" aria-role="button" aria-label="返回首页">
+            <text class="home-tx">首页</text>
+          </view>
+        </block>
+      </view>
+      <text class="title">{{title}}</text>
     </view>
-    <text class="title">{{title}}</text>
   </view>
+  <!-- 固定导航占位，避免页面内容被遮挡、首屏布局跳动 -->
+  <view wx:if="{{back}}" class="nav-holder" style="height: {{statusBarHeight + navHeight}}px;"></view>
 </view>

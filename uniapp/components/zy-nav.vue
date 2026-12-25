@@ -1,19 +1,31 @@
 <template>
-  <view class="zn" :class="'zn-' + theme" :style="{ paddingTop: statusBarHeight + 'px' }">
-    <view class="zn-bar" :style="{ height: navHeight + 'px' }">
-      <view v-if="back" class="zn-acts">
-        <view class="zn-back" hover-class="zn-press" @tap="goBack" aria-role="button" aria-label="返回上一页">
-          <view class="zn-back-ic"></view>
-        </view>
-        <template v-if="home">
-          <view class="zn-sep"></view>
-          <view class="zn-home" hover-class="zn-press" @tap="goHome" aria-role="button" aria-label="返回首页">
-            <text class="zn-home-tx">首页</text>
+  <view class="zn-wrap">
+    <view
+      class="zn"
+      :class="['zn-' + theme, back ? 'zn-fixed' : '']"
+      :style="{ paddingTop: statusBarHeight + 'px' }"
+    >
+      <view class="zn-bar" :style="{ height: navHeight + 'px' }">
+        <view v-if="back" class="zn-acts">
+          <view class="zn-back" hover-class="zn-press" @tap="goBack" aria-role="button" aria-label="返回上一页">
+            <view class="zn-back-ic"></view>
           </view>
-        </template>
+          <template v-if="home">
+            <view class="zn-sep"></view>
+            <view class="zn-home" hover-class="zn-press" @tap="goHome" aria-role="button" aria-label="返回首页">
+              <text class="zn-home-tx">首页</text>
+            </view>
+          </template>
+        </view>
+        <text class="zn-title">{{ title }}</text>
       </view>
-      <text class="zn-title">{{ title }}</text>
     </view>
+    <!-- 固定导航占位，避免页面内容被遮挡、首屏布局跳动 -->
+    <view
+      v-if="back"
+      class="zn-holder"
+      :style="{ height: statusBarHeight + navHeight + 'px' }"
+    ></view>
   </view>
 </template>
 
@@ -72,7 +84,22 @@ export default {
 </script>
 
 <style>
+.zn-wrap {
+  width: 100%;
+}
 .zn {
+  width: 100%;
+  box-sizing: border-box;
+}
+/* 二级页导航固定在顶部：页面滚动到详情表格/相关产品时，「返回 + 首页」始终可见可点 */
+.zn-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+}
+.zn-holder {
   width: 100%;
 }
 .zn-brand {
