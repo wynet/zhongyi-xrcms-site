@@ -23,7 +23,10 @@ Page({
     mPhone: '',
     mAddr: '',
     submitting: false,
-    submitError: ''
+    submitError: '',
+    needAuthPhone: false,
+    binding: false,
+    memberChecked: false
   },
 
   onLoad: function (options) {
@@ -37,6 +40,65 @@ Page({
       return;
     }
     this.load();
+  },
+
+  checkMember: function () {
+    const self = this;
+    if (this._memberTask) {
+      return this._memberTask;
+    }
+    this._memberTask = api
+      .memberProfile()
+      .then(function (body) {
+        const d = body && body.data;
+        const need = !(d && d.memberId);
+        self.setData({ needAuthPhone: need, memberChecked: true });
+        return need;
+      })
+      .catch(function (err) {
+        // 40400=尚无会员档案，需先授权手机号；其他异常不拦截下单，交由 API-06 返回
+        const need = !!(err && err.code === 40400);
+        self.setData({ needAuthPhone: need, memberChecked: true });
+        return need;
+      });
+    return this._memberTask;
+  },
+
+  onGetPhone: function (e) {
+    const self = this;
+    if (this.data.binding) {
+      return;
+    }
+    const code = e && e.detail && e.detail.code;
+    if (!code) {
+      wx.showToast({ title: '需要授权手机号后才能下单', icon: 'none' });
+      return;
+    }
+    this.setData({ binding: true, submitError: '' });
+    api
+      .userPhone({ phoneCode: code })
+      .then(function () {
+        self._memberTask = Promise.resolve(false);
+        self.setData({ binding: false, needAuthPhone: false, memberChecked: true });
+        wx.showToast({ title: '手机号已授权，请继续下单', icon: 'success' });
+      })
+      .catch(function (err) {
+        req.reportTrace(err);
+        self.setData({ binding: false });
+        if (err && err.code === 50101) {
+          wx.showModal({
+            title: '手机号授权失败',
+            content: '可稍后重试，或联系业务专员协助下单。',
+            confirmText: '联系客服',
+            cancelText: '知道了',
+            success: function (res) {
+              if (res.confirm) nav.callTel();
+            }
+          });
+          return;
+        }
+        wx.showToast({ title: req.friendlyError(err), icon: 'none' });
+      });
   },
 
   restoreAddr: function () {
@@ -74,6 +136,9 @@ Page({
           blocked: !mapped.payable
         });
         self.updateTotal();
+        if (!mapped.payable) {
+          self.checkMember();
+        }
       })
       .catch(function (err) {
         req.reportTrace(err);
@@ -183,6 +248,20 @@ Page({
   onSubmit: function () {
     const self = this;
     if (this.data.submitting || this.data.blocked || !this.data.product) {
+      return;
+    }
+    if (this.data.needAuthPhone) {
+      wx.showToast({ title: '请先授权手机号后再下单', icon: 'none' });
+      return;
+    }
+    if (!this.data.memberChecked) {
+      this.checkMember().then(function (need) {
+        if (need) {
+          wx.showToast({ title: '请先授权手机号后再下单', icon: 'none' });
+          return;
+        }
+        self.onSubmit();
+      });
       return;
     }
     const a = this.currentAddr();

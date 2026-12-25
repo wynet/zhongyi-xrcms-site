@@ -31,6 +31,14 @@
     </view>
 
     <template v-else>
+      <view v-if="needAuthPhone" class="auth-tip">
+        <view class="auth-tip-badge mono">TEL</view>
+        <view class="auth-tip-main">
+          <text class="auth-tip-title">下单前需授权手机号</text>
+          <text class="auth-tip-sub">用于关联会员档案、查看订单进度和接收支付结果，仅用于业务联系。</text>
+        </view>
+      </view>
+
       <!-- 收货地址 -->
       <view class="addr" hover-class="pressed" @tap="chooseAddr">
         <view class="addr-badge mono">ADDR</view>
@@ -148,7 +156,16 @@
         <text class="cta-amt-label">合计</text>
         <text class="cta-amt-num mono">¥{{ subtotalText }}</text>
       </view>
+      <button
+        v-if="needAuthPhone"
+        class="btn btn-wx cta-pay auth-pay"
+        :class="{ 'btn-disabled': binding }"
+        open-type="getPhoneNumber"
+        :disabled="binding"
+        @getphonenumber="onGetPhone"
+      >{{ binding ? '授权中…' : '微信授权手机号后下单' }}</button>
       <view
+        v-else
         class="btn btn-wx cta-pay"
         :class="{ 'btn-disabled': submitting }"
         hover-class="pressed"
@@ -187,7 +204,11 @@ export default {
       mPhone: '',
       mAddr: '',
       submitting: false,
-      submitError: ''
+      submitError: '',
+      needAuthPhone: false,
+      binding: false,
+      memberChecked: false,
+      canPhoneAuth: false
     };
   },
 
@@ -198,6 +219,9 @@ export default {
     this._clientRequestId = fmt.uuid();
     this.id = id;
     this.num = num;
+    // #ifdef MP-WEIXIN
+    this.canPhoneAuth = true;
+    // #endif
     this.restoreAddr();
     if (!id) {
       this.loading = false;
@@ -208,6 +232,68 @@ export default {
   },
 
   methods: {
+    checkMember() {
+      if (this._memberTask) return this._memberTask;
+      if (!this.canPhoneAuth) {
+        this.memberChecked = true;
+        return Promise.resolve(false);
+      }
+      this._memberTask = api
+        .memberProfile()
+        .then((body) => {
+          const d = body && body.data;
+          this.needAuthPhone = !(d && d.memberId);
+          this.memberChecked = true;
+          return this.needAuthPhone;
+        })
+        .catch((err) => {
+          // 40400=尚无会员档案，需先授权手机号；其他异常不拦截下单，交由 API-06 返回
+          if (err && err.code === 40400) {
+            this.needAuthPhone = true;
+          }
+          this.memberChecked = true;
+          return this.needAuthPhone;
+        });
+      return this._memberTask;
+    },
+
+    onGetPhone(e) {
+      if (this.binding) return;
+      const code = e && e.detail && e.detail.code;
+      if (!code) {
+        uni.showToast({ title: '需要授权手机号后才能下单', icon: 'none' });
+        return;
+      }
+      this.binding = true;
+      this.submitError = '';
+      api
+        .userPhone({ phoneCode: code })
+        .then(() => {
+          this.binding = false;
+          this.needAuthPhone = false;
+          this.memberChecked = true;
+          this._memberTask = Promise.resolve(false);
+          uni.showToast({ title: '手机号已授权，请继续下单', icon: 'success' });
+        })
+        .catch((err) => {
+          reportTrace(err);
+          this.binding = false;
+          if (err && err.code === 50101) {
+            uni.showModal({
+              title: '手机号授权失败',
+              content: '可稍后重试，或联系业务专员协助下单。',
+              confirmText: '联系客服',
+              cancelText: '知道了',
+              success: (res) => {
+                if (res.confirm) nav.callTel();
+              }
+            });
+            return;
+          }
+          uni.showToast({ title: friendlyError(err), icon: 'none' });
+        });
+    },
+
     restoreAddr() {
       const c = readContact();
       const name = c.name || '';
@@ -238,6 +324,7 @@ export default {
           this.cover = fmt.coverUrl(raw.thumb, raw.id, 0);
           this.blocked = !mapped.payable;
           this.updateTotal();
+          if (!this.blocked) this.checkMember();
         })
         .catch((err) => {
           reportTrace(err);
@@ -343,6 +430,20 @@ export default {
 
     onSubmit() {
       if (this.submitting || this.blocked || !this.product) return;
+      if (this.needAuthPhone) {
+        uni.showToast({ title: '请先授权手机号后再下单', icon: 'none' });
+        return;
+      }
+      if (!this.memberChecked && this.canPhoneAuth) {
+        this.checkMember().then((need) => {
+          if (need) {
+            uni.showToast({ title: '请先授权手机号后再下单', icon: 'none' });
+            return;
+          }
+          this.onSubmit();
+        });
+        return;
+      }
       const a = this.currentAddr();
       if (a.err) {
         this.submitError = a.err;
@@ -798,6 +899,57 @@ export default {
 .brief-link {
   font-size: 23rpx;
   color: var(--blue);
+}
+
+.auth-tip {
+  display: flex;
+  align-items: center;
+  margin: 20rpx 32rpx 0;
+  padding: 20rpx 22rpx;
+  background: #f1f7ff;
+  border: 2rpx solid #c9dcff;
+  border-radius: 18rpx;
+}
+
+.auth-tip-badge {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  background: #ffffff;
+  border: 2rpx solid #cfe0f8;
+  color: var(--blue);
+  font-size: 20rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-right: 18rpx;
+}
+
+.auth-tip-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-tip-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.auth-tip-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.auth-pay {
+  width: auto;
+  margin: 0;
+  padding: 0 20rpx;
 }
 
 /* 吸底支付条 */

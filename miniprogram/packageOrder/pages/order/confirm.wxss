@@ -373,6 +373,57 @@
   color: var(--blue);
 }
 
+.auth-tip {
+  display: flex;
+  align-items: center;
+  margin: 20rpx 32rpx 0;
+  padding: 20rpx 22rpx;
+  background: #f1f7ff;
+  border: 2rpx solid #c9dcff;
+  border-radius: 18rpx;
+}
+
+.auth-tip-badge {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  background: #ffffff;
+  border: 2rpx solid #cfe0f8;
+  color: var(--blue);
+  font-size: 20rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-right: 18rpx;
+}
+
+.auth-tip-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-tip-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.auth-tip-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.auth-pay {
+  width: auto;
+  margin: 0;
+  padding: 0 20rpx;
+}
+
 /* 吸底支付条 */
 .ctabar {
   position: fixed;

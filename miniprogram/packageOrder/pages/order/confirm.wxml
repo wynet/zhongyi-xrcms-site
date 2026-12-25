@@ -32,6 +32,14 @@
   </block>
 
   <block wx:else>
+    <view wx:if="{{needAuthPhone}}" class="auth-tip">
+      <view class="auth-tip-badge mono">TEL</view>
+      <view class="auth-tip-main">
+        <text class="auth-tip-title">下单前需授权手机号</text>
+        <text class="auth-tip-sub">用于关联会员档案、查看订单进度和接收支付结果，仅用于业务联系。</text>
+      </view>
+    </view>
+
     <!-- 收货地址 -->
     <view class="addr" bindtap="chooseAddr" hover-class="pressed">
       <view class="addr-badge mono">ADDR</view>
@@ -124,6 +132,7 @@
       <text class="cta-amt-label">合计</text>
       <text class="cta-amt-num mono">¥{{subtotalText}}</text>
     </view>
-    <view class="btn btn-wx cta-pay {{submitting ? 'btn-disabled' : ''}}" bindtap="onSubmit" hover-class="pressed">{{submitting ? '正在创建订单…' : '微信支付'}}</view>
+    <button wx:if="{{needAuthPhone}}" class="btn btn-wx cta-pay auth-pay {{binding ? 'btn-disabled' : ''}}" open-type="getPhoneNumber" disabled="{{binding}}" bindgetphonenumber="onGetPhone">{{binding ? '授权中…' : '微信授权手机号后下单'}}</button>
+    <view wx:else class="btn btn-wx cta-pay {{submitting ? 'btn-disabled' : ''}}" bindtap="onSubmit" hover-class="pressed">{{submitting ? '正在创建订单…' : '微信支付'}}</view>
   </view>
 </view>
