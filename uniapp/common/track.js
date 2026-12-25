@@ -9,12 +9,15 @@ function flush() {
   timer = null;
   if (disabled || !queue.length) return;
   const batch = queue.splice(0, 20);
-  api.trackEvent({ events: batch }).catch((err) => {
-    // P1 未上线：40400/40001 直接关闭埋点，不打扰主流程
-    if (err && (err.code === 40400 || err.code === 40001)) {
-      disabled = true;
-      queue.length = 0;
-    }
+  // API-14 一次请求只收一条事件（eventId 幂等），逐条上报
+  batch.forEach((ev) => {
+    api.trackEvent(ev).catch((err) => {
+      // 接口不可用（未知 action / 密钥无效）时关闭埋点，不打扰主流程
+      if (err && (err.code === 40400 || err.code === 40001)) {
+        disabled = true;
+        queue.length = 0;
+      }
+    });
   });
 }
 

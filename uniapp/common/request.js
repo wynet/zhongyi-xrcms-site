@@ -151,6 +151,10 @@ export function friendlyError(err) {
   if (code === 40003) return '请求校验失败，请检查手机时间后重试';
   if (code === 40400) return '内容不存在或已下架';
   if (code === 41001) return '该产品仅支持询价，请联系客服';
+  if (code === 41002) return '订单支付信息异常，请返回重新下单';
+  if (code === 41003) return '微信支付暂不可用，可先申请报价或寄样';
+  if (code === 41100) return '登录状态异常，请重新进入小程序';
+  if (code === 50101) return '微信授权失败，请稍后重试或联系客服';
   if (code === 42001 || code === 42002) return '订单状态已变化，请刷新后查看';
   if (code === 43001) return '请求冲突，请重新提交';
   if (code === 50001) {

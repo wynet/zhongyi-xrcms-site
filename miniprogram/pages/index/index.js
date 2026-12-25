@@ -3,6 +3,7 @@ const api = require('../../utils/api');
 const fmt = require('../../utils/format');
 const nav = require('../../utils/nav');
 const req = require('../../utils/request');
+const track = require('../../utils/track').track;
 
 Page({
   data: {
@@ -137,11 +138,14 @@ Page({
       wx.showToast({ title: '请输入型号或关键词', icon: 'none' });
       return;
     }
+    track('search', kw);
     nav.toProductList({ kw: kw, catid: 0 });
   },
 
   goTag: function (e) {
-    nav.toProductList({ kw: e.currentTarget.dataset.kw, catid: 0 });
+    const kw = e.currentTarget.dataset.kw;
+    track('search', kw);
+    nav.toProductList({ kw: kw, catid: 0 });
   },
 
   goLine: function (e) {

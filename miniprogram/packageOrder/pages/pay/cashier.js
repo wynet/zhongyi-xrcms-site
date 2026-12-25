@@ -35,13 +35,13 @@ Page({
     }
     if (!pp.payParams) {
       wx.showModal({
-        title: '在线支付暂未开放',
-        content: '订单已生成，可联系业务专员完成支付或申请报价 / 寄样。',
-        confirmText: '联系客服',
+        title: '支付参数已失效',
+        content: '订单已生成，请到「我的订单」查看状态，或重新下单。',
+        confirmText: '查看订单',
         cancelText: '稍后处理',
         success: function (res) {
           if (res.confirm) {
-            nav.callTel();
+            self.goOrders();
           }
         }
       });

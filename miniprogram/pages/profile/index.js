@@ -112,11 +112,7 @@ Page({
         function (err) {
           req.reportTrace(err);
           self.setData({ binding: false });
-          let msg = req.friendlyError(err);
-          if (err && err.code === 40400) {
-            msg = '手机号授权暂未开放，请联系客服';
-          }
-          wx.showToast({ title: msg, icon: 'none' });
+          wx.showToast({ title: req.friendlyError(err), icon: 'none' });
         }
       );
   },

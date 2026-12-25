@@ -165,6 +165,7 @@ import nav from '../../../common/nav.js';
 import store from '../../../common/store.js';
 import { readContact, saveContact } from '../../../common/contact.js';
 import { friendlyError, reportTrace } from '../../../common/request.js';
+import { track } from '../../../common/track.js';
 import ZyNav from '../../../components/zy-nav.vue';
 
 export default {
@@ -353,7 +354,6 @@ export default {
       this.submitError = '';
       api
         .orderCreate({
-          bizType: 'B1',
           clientRequestId: this._clientRequestId,
           productId: p.id,
           num: this.num,
@@ -363,16 +363,32 @@ export default {
         })
         .then((res) => {
           const d = res.data || {};
+          const orderSn = d.orderSn || '';
+          const title = (p.code ? p.code + ' ' : '') + p.title;
+          const amount = d.amount != null ? d.amount : (Number(p.price) || 0) * this.num;
+          this.submitting = false;
+          if (!orderSn) {
+            this.submitError = '订单创建异常，请稍后重试';
+            return;
+          }
+          track('order_create', orderSn);
           store.pendingPay = {
-            orderSn: d.orderSn || '',
-            amount: d.amount != null ? d.amount : (Number(p.price) || 0) * this.num,
+            orderSn,
+            amount,
             payParams: d.payParams || null,
-            title: (p.code ? p.code + ' ' : '') + p.title,
+            title,
             num: this.num
           };
-          this.submitting = false;
-          uni.navigateTo({
-            url: '/packageOrder/pages/pay/cashier?orderSn=' + encodeURIComponent(store.pendingPay.orderSn)
+          if (d.payParams) {
+            uni.navigateTo({
+              url: '/packageOrder/pages/pay/cashier?orderSn=' + encodeURIComponent(orderSn)
+            });
+            return;
+          }
+          // 幂等命中已支付/已取消等非待支付单：直接去结果页核对服务端状态
+          store.lastOrder = { orderSn, amount, title, num: this.num };
+          uni.redirectTo({
+            url: '/packageOrder/pages/pay/result?orderSn=' + encodeURIComponent(orderSn)
           });
         })
         .catch((err) => {
@@ -380,12 +396,8 @@ export default {
           if (err && err.code === 43001) {
             this._clientRequestId = fmt.uuid();
           }
-          let msg = friendlyError(err);
-          if (err && err.code === 40400) {
-            msg = '在线支付暂未开放，可先申请报价或寄样，业务专员一对一跟进';
-          }
           this.submitting = false;
-          this.submitError = msg;
+          this.submitError = friendlyError(err);
         });
     },
 

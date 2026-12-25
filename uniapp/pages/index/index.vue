@@ -202,6 +202,7 @@ import api from '../../common/api.js';
 import fmt from '../../common/format.js';
 import nav from '../../common/nav.js';
 import { friendlyError, reportTrace } from '../../common/request.js';
+import { track } from '../../common/track.js';
 import ZyNav from '../../components/zy-nav.vue';
 import ZyTabbar from '../../components/zy-tabbar.vue';
 
@@ -320,10 +321,12 @@ export default {
         uni.showToast({ title: '请输入型号或关键词', icon: 'none' });
         return;
       }
+      track('search', kw);
       nav.toProductList({ kw, catid: 0 });
     },
 
     goTag(kw) {
+      track('search', kw);
       nav.toProductList({ kw, catid: 0 });
     },
 

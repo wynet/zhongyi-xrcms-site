@@ -212,11 +212,7 @@ export default {
         (err) => {
           reportTrace(err);
           this.binding = false;
-          let msg = friendlyError(err);
-          if (err && err.code === 40400) {
-            msg = '手机号授权暂未开放，请联系客服';
-          }
-          uni.showToast({ title: msg, icon: 'none' });
+          uni.showToast({ title: friendlyError(err), icon: 'none' });
         }
       );
     },

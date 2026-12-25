@@ -16,5 +16,5 @@ export default {
   userPhone: (body) => request({ action: 'user/phone', method: 'POST', data: body || {}, auth: true }),
   orderList: (params) => request({ action: 'order/list', method: 'GET', data: params || {}, auth: true }),
   memberProfile: () => request({ action: 'member/profile', method: 'GET', auth: true }),
-  trackEvent: (body) => request({ action: 'track/event', method: 'POST', data: body || {} })
+  trackEvent: (body) => request({ action: 'track/event', method: 'POST', data: body || {}, auth: true })
 };

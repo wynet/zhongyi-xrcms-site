@@ -3,6 +3,7 @@ const api = require('../../../utils/api');
 const fmt = require('../../../utils/format');
 const nav = require('../../../utils/nav');
 const req = require('../../../utils/request');
+const track = require('../../../utils/track').track;
 const contact = require('../../../utils/contact');
 
 Page({
@@ -194,7 +195,6 @@ Page({
     this.setData({ submitting: true, submitError: '' });
     api
       .orderCreate({
-        bizType: 'B1',
         clientRequestId: this._clientRequestId,
         productId: p.id,
         num: this.data.num,
@@ -205,16 +205,32 @@ Page({
       .then(function (res) {
         const d = res.data || {};
         const app = getApp();
+        const orderSn = d.orderSn || '';
+        const title = (p.code ? p.code + ' ' : '') + p.title;
+        const amount = d.amount != null ? d.amount : (Number(p.price) || 0) * self.data.num;
+        self.setData({ submitting: false });
+        if (!orderSn) {
+          self.setData({ submitError: '订单创建异常，请稍后重试' });
+          return;
+        }
+        track('order_create', orderSn);
         app.globalData.pendingPay = {
-          orderSn: d.orderSn || '',
-          amount: d.amount != null ? d.amount : (Number(p.price) || 0) * self.data.num,
+          orderSn: orderSn,
+          amount: amount,
           payParams: d.payParams || null,
-          title: (p.code ? p.code + ' ' : '') + p.title,
+          title: title,
           num: self.data.num
         };
-        self.setData({ submitting: false });
-        wx.navigateTo({
-          url: '/packageOrder/pages/pay/cashier?orderSn=' + encodeURIComponent(app.globalData.pendingPay.orderSn)
+        if (d.payParams) {
+          wx.navigateTo({
+            url: '/packageOrder/pages/pay/cashier?orderSn=' + encodeURIComponent(orderSn)
+          });
+          return;
+        }
+        // 幂等命中已支付/已取消等非待支付单：直接去结果页核对服务端状态
+        app.globalData.lastOrder = { orderSn: orderSn, amount: amount, title: title, num: self.data.num };
+        wx.redirectTo({
+          url: '/packageOrder/pages/pay/result?orderSn=' + encodeURIComponent(orderSn)
         });
       })
       .catch(function (err) {
@@ -222,11 +238,7 @@ Page({
         if (err && err.code === 43001) {
           self._clientRequestId = fmt.uuid();
         }
-        let msg = req.friendlyError(err);
-        if (err && err.code === 40400) {
-          msg = '在线支付暂未开放，可先申请报价或寄样，业务专员一对一跟进';
-        }
-        self.setData({ submitting: false, submitError: msg });
+        self.setData({ submitting: false, submitError: req.friendlyError(err) });
       });
   },
 

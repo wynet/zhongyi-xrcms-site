@@ -51,6 +51,6 @@ module.exports = {
   },
   // API-14 行为埋点（P1，fire-and-forget）
   trackEvent: function (body) {
-    return request({ action: 'track/event', method: 'POST', data: body || {} });
+    return request({ action: 'track/event', method: 'POST', data: body || {}, auth: true });
   }
 };
