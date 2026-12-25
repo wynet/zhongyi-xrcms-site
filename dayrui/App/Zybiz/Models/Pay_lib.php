@@ -97,6 +97,105 @@ class Pay_lib extends \Phpcmf\Model {
     }
 
     /**
+     * 小程序 JSAPI 支付参数（wx.requestPayment 入参）—— P1
+     *
+     * 完全复用官方 api/pay/weixin/ SDK 与凭据（官方后台「支付接口→微信支付」
+     * 的 mchid/key/xcx_appid）；out_trade_no 用官方 paylog 流水号 pay_sn，
+     * 回调沿用官方 notify_url.php → Pay::paysuccess() → Order::mark_paid()
+     * 现有链路，与官网收银台同一条对账线。
+     *
+     * @param array  $order  dr_zy_order 行（须已有 pay_id）
+     * @param string $openid 小程序 openid（须与 xcx_appid 同 AppId 下）
+     * @return array [code, msg, data=[payParams, orderSn]]
+     */
+    public function jsapi_params($order, $openid) {
+
+        $openid = trim((string)$openid);
+        if ($openid === '') {
+            return [0, '缺少小程序 openid，请先调用 user/login', []];
+        }
+        $payId = (int)($order['pay_id'] ?? 0);
+        if ($payId <= 0) {
+            return [0, '订单尚未生成支付流水', []];
+        }
+
+        // 凭据：官方支付接口 weixin 配置
+        $cfg = \Phpcmf\Service::C()->member_cache['payapi']['weixin'] ?? [];
+        $cfg = is_array($cfg) ? $cfg : [];
+        $mchid = trim((string)($cfg['mchid'] ?? ''));
+        $mchKey = trim((string)($cfg['key'] ?? ''));
+        $appid = trim((string)($cfg['xcx_appid'] ?? ''));
+        $secret = trim((string)($cfg['xcx_appsecret'] ?? ''));
+        if ($mchid === '' || $mchKey === '' || $appid === '') {
+            return [0, '支付凭据未配置：请在官方后台「订单支付→支付接口→微信支付」填写 MCHID/KEY 与小程序 AppId', []];
+        }
+
+        // 官方 paylog → pay_sn（与官方收银台 out_trade_no 同口径，回调按此解析）
+        $paylog = $this->db->table('member_paylog')->where('id', $payId)->get()->getRowArray();
+        if (!$paylog) {
+            return [0, '官方支付流水不存在（pay_id='.$payId.'）', []];
+        }
+        $paySn = \Phpcmf\Service::M('Pay', 'pay')->get_pay_sn(['id' => $payId]);
+
+        // SDK 初始化（全局常量，与官方 pay.php 同名同义；防重复定义）
+        if (!defined('WXPAY_ZY_LOADED')) {
+            define('APPID', $appid);
+            define('APPSECRET', $secret);
+            define('MCHID', $mchid);
+            define('KEY', $mchKey);
+            define('NOTIFY_URL', ROOT_URL.'api/pay/weixin/notify_url.php');
+            define('REPORT_LEVENL', 0);
+            $dir = ROOTPATH.'api/pay/weixin/';
+            require_once $dir.'WxPay.Data.php';
+            require_once $dir.'WxPay.Api.php';
+            require_once $dir.'WxPay.JsApiPay.php';
+            define('WXPAY_ZY_LOADED', 1);
+        } elseif (APPID !== $appid) {
+            return [0, '支付凭据已变更，请刷新后重试', []];
+        }
+
+        try {
+            $input = new \WxPayUnifiedOrder();
+            $input->SetBody(dr_strcut($order['title'], 30));
+            $input->SetOut_trade_no($paySn);
+            $input->SetTotal_fee((int)round(((float)$order['amount']) * 100));
+            $input->SetTime_start(date('YmdHis', SYS_TIME));
+            $input->SetTime_expire(date('YmdHis', SYS_TIME + 7200));
+            $input->SetNotify_url(NOTIFY_URL);
+            $input->SetTrade_type('JSAPI');
+            $input->SetProduct_id((string)$order['product_id']);
+            $input->SetOpenid($openid);
+            $wxOrder = \WxPayApi::unifiedOrder($input);
+
+            // 微信侧失败判定（与官方 pay.php 同口径）
+            if (isset($wxOrder['return_code']) && $wxOrder['return_code'] !== 'SUCCESS') {
+                return [0, '微信服务端: '.($wxOrder['return_msg'] ?? '通信失败'), []];
+            }
+            if (isset($wxOrder['result_code']) && $wxOrder['result_code'] !== 'SUCCESS') {
+                return [0, '微信下单失败: '.($wxOrder['err_code_des'] ?? ($wxOrder['err_code'] ?? '')), []];
+            }
+            if (isset($wxOrder['code']) && (int)$wxOrder['code'] === 0) {
+                return [0, '微信下单失败: '.($wxOrder['msg'] ?? ''), []];
+            }
+
+            $tools = new \JsApiPay();
+            $param = $tools->GetJsApiParameters($wxOrder);
+            $arr = is_string($param) ? json_decode($param, true) : null;
+            if (!is_array($arr) || empty($arr['paySign'])) {
+                return [0, '生成小程序支付参数失败', []];
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Zybiz jsapi_params: '.$e->getMessage());
+            return [0, '支付下单异常，请稍后重试', []];
+        }
+
+        return [1, 'ok', [
+            'payParams' => $arr, // wx.requestPayment(...) 原样入参
+            'orderSn' => (string)$order['order_sn'],
+        ]];
+    }
+
+    /**
      * mock 回调（仅 IS_DEV）—— 与真实微信回调走同一函数 Pay::paysuccess()
      * @param string $orderSn 我方订单号
      * @return array [code, msg, data]

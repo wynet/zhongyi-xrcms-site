@@ -36,12 +36,8 @@ class Zy_api_config extends \Phpcmf\Common
                 ],
                 'web' => ['app_token' => trim((string)($post['web']['app_token'] ?? ''))],
                 'admin' => ['app_token' => trim((string)($post['admin']['app_token'] ?? ''))],
-                'pay' => [
-                    'mchid' => trim((string)($post['pay']['mchid'] ?? '')),
-                    'apiv3_key' => trim((string)($post['pay']['apiv3_key'] ?? '')),
-                    'serial_no' => trim((string)($post['pay']['serial_no'] ?? '')),
-                    'cert_path' => trim((string)($post['pay']['cert_path'] ?? '')),
-                ],
+                // 支付凭据（mchid/key/xcx_appid）统一在官方「订单支付→支付接口→微信支付」维护，
+                // 此处不再存储，避免双份配置漂移；登录凭据同样优先读官方 xcx 分组
                 'user_token_days' => max(1, (int)($post['user_token_days'] ?? 7)),
             ];
 

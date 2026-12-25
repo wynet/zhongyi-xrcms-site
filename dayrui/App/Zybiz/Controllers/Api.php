@@ -35,6 +35,11 @@ class Api extends \Phpcmf\Common {
         'order/status'   => ['get', 'user'],
         'order/list'     => ['get', 'user'],
         'member/profile' => ['get', 'user'],
+        // ---- P1 ----
+        'user/login'     => ['post', 'app'],      // 静默登录，签发 user_token
+        'user/phone'     => ['post', 'user'],     // 手机号授权（phoneCode 换号 + 会员归并）
+        'order/create'   => ['post', 'user'],     // 下单 + JSAPI 支付参数
+        'track/event'    => ['post', 'opt'],      // 埋点（user_token 可选）
     ];
 
     /** 当前登录的小程序用户（_auth_user 成功后填充） */
@@ -74,6 +79,9 @@ class Api extends \Phpcmf\Common {
         // 先 app_token 后 user_token（先鉴权后幂等）
         $this->_auth_app();
         if ($auth === 'user') {
+            $this->_auth_user();
+        } elseif ($auth === 'opt' && isset($_SERVER['HTTP_AUTHORIZATION'])) {
+            // opt：user_token 可选，带了就校验（无效直接 40002，不静默降级）
             $this->_auth_user();
         }
 
@@ -116,7 +124,7 @@ class Api extends \Phpcmf\Common {
      * 后台非空字段覆盖文件值；注意不可用 config/api.php——该文件名被迅睿
      * 框架占用为「访问检测」文件。
      */
-    private function _config() {
+    public function api_config() {
         static $cfg = null;
         if ($cfg === null) {
             // 开发默认 → 线下文件覆盖
@@ -151,7 +159,7 @@ class Api extends \Phpcmf\Common {
 
     /** user_token 有效期（天），后台可配，默认 7 */
     private function _token_days() {
-        $cfg = $this->_config();
+        $cfg = $this->api_config();
         $d = (int)($cfg['user_token_days'] ?? 7);
         return $d > 0 ? $d : 7;
     }
@@ -163,7 +171,7 @@ class Api extends \Phpcmf\Common {
         if ($token === '') {
             $this->_out(40001, '缺少 X-API-Token 请求头');
         }
-        $cfg = $this->_config();
+        $cfg = $this->api_config();
         $valid = [];
         foreach (['mp', 'web', 'admin'] as $end) {
             if (!empty($cfg[$end]['app_token'])) {
@@ -719,5 +727,240 @@ class Api extends \Phpcmf\Common {
             'rfmLayer' => (string)$ext['rfm_layer'],
             'labels' => $labels,
         ]);
+    }
+
+    // ==================== P1 ====================
+
+    /** API-08 静默登录：wx.login 的 code → openid → 签发/续期 user_token */
+    private function _api_user_login() {
+
+        // JSON 请求体（兼容表单编码回退）
+        $raw = file_get_contents('php://input');
+        $in = json_decode((string)$raw, true);
+        if (!is_array($in)) {
+            $in = $_POST;
+        }
+        // 登录接口按 IP 严限流（防刷 openid 接口）
+        $this->_rate_limit('api_user_login', 10, 60);
+
+        list($ok, $msg, $wxData) = \Phpcmf\Service::M('wx', 'zybiz')->login($in['code'] ?? '');
+        if (!$ok) {
+            // 凭据未配置 vs code 无效，前端都要能区分展示
+            $this->_out(50101, $msg);
+        }
+
+        list($code, $msg, $data) = \Phpcmf\Service::M('mp_user', 'zybiz')
+            ->login_by_openid($wxData['openid'], $this->_token_days());
+        if (!$code) {
+            $this->_out(50003, $msg);
+        }
+
+        $this->_out(0, 'ok', [
+            'userToken' => (string)$data['userToken'],
+            'expiresIn' => (int)$data['expiresIn'],
+            'isNew' => (bool)$data['isNew'],
+        ]);
+    }
+
+    /** API-09 手机号授权：phoneCode 换纯手机号 → 会员档案归并 → 游客订单归并 */
+    private function _api_user_phone() {
+
+        // JSON 请求体（兼容表单编码回退）
+        $raw = file_get_contents('php://input');
+        $in = json_decode((string)$raw, true);
+        if (!is_array($in)) {
+            $in = $_POST;
+        }
+        // 手机号资源包按次计费，严限流防刷
+        $this->_rate_limit('api_user_phone', 5, 60);
+
+        $openid = (string)($this->mpUser['openid'] ?? '');
+        list($ok, $msg, $wxData) = \Phpcmf\Service::M('wx', 'zybiz')
+            ->phone_number($in['phoneCode'] ?? '', $openid);
+        if (!$ok) {
+            $this->_out(50101, $msg);
+        }
+        $phone = $wxData['phone'];
+
+        // 会员档案：手机号唯一，建档/复用；member_id 绑定须手机号验证口径（模型内置）
+        $extM = \Phpcmf\Service::M('member_ext', 'zybiz');
+        $uid = (int)($this->mpUser['member_id'] ?? 0);
+        $ext = $extM->find_or_create_by_phone($phone, $uid, '');
+        if (!$ext) {
+            $this->_out(50003, '会员档案写入失败');
+        }
+
+        // mp_user ↔ member 绑定（幂等）
+        $memberId = (int)$ext['member_id'];
+        if ((int)$this->mpUser['member_id'] !== $memberId) {
+            $this->_db()->table('zy_mp_user')->where('id', (int)$this->mpUser['id'])->update([
+                'member_id' => $memberId,
+                'updatetime' => SYS_TIME,
+            ]);
+            $this->mpUser['member_id'] = $memberId;
+        }
+
+        // 归并历史游客订单：uid=0 且联系手机号一致（幂等，只补 0 值）
+        $merged = 0;
+        if ($memberId > 0) {
+            $this->_db()->table('zy_order')
+                ->where('contact_phone', $phone)
+                ->where('uid', 0)
+                ->update(['uid' => $memberId, 'updatetime' => SYS_TIME]);
+            $merged = $this->_db()->query('SELECT ROW_COUNT()')->getRowArray();
+            $merged = (int)($merged['ROW_COUNT()'] ?? 0);
+        }
+
+        $this->_out(0, 'ok', [
+            'memberId' => $memberId,
+            'phoneMasked' => preg_replace('/^(1[3-9]\d)\d{4}(\d{4})$/', '$1****$2', $phone),
+            'mergedOrders' => max(0, $merged),
+        ]);
+    }
+
+    /** API-06 下单 + JSAPI 支付参数：payable 校验→幂等建单→官方流水→wx.requestPayment 入参 */
+    private function _api_order_create() {
+
+        // JSON 请求体（兼容表单编码回退）
+        $raw = file_get_contents('php://input');
+        $in = json_decode((string)$raw, true);
+        if (!is_array($in)) {
+            $in = $_POST;
+        }
+        $this->_rate_limit('api_order_create', 10, 60);
+
+        // openid 必须来自登录态（服务端取，不接受客户端传入，防张冠李戴）
+        $openid = (string)($this->mpUser['openid'] ?? '');
+        if ($openid === '') {
+            $this->_out(41100, '请先调用 user/login 完成小程序登录');
+        }
+
+        $memberId = (int)($this->mpUser['member_id'] ?? 0);
+
+        $rt = \Phpcmf\Service::M('order', 'zybiz')->create([
+            'type' => 'product',
+            'product_id' => (int)($in['productId'] ?? 0),
+            'sku_id' => (int)($in['skuId'] ?? 0),
+            'num' => (int)($in['num'] ?? 1),
+            'contact_name' => (string)($in['contactName'] ?? ''),
+            'contact_phone' => (string)($in['contactPhone'] ?? ''),
+            'ship_address' => (string)($in['shipAddress'] ?? ''),
+            'client_request_id' => (string)($in['clientRequestId'] ?? ''),
+            'uid' => $memberId,
+            'username' => '',
+        ]);
+        if (!$rt[0]) {
+            // 不可购产品（payable=0）→ 明确错误码 41001，前端据此隐藏购买入口
+            $this->_out(41001, $rt[1]);
+        }
+
+        $order = $rt[2]['order'];
+        $idempotent = !empty($rt[2]['idempotent']);
+        $status = (int)$order['status'];
+
+        // 非待支付单：直接回状态，不再拉支付（N-1 同口径）
+        if ($status !== 0) {
+            $this->_out(0, 'ok', [
+                'orderSn' => (string)$order['order_sn'],
+                'status' => $status,
+                'statusName' => \Phpcmf\Model\Zybiz\Order::$statusName[(int)$status] ?? '未知',
+                'amount' => (float)$order['amount'],
+                'idempotent' => $idempotent,
+                'payParams' => null,
+            ]);
+        }
+
+        // 待支付单无流水：创建官方 paylog（type=weixin，金额=订单应付）
+        $payId = (int)$order['pay_id'];
+        if ($payId <= 0 && !$idempotent) {
+            $post = \Phpcmf\Service::M('Pay', 'pay')->post([
+                'mark' => \Phpcmf\Service::M('pay_order', 'zybiz')->mid((int)$order['id']),
+                'uid' => $memberId,
+                'username' => '',
+                'type' => 'weixin',
+                'url' => dr_url('zybiz/order/result', ['sn' => $order['order_sn']]),
+                'money' => (float)$order['amount'],
+                'title' => $order['title'],
+            ]);
+            if (empty($post['code'])) {
+                $this->_out(50003, $post['msg'] ?: '支付流水创建失败');
+            }
+            \Phpcmf\Service::M('order', 'zybiz')->set_pay_id((int)$order['id'], (int)$post['code']);
+            $payId = (int)$post['code'];
+        }
+        if ($payId <= 0) {
+            // 幂等命中的待支付单也应有 pay_id；没有则要求重新下单
+            $this->_out(41002, '订单缺少支付流水，请重新下单');
+        }
+        $order['pay_id'] = $payId;
+
+        // JSAPI 参数（微信凭据未配置时给出明确错误，前端可引导）
+        list($ok, $msg, $data) = \Phpcmf\Service::M('pay_lib', 'zybiz')->jsapi_params($order, $openid);
+        if (!$ok) {
+            $this->_out(41003, $msg);
+        }
+
+        $this->_out(0, 'ok', [
+            'orderSn' => (string)$order['order_sn'],
+            'status' => 0,
+            'statusName' => '待支付',
+            'amount' => (float)$order['amount'],
+            'idempotent' => $idempotent,
+            'payParams' => $data['payParams'],
+        ]);
+    }
+
+    /** API-14 埋点：eventId 幂等落库，user_token 可选（游客匿名行为也收） */
+    private function _api_track_event() {
+
+        // JSON 请求体（兼容表单编码回退）
+        $raw = file_get_contents('php://input');
+        $in = json_decode((string)$raw, true);
+        if (!is_array($in)) {
+            $in = $_POST;
+        }
+        $this->_rate_limit('api_track_event', 60, 60);
+
+        $eventId = trim((string)($in['eventId'] ?? ''));
+        $device = trim((string)($in['deviceId'] ?? ''));
+        $event = trim((string)($in['event'] ?? ''));
+        $target = trim((string)($in['target'] ?? ''));
+
+        // 幂等键格式校验（与订单 clientRequestId 同规则）
+        if ($eventId === '' || !preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $eventId)) {
+            $this->_out(50001, 'eventId 缺失或格式非法（字母/数字/_/-，≤64）');
+        }
+        if ($device === '' || strlen($device) > 64) {
+            $this->_out(50001, 'deviceId 缺失或超长（≤64）');
+        }
+        if ($event === '' || mb_strlen($event) > 64) {
+            $this->_out(50001, 'event（事件名）缺失或超长（≤64）');
+        }
+        if (mb_strlen($target) > 128) {
+            $this->_out(50001, 'target（事件对象）超长（≤128）');
+        }
+
+        // 幂等：event_id 唯一索引，重复事件静默接受（返回 accepted=false）
+        $exist = $this->_db()->table('zy_member_track')->where('event_id', $eventId)->countAllResults();
+        if ($exist) {
+            $this->_out(0, 'ok', ['accepted' => false, 'reason' => 'duplicate']);
+        }
+
+        try {
+            $this->_db()->table('zy_member_track')->insert([
+                'site_id' => SITE_ID,
+                'member_id' => (int)($this->mpUser['member_id'] ?? 0),
+                'device_id' => dr_safe_replace($device),
+                'event_id' => $eventId,
+                'event_name' => dr_safe_replace($event),
+                'event_target' => dr_safe_replace(mb_substr($target, 0, 128)),
+                'inputtime' => SYS_TIME,
+            ]);
+        } catch (\Throwable $e) {
+            // 并发重复：唯一索引冲突视为已接受
+            $this->_out(0, 'ok', ['accepted' => false, 'reason' => 'duplicate']);
+        }
+
+        $this->_out(0, 'ok', ['accepted' => true]);
     }
 }
