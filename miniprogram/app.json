@@ -16,6 +16,12 @@
         "pages/pay/result",
         "pages/user/orders"
       ]
+    },
+    {
+      "root": "packageForm",
+      "pages": [
+        "pages/records/index"
+      ]
     }
   ],
   "window": {

@@ -163,7 +163,9 @@ class Pay_lib extends \Phpcmf\Model {
             $input->SetTime_expire(date('YmdHis', SYS_TIME + 7200));
             $input->SetNotify_url(NOTIFY_URL);
             $input->SetTrade_type('JSAPI');
-            $input->SetProduct_id((string)$order['product_id']);
+            if (!empty($order['product_id'])) {
+                $input->SetProduct_id((string)$order['product_id']);
+            }
             $input->SetOpenid($openid);
             $wxOrder = \WxPayApi::unifiedOrder($input);
 

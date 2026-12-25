@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "寄样与报价记录",
+  "navigationBarTextStyle": "black",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#eef4fc",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "zy-nav": "/components/zy-nav/index"
+  }
+}

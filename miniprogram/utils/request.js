@@ -186,7 +186,7 @@ function friendlyError(err) {
     return '订单支付信息异常，请返回重新下单';
   }
   if (code === 41003) {
-    return '微信支付暂不可用，可先申请报价或寄样';
+    return '微信支付暂不可用，请稍后重试或联系客服';
   }
   if (code === 41100) {
     return '登录状态异常，请重新进入小程序';

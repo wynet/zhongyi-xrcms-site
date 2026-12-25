@@ -25,6 +25,18 @@ module.exports = {
   formSubmit: function (body) {
     return request({ action: 'form/submit', method: 'POST', data: body, auth: true });
   },
+  // 我的寄样/报价记录（表单增强）
+  formList: function (params) {
+    return request({ action: 'form/list', method: 'GET', data: params || {}, auth: true });
+  },
+  // 寄样邮费状态轮询（表单增强）
+  formStatus: function (params) {
+    return request({ action: 'form/status', method: 'GET', data: params || {}, auth: true });
+  },
+  // 寄样邮费 JSAPI 支付参数（表单增强）
+  formPay: function (body) {
+    return request({ action: 'form/pay', method: 'POST', data: body || {}, auth: true });
+  },
   // API-06 订单创建（P1）
   orderCreate: function (body) {
     return request({ action: 'order/create', method: 'POST', data: body, auth: true });

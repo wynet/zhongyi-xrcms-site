@@ -1,0 +1,76 @@
+<view class="page">
+  <zy-nav title="寄样与报价记录" theme="light" back="{{true}}" />
+
+  <!-- 类型筛选 -->
+  <view class="ftabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="value"
+      class="ftab {{type === item.value ? 'on' : ''}}"
+      data-value="{{item.value}}"
+      bindtap="onTab"
+    >{{item.label}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="rc-loading"><view class="spin"></view>LOADING</view>
+
+  <view wx:elif="{{needBind}}" class="rc-state">
+    <text class="rc-state-title">尚未绑定会员</text>
+    <view class="rc-state-desc">授权手机号后即可查看您的寄样与报价记录、继续支付寄样邮费。</view>
+    <view class="rc-state-btn" bindtap="goProfile" hover-class="pressed">去「我的」授权</view>
+    <view class="rc-state-link" bindtap="goHome" hover-class="pressed">返回首页</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="rc-state">
+    <text class="rc-state-title">记录加载失败</text>
+    <view class="rc-state-desc">{{error}}</view>
+    <view class="rc-state-btn" bindtap="retry" hover-class="pressed">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{items.length}}" class="rec-sum">共 {{total}} 条记录</view>
+
+    <view wx:for="{{items}}" wx:key="leadId" class="rec">
+      <view class="rec-head">
+        <text class="rec-type {{item.type === 'sample' ? 't-sample' : 't-quote'}}">{{item.typeName}}</text>
+        <text class="rec-date mono">{{item.dateText}}</text>
+        <text class="rec-st {{item.statusCls}}">{{item.followStatusText}}</text>
+      </view>
+
+      <text class="rec-title">{{item.productModel || '未指定产品'}}</text>
+
+      <view class="rec-meta">
+        <text class="rec-no mono">受理编号 #{{item.leadId}}</text>
+        <text class="rec-person">{{item.name}} {{item.phoneMasked}}</text>
+      </view>
+
+      <view wx:if="{{item.type === 'sample' && item.fee > 0}}" class="rec-fee">
+        <text class="rec-fee-label">寄样邮费</text>
+        <text class="rec-fee-amt mono">¥{{item.feeText}}</text>
+        <text class="rec-pay {{item.payStatus === 2 ? 'paid' : 'wait'}}">{{item.payStatusText}}</text>
+        <view
+          wx:if="{{item.canPay}}"
+          class="rec-paybtn"
+          data-id="{{item.leadId}}"
+          bindtap="onPay"
+          hover-class="pressed"
+        >{{payingId === item.leadId ? '支付中…' : '立即支付'}}</view>
+      </view>
+
+      <text wx:if="{{item.type === 'sample' && item.payStatus === 1 && item.canPay}}" class="rec-tip">支付邮费后，业务专员将尽快为您安排寄样</text>
+    </view>
+
+    <view wx:if="{{!items.length}}" class="rc-empty">
+      <text class="rc-empty-title">{{emptyText}}</text>
+      <text class="rc-empty-desc">有样品或报价需求？可直接提交申请，进度会在这里同步。</text>
+      <view class="rc-empty-btns">
+        <view class="rc-empty-act" bindtap="goSample" hover-class="pressed">申请寄样</view>
+        <view class="rc-empty-act ghost" bindtap="goQuote" hover-class="pressed">申请报价</view>
+      </view>
+    </view>
+
+    <view wx:if="{{items.length && loadingMore}}" class="rc-loading"><view class="spin"></view>LOADING</view>
+    <view wx:elif="{{items.length && hasMore}}" class="load-end">上拉加载更多</view>
+    <view wx:elif="{{items.length && !hasMore}}" class="load-end">— 已加载全部 —</view>
+  </block>
+</view>

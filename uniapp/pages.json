@@ -96,6 +96,21 @@
           }
         }
       ]
+    },
+    {
+      "root": "packageForm",
+      "pages": [
+        {
+          "path": "pages/records/index",
+          "style": {
+            "navigationBarTitleText": "寄样与报价记录",
+            "navigationBarTextStyle": "black",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#eef4fc",
+            "backgroundTextStyle": "dark"
+          }
+        }
+      ]
     }
   ],
   "globalStyle": {

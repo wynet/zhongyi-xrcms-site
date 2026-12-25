@@ -4,13 +4,37 @@
   <!-- 成功态 -->
   <view wx:if="{{done}}" class="done">
     <view class="done-ring"><view class="done-check"></view></view>
-    <text class="done-title">提交成功</text>
-    <text class="done-p">{{doneDup ? '该申请此前已提交，我们已收到您的需求' : (isSample ? '寄样申请已收到，业务专员将尽快与您确认地址与运费' : '报价申请已收到，业务人员将尽快与您联系')}}</text>
+    <text class="done-title">{{doneTitle}}</text>
+    <text class="done-p">{{doneDesc}}</text>
     <text wx:if="{{doneLeadId}}" class="done-id mono">受理编号 #{{doneLeadId}}</text>
-    <view class="done-btns">
-      <view class="btn btn-pri" bindtap="goHome" hover-class="pressed">返回首页</view>
-      <view class="btn btn-ghost" bindtap="resetForm" hover-class="pressed">再填一条</view>
+
+    <!-- 寄样邮费待支付：与购买一样在线直接支付 -->
+    <view wx:if="{{isFeePending}}" class="fee-box">
+      <view class="fee-row">
+        <text class="fee-label">寄样邮费</text>
+        <text class="fee-amt mono">¥{{doneFeeText}}</text>
+      </view>
+      <text class="fee-hint">{{payConfirming ? '支付结果确认中，可点击下方刷新状态' : '支付后业务专员将尽快安排寄样，后续下单可协商抵扣该笔运费'}}</text>
+      <view wx:if="{{payError}}" class="fee-err">{{payError}}</view>
+      <view
+        class="btn btn-pri btn-block fee-btn {{paying ? 'btn-disabled' : ''}}"
+        bindtap="onPayFee"
+        hover-class="pressed"
+      >{{paying ? '支付处理中…' : (payConfirming ? '刷新支付状态' : '立即支付 ¥' + doneFeeText)}}</view>
     </view>
+
+    <view class="done-btns">
+      <block wx:if="{{isFeePending}}">
+        <view class="btn btn-ghost" bindtap="goRecords" hover-class="pressed">查看寄样记录</view>
+        <view class="btn btn-ghost" bindtap="goHome" hover-class="pressed">返回首页</view>
+      </block>
+      <block wx:else>
+        <view class="btn btn-pri" bindtap="goHome" hover-class="pressed">返回首页</view>
+        <view wx:if="{{isSample && isFeePaid}}" class="btn btn-ghost" bindtap="goRecords" hover-class="pressed">查看寄样记录</view>
+        <view wx:else class="btn btn-ghost" bindtap="resetForm" hover-class="pressed">再填一条</view>
+      </block>
+    </view>
+    <view wx:if="{{isFeePending || isFeePaid}}" class="done-link" bindtap="resetForm" hover-class="pressed">再填一条</view>
     <view class="done-tel" bindtap="callTel" hover-class="pressed">着急？直接致电 0755-84067419</view>
   </view>
 
@@ -24,7 +48,7 @@
 
     <!-- 提示条 -->
     <view class="notice {{isSample ? 'notice-amber' : 'notice-blue'}}">
-      <text wx:if="{{isSample}}">快递费由客户承担（到付），后续下单可协商抵扣该笔运费。</text>
+      <text wx:if="{{isSample}}">寄样需在线支付邮费，支付后安排寄样，后续下单可协商抵扣该笔运费。</text>
       <text wx:else>提交后业务人员将尽快为您提供正式报价，请保持电话畅通。</text>
     </view>
 

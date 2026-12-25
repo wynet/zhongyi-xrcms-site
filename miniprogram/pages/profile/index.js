@@ -13,6 +13,7 @@ Page({
     initial: '中',
     stats: [],
     labels: [],
+    formTotal: -1,
     binding: false,
     site: cfg.site
   },
@@ -69,6 +70,7 @@ Page({
           stats: stats,
           labels: Array.isArray(d.labels) ? d.labels : []
         });
+        self.loadFormCount(!!hasProfile);
       })
       .catch(function (err) {
         req.reportTrace(err);
@@ -91,6 +93,29 @@ Page({
 
   retry: function () {
     this.load(null);
+  },
+
+  // 寄样/报价记录数以 form/list 为准（含登录会员 uid 下的全部提交，不只按手机号归并）
+  loadFormCount: function (keepOnFail) {
+    const self = this;
+    api
+      .formList({ page: 1, pageSize: 1 })
+      .then(function (body) {
+        const p = (body && body.data && body.data.pagination) || {};
+        const total = Number(p.total || 0);
+        const stats = (self.data.stats || []).map(function (s) {
+          if (s.label === '寄样记录') {
+            return { num: String(total), label: s.label };
+          }
+          return s;
+        });
+        self.setData({ formTotal: total, stats: stats });
+      })
+      .catch(function () {
+        if (!keepOnFail) {
+          self.setData({ formTotal: -1 });
+        }
+      });
   },
 
   bindPhone: function (e) {
@@ -119,6 +144,10 @@ Page({
 
   goOrders: function () {
     wx.navigateTo({ url: '/packageOrder/pages/user/orders' });
+  },
+
+  goRecords: function () {
+    wx.navigateTo({ url: '/packageForm/pages/records/index' });
   },
 
   goFaq: function () {

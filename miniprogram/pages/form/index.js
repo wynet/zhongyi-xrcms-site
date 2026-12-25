@@ -4,6 +4,7 @@ const fmt = require('../../utils/format');
 const nav = require('../../utils/nav');
 const req = require('../../utils/request');
 const contact = require('../../utils/contact');
+const formPay = require('../../utils/formPay');
 const track = require('../../utils/track').track;
 
 Page({
@@ -28,7 +29,17 @@ Page({
     errorMsg: '',
     done: false,
     doneLeadId: 0,
-    doneDup: false
+    doneDup: false,
+    doneFee: 0,
+    donePayStatus: 0,
+    doneFeeText: '0.00',
+    doneTitle: '提交成功',
+    doneDesc: '',
+    isFeePending: false,
+    isFeePaid: false,
+    paying: false,
+    payConfirming: false,
+    payError: ''
   },
 
   onLoad: function (options) {
@@ -282,12 +293,22 @@ Page({
       .then(function (res) {
         const d = res.data || {};
         track('form_submit', productModel || name);
-        self.setData({
-          submitting: false,
-          done: true,
-          doneLeadId: d.leadId || 0,
-          doneDup: !!d.duplicated
-        });
+        self.setData(
+          {
+            submitting: false,
+            done: true,
+            doneLeadId: d.leadId || 0,
+            doneDup: !!d.duplicated,
+            doneFee: Number(d.fee || 0),
+            donePayStatus: Number(d.payStatus || 0),
+            paying: false,
+            payConfirming: false,
+            payError: ''
+          },
+          function () {
+            self.syncDoneView();
+          }
+        );
       })
       .catch(function (err) {
         req.reportTrace(err);
@@ -299,12 +320,115 @@ Page({
       });
   },
 
+  /** 根据寄样邮费状态刷新成功态文案与按钮 */
+  syncDoneView: function (extra, cb) {
+    const d = this.data;
+    const fee = Number(d.doneFee || 0);
+    const ps = Number(d.donePayStatus || 0);
+    const pending = !!(d.done && d.isSample && fee > 0 && ps === 1);
+    const paid = !!(d.done && d.isSample && fee > 0 && ps === 2);
+    let title = '提交成功';
+    let desc = '';
+    if (d.isSample) {
+      if (paid) {
+        title = '邮费已支付';
+        desc = '寄样邮费已支付，业务专员将尽快为您安排寄样';
+      } else if (pending) {
+        title = '请支付寄样邮费';
+        desc = '支付寄样邮费后，业务专员将尽快为您安排寄样';
+      } else {
+        desc = '寄样申请已收到，业务专员将尽快与您确认地址与寄样安排';
+      }
+    } else {
+      desc = d.doneDup ? '该申请此前已提交，我们已收到您的需求' : '报价申请已收到，业务人员将尽快与您联系';
+    }
+    const patch = Object.assign(
+      {
+        isFeePending: pending,
+        isFeePaid: paid,
+        doneTitle: title,
+        doneDesc: desc,
+        doneFeeText: fmt.formatMoney(fee)
+      },
+      extra || {}
+    );
+    this.setData(patch, cb);
+  },
+
+  onPayFee: function () {
+    const self = this;
+    if (this.data.paying || !this.data.doneLeadId) {
+      return;
+    }
+    if (this.data.payConfirming) {
+      this.setData({ paying: true, payError: '' });
+      formPay
+        .fetchFormStatus(this.data.doneLeadId, this._clientRequestId)
+        .then(function (d) {
+          if (Number(d.payStatus) === 2) {
+            self.setData({ donePayStatus: 2, payConfirming: false }, function () {
+              self.syncDoneView({ paying: false }, function () {
+                wx.showToast({ title: '邮费已支付', icon: 'success' });
+              });
+            });
+          } else {
+            self.setData({ paying: false });
+            wx.showToast({ title: '暂未确认到支付结果，请稍后重试', icon: 'none' });
+          }
+        })
+        .catch(function (err) {
+          req.reportTrace(err);
+          self.setData({ paying: false, payError: req.friendlyError(err) });
+        });
+      return;
+    }
+    this.setData({ paying: true, payError: '' });
+    formPay
+      .payLeadFee(this.data.doneLeadId, this._clientRequestId)
+      .then(function (r) {
+        if (r && r.paid) {
+          self.setData({ donePayStatus: 2, payConfirming: false }, function () {
+            self.syncDoneView({ paying: false }, function () {
+              track('form_fee_paid', 'lead:' + self.data.doneLeadId);
+              wx.showToast({ title: '邮费已支付', icon: 'success' });
+            });
+          });
+          return;
+        }
+        if (r && r.cancelled) {
+          self.setData({ paying: false });
+          wx.showToast({ title: '已取消支付', icon: 'none' });
+          return;
+        }
+        if (r && r.confirming) {
+          self.setData({ paying: false, payConfirming: true });
+          wx.showToast({ title: '支付确认中，请稍后刷新', icon: 'none' });
+          return;
+        }
+        self.setData({ paying: false });
+      })
+      .catch(function (err) {
+        req.reportTrace(err);
+        self.setData({ paying: false, payError: req.friendlyError(err) });
+      });
+  },
+
   resetForm: function () {
     this._clientRequestId = fmt.uuid();
     this.setData({
       done: false,
       doneLeadId: 0,
       doneDup: false,
+      doneFee: 0,
+      donePayStatus: 0,
+      doneFeeText: '0.00',
+      doneTitle: '提交成功',
+      doneDesc: '',
+      isFeePending: false,
+      isFeePaid: false,
+      paying: false,
+      payConfirming: false,
+      payError: '',
       errorMsg: '',
       remark: ''
     });
@@ -312,6 +436,10 @@ Page({
 
   goHome: function () {
     wx.switchTab({ url: '/pages/index/index' });
+  },
+
+  goRecords: function () {
+    wx.navigateTo({ url: '/packageForm/pages/records/index' });
   },
 
   callTel: function () {

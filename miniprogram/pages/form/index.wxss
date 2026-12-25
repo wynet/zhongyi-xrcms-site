@@ -252,6 +252,64 @@
   flex: 1;
 }
 
+.fee-box {
+  margin-top: 30rpx;
+  padding: 24rpx 24rpx 26rpx;
+  background: #f8fbff;
+  border: 2rpx solid #d5e4fa;
+  border-radius: 20rpx;
+  text-align: left;
+}
+
+.fee-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.fee-label {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.fee-amt {
+  font-size: 42rpx;
+  font-weight: 800;
+  color: var(--amber);
+  line-height: 1.1;
+}
+
+.fee-hint {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.fee-err {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: #c0392b;
+  line-height: 1.6;
+}
+
+.fee-btn {
+  margin-top: 22rpx;
+  height: 88rpx;
+  font-size: 28rpx;
+}
+
+.done-link {
+  display: inline-block;
+  margin-top: 26rpx;
+  font-size: 23rpx;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 6rpx;
+}
+
 .done-tel {
   margin-top: 28rpx;
   font-size: 23rpx;

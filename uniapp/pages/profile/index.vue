@@ -66,24 +66,30 @@
           <text class="m-label">我的订单</text>
           <view class="m-ar"></view>
         </view>
-        <view class="mrow" hover-class="pressed" @tap="goFaq">
+        <view class="mrow" hover-class="pressed" @tap="goRecords">
           <text class="m-ic mono">02</text>
+          <text class="m-label">寄样与报价记录</text>
+          <text v-if="formTotal > 0" class="m-extra mono">{{ formTotal }} 条</text>
+          <view class="m-ar"></view>
+        </view>
+        <view class="mrow" hover-class="pressed" @tap="goFaq">
+          <text class="m-ic mono">03</text>
           <text class="m-label">常见问题 FAQ</text>
           <view class="m-ar"></view>
         </view>
         <view class="mrow" hover-class="pressed" @tap="goDownloads">
-          <text class="m-ic mono">03</text>
+          <text class="m-ic mono">04</text>
           <text class="m-label">资料下载</text>
           <view class="m-ar"></view>
         </view>
         <view class="mrow" hover-class="pressed" @tap="callTel">
-          <text class="m-ic mono">04</text>
+          <text class="m-ic mono">05</text>
           <text class="m-label">联系业务 / 客服</text>
           <text class="m-extra mono">{{ site.tel }}</text>
           <view class="m-ar"></view>
         </view>
         <view class="mrow" hover-class="pressed" @tap="showPrivacy">
-          <text class="m-ic mono">05</text>
+          <text class="m-ic mono">06</text>
           <text class="m-label">隐私政策</text>
           <view class="m-ar"></view>
         </view>
@@ -120,6 +126,7 @@ export default {
       initial: '中',
       stats: [],
       labels: [],
+      formTotal: -1,
       binding: false,
       site: cfg.site
     };
@@ -172,6 +179,7 @@ export default {
             { num: d.lastOrderTime ? fmt.formatDateShort(d.lastOrderTime) : '—', label: '最近下单' }
           ];
           this.labels = Array.isArray(d.labels) ? d.labels : [];
+          this.loadFormCount(hasProfile);
         })
         .catch((err) => {
           reportTrace(err);
@@ -194,6 +202,26 @@ export default {
 
     retry() {
       this.load(null);
+    },
+
+    // 寄样/报价记录数以 form/list 为准（含登录会员 uid 下的全部提交，不只按手机号归并）
+    loadFormCount(keepOnFail) {
+      api
+        .formList({ page: 1, pageSize: 1 })
+        .then((body) => {
+          const p = (body && body.data && body.data.pagination) || {};
+          const total = Number(p.total || 0);
+          this.formTotal = total;
+          const idx = this.stats.findIndex((s) => s.label === '寄样记录');
+          if (idx >= 0) {
+            this.stats[idx].num = String(total);
+          }
+        })
+        .catch(() => {
+          if (!keepOnFail) {
+            this.formTotal = -1;
+          }
+        });
     },
 
     bindPhone(e) {
@@ -219,6 +247,10 @@ export default {
 
     goOrders() {
       uni.navigateTo({ url: '/packageOrder/pages/user/orders' });
+    },
+
+    goRecords() {
+      uni.navigateTo({ url: '/packageForm/pages/records/index' });
     },
 
     goFaq() {

@@ -5,13 +5,38 @@
     <!-- 成功态 -->
     <view v-if="done" class="done">
       <view class="done-ring"><view class="done-check"></view></view>
-      <text class="done-title">提交成功</text>
-      <text class="done-p">{{ doneDup ? '该申请此前已提交，我们已收到您的需求' : (isSample ? '寄样申请已收到，业务专员将尽快与您确认地址与运费' : '报价申请已收到，业务人员将尽快与您联系') }}</text>
+      <text class="done-title">{{ doneTitle }}</text>
+      <text class="done-p">{{ doneDesc }}</text>
       <text v-if="doneLeadId" class="done-id mono">受理编号 #{{ doneLeadId }}</text>
-      <view class="done-btns">
-        <view class="btn btn-pri" hover-class="pressed" @tap="goHome">返回首页</view>
-        <view class="btn btn-ghost" hover-class="pressed" @tap="resetForm">再填一条</view>
+
+      <!-- 寄样邮费待支付：与购买一样在线直接支付 -->
+      <view v-if="isFeePending" class="fee-box">
+        <view class="fee-row">
+          <text class="fee-label">寄样邮费</text>
+          <text class="fee-amt mono">¥{{ doneFeeText }}</text>
+        </view>
+        <text class="fee-hint">{{ payConfirming ? '支付结果确认中，可点击下方刷新状态' : '支付后业务专员将尽快安排寄样，后续下单可协商抵扣该笔运费' }}</text>
+        <view v-if="payError" class="fee-err">{{ payError }}</view>
+        <view
+          class="btn btn-pri btn-block fee-btn"
+          :class="{ 'btn-disabled': paying }"
+          hover-class="pressed"
+          @tap="onPayFee"
+        >{{ paying ? '支付处理中…' : (payConfirming ? '刷新支付状态' : '立即支付 ¥' + doneFeeText) }}</view>
       </view>
+
+      <view class="done-btns">
+        <template v-if="isFeePending">
+          <view class="btn btn-ghost" hover-class="pressed" @tap="goRecords">查看寄样记录</view>
+          <view class="btn btn-ghost" hover-class="pressed" @tap="goHome">返回首页</view>
+        </template>
+        <template v-else>
+          <view class="btn btn-pri" hover-class="pressed" @tap="goHome">返回首页</view>
+          <view v-if="isSample && isFeePaid" class="btn btn-ghost" hover-class="pressed" @tap="goRecords">查看寄样记录</view>
+          <view v-else class="btn btn-ghost" hover-class="pressed" @tap="resetForm">再填一条</view>
+        </template>
+      </view>
+      <view v-if="isFeePending || isFeePaid" class="done-link" hover-class="pressed" @tap="resetForm">再填一条</view>
       <view class="done-tel" hover-class="pressed" @tap="callTel">着急？直接致电 0755-84067419</view>
     </view>
 
@@ -25,7 +50,7 @@
 
       <!-- 提示条 -->
       <view class="notice" :class="isSample ? 'notice-amber' : 'notice-blue'">
-        <text v-if="isSample">快递费由客户承担（到付），后续下单可协商抵扣该笔运费。</text>
+        <text v-if="isSample">寄样需在线支付邮费，支付后安排寄样，后续下单可协商抵扣该笔运费。</text>
         <text v-else>提交后业务人员将尽快为您提供正式报价，请保持电话畅通。</text>
       </view>
 
@@ -157,6 +182,7 @@ import fmt from '../../common/format.js';
 import nav from '../../common/nav.js';
 import { getStoredToken, friendlyError, reportTrace } from '../../common/request.js';
 import { readContact, saveContact } from '../../common/contact.js';
+import { payLeadFee, fetchFormStatus } from '../../common/formPay.js';
 import { track } from '../../common/track.js';
 import ZyNav from '../../components/zy-nav.vue';
 
@@ -184,7 +210,12 @@ export default {
       errorMsg: '',
       done: false,
       doneLeadId: 0,
-      doneDup: false
+      doneDup: false,
+      doneFee: 0,
+      donePayStatus: 0,
+      paying: false,
+      payConfirming: false,
+      payError: ''
     };
   },
 
@@ -210,6 +241,28 @@ export default {
     showWxFill() {
       if (!this.canChooseAddr) return false;
       return !this.name || !this.phone || (this.isSample && (!this.regionText || !this.detailAddr));
+    },
+    isFeePending() {
+      return this.done && this.isSample && Number(this.doneFee) > 0 && Number(this.donePayStatus) === 1;
+    },
+    isFeePaid() {
+      return this.done && this.isSample && Number(this.doneFee) > 0 && Number(this.donePayStatus) === 2;
+    },
+    doneTitle() {
+      if (this.isFeePending) return '请支付寄样邮费';
+      if (this.isFeePaid) return '邮费已支付';
+      return '提交成功';
+    },
+    doneDesc() {
+      if (this.isSample) {
+        if (this.isFeePaid) return '寄样邮费已支付，业务专员将尽快为您安排寄样';
+        if (this.isFeePending) return '支付寄样邮费后，业务专员将尽快为您安排寄样';
+        return '寄样申请已收到，业务专员将尽快与您确认地址与寄样安排';
+      }
+      return this.doneDup ? '该申请此前已提交，我们已收到您的需求' : '报价申请已收到，业务人员将尽快与您联系';
+    },
+    doneFeeText() {
+      return fmt.formatMoney(this.doneFee);
     }
   },
 
@@ -427,6 +480,11 @@ export default {
           this.done = true;
           this.doneLeadId = d.leadId || 0;
           this.doneDup = !!d.duplicated;
+          this.doneFee = Number(d.fee || 0);
+          this.donePayStatus = Number(d.payStatus || 0);
+          this.paying = false;
+          this.payConfirming = false;
+          this.payError = '';
         })
         .catch((err) => {
           reportTrace(err);
@@ -443,12 +501,71 @@ export default {
       this.done = false;
       this.doneLeadId = 0;
       this.doneDup = false;
+      this.doneFee = 0;
+      this.donePayStatus = 0;
+      this.paying = false;
+      this.payConfirming = false;
+      this.payError = '';
       this.errorMsg = '';
       this.remark = '';
     },
 
+    onPayFee() {
+      if (this.paying || !this.doneLeadId) return;
+      this.payError = '';
+      if (this.payConfirming) {
+        this.paying = true;
+        fetchFormStatus(this.doneLeadId, this._clientRequestId)
+          .then((d) => {
+            this.paying = false;
+            if (Number(d.payStatus) === 2) {
+              this.donePayStatus = 2;
+              this.payConfirming = false;
+              uni.showToast({ title: '邮费已支付', icon: 'success' });
+            } else {
+              uni.showToast({ title: '暂未确认到支付结果，请稍后重试', icon: 'none' });
+            }
+          })
+          .catch((err) => {
+            reportTrace(err);
+            this.paying = false;
+            this.payError = friendlyError(err);
+          });
+        return;
+      }
+      this.paying = true;
+      payLeadFee(this.doneLeadId, this._clientRequestId)
+        .then((r) => {
+          this.paying = false;
+          if (r && r.paid) {
+            this.donePayStatus = 2;
+            this.payConfirming = false;
+            track('form_fee_paid', 'lead:' + this.doneLeadId);
+            uni.showToast({ title: '邮费已支付', icon: 'success' });
+            return;
+          }
+          if (r && r.cancelled) {
+            uni.showToast({ title: '已取消支付', icon: 'none' });
+            return;
+          }
+          if (r && r.confirming) {
+            this.payConfirming = true;
+            uni.showToast({ title: '支付确认中，请稍后刷新', icon: 'none' });
+          }
+        })
+        .catch((err) => {
+          reportTrace(err);
+          this.paying = false;
+          this.payError = friendlyError(err);
+        });
+    },
+
     goHome() {
       uni.reLaunch({ url: '/pages/index/index' });
+    },
+
+    goRecords() {
+      uni.navigateTo({ url: '/packageForm/pages/records/index' });
     },
 
     callTel() {
@@ -711,6 +828,64 @@ export default {
 
 .done-btns .btn {
   flex: 1;
+}
+
+.fee-box {
+  margin-top: 30rpx;
+  padding: 24rpx 24rpx 26rpx;
+  background: #f8fbff;
+  border: 2rpx solid #d5e4fa;
+  border-radius: 20rpx;
+  text-align: left;
+}
+
+.fee-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.fee-label {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.fee-amt {
+  font-size: 42rpx;
+  font-weight: 800;
+  color: var(--amber);
+  line-height: 1.1;
+}
+
+.fee-hint {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.fee-err {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: #c0392b;
+  line-height: 1.6;
+}
+
+.fee-btn {
+  margin-top: 22rpx;
+  height: 88rpx;
+  font-size: 28rpx;
+}
+
+.done-link {
+  display: inline-block;
+  margin-top: 26rpx;
+  font-size: 23rpx;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 6rpx;
 }
 
 .done-tel {

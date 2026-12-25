@@ -34,6 +34,9 @@ class Api extends \Phpcmf\Common {
         'faq/list'       => ['get', 'app'],
         'download/list'  => ['get', 'app'],
         'form/submit'    => ['post', 'user'],
+        'form/list'      => ['get', 'user'],      // 我的寄样/报价记录
+        'form/status'    => ['get', 'user'],      // 寄样邮费支付状态轮询
+        'form/pay'       => ['post', 'user'],     // 寄样邮费 JSAPI 支付参数
         'order/status'   => ['get', 'user'],
         'order/list'     => ['get', 'user'],
         'member/profile' => ['get', 'user'],
@@ -614,6 +617,221 @@ class Api extends \Phpcmf\Common {
             'fee' => (float)$lead['fee_amount'],
             'payStatus' => (int)$lead['pay_status'],
         ];
+    }
+
+    // ==================== 寄样/报价记录与邮费支付（小程序表单增强） ====================
+
+    /**
+     * 当前会员是否有权查看/支付该线索：
+     * 会员 uid 匹配、或授权手机号匹配，或（刚提交尚未绑定手机号时）携带提交时生成的 clientRequestId 匹配
+     */
+    private function _lead_owned($lead, $clientRequestId = '') {
+        $clientRequestId = trim((string)$clientRequestId);
+        if ($clientRequestId !== '' && (string)($lead['client_request_id'] ?? '') !== ''
+            && hash_equals((string)$lead['client_request_id'], $clientRequestId)) {
+            return true;
+        }
+        $memberId = (int)($this->mpUser['member_id'] ?? 0);
+        $phone = (string)($this->mpUser['phone'] ?? '');
+        if ($memberId <= 0 && $phone === '') {
+            return false;
+        }
+        return ($memberId > 0 && (int)$lead['uid'] === $memberId)
+            || ($phone !== '' && (string)$lead['phone'] === $phone);
+    }
+
+    /** 寄样/报价列表（GET form/list?type=sample|quote&page=&pageSize=） */
+    private function _api_form_list() {
+
+        $this->_rate_limit('api_form_list', 30, 60);
+        $memberId = (int)($this->mpUser['member_id'] ?? 0);
+        $phone = (string)($this->mpUser['phone'] ?? '');
+        if ($memberId <= 0 && $phone === '') {
+            $this->_out(40400, '会员档案未建立，请先完成手机号授权');
+        }
+
+        $input = \Phpcmf\Service::L('input');
+        $this->_page($page, $pageSize);
+        $type = dr_safe_replace(trim((string)$input->get('type')));
+        if ($type !== 'sample' && $type !== 'quote') {
+            $type = '';
+        }
+
+        $tb = $this->_db()->table('zy_lead');
+        $tb->groupStart();
+        if ($memberId > 0) {
+            $tb->where('uid', $memberId);
+        }
+        if ($phone !== '') {
+            if ($memberId > 0) {
+                $tb->orWhere('phone', $phone);
+            } else {
+                $tb->where('phone', $phone);
+            }
+        }
+        $tb->groupEnd();
+        if ($type !== '') {
+            $tb->where('type', $type);
+        }
+
+        $total = (int)$tb->countAllResults(false);
+        $rows = $tb->orderBy('id desc')->limit($pageSize, ($page - 1) * $pageSize)->get()->getResultArray();
+
+        $leadCls = get_class(\Phpcmf\Service::M('lead', 'zybiz'));
+        $list = [];
+        foreach ($rows as $r) {
+            $pt = (int)$r['pay_status'];
+            $ft = (int)$r['follow_status'];
+            $isSample = (string)$r['type'] === 'sample';
+            $fee = (float)$r['fee_amount'];
+            $list[] = [
+                'leadId' => (int)$r['id'],
+                'type' => (string)$r['type'],
+                'typeName' => $leadCls::$typeName[$r['type']] ?? '咨询',
+                'name' => (string)$r['name'],
+                'phoneMasked' => $this->_mask_phone($r['phone']),
+                'productModel' => (string)$r['product_model'],
+                'followStatus' => $ft,
+                'followStatusText' => $leadCls::$followName[$ft] ?? '待跟进',
+                'payStatus' => $pt,
+                'payStatusText' => $leadCls::$payStatusName[$pt] ?? '',
+                'fee' => $fee,
+                'createdAt' => (int)$r['inputtime'],
+                'paidAt' => (int)($r['paid_time'] ?? 0),
+                'canPay' => $isSample && $pt === 1 && $fee > 0,
+            ];
+        }
+
+        $this->_out(0, 'ok', [
+            'list' => $list,
+            'pagination' => [
+                'page' => $page,
+                'pageSize' => $pageSize,
+                'total' => $total,
+                'hasMore' => $page * $pageSize < $total,
+            ],
+        ]);
+    }
+
+    /** 寄样邮费状态（GET form/status?leadId=） */
+    private function _api_form_status() {
+
+        $this->_rate_limit('api_form_status', 60, 60);
+        $input = \Phpcmf\Service::L('input');
+        $leadId = (int)$input->get('leadId');
+        $clientRequestId = dr_safe_replace(trim((string)$input->get('clientRequestId')));
+        if ($leadId <= 0) {
+            $this->_out(50001, 'leadId:required');
+        }
+        $lead = \Phpcmf\Service::M('lead', 'zybiz')->find_by_id($leadId);
+        if (!$lead || !$this->_lead_owned($lead, $clientRequestId)) {
+            $this->_out(40400, '寄样记录不存在');
+        }
+
+        $pt = (int)$lead['pay_status'];
+        $ft = (int)$lead['follow_status'];
+        $fee = (float)$lead['fee_amount'];
+        $leadCls = get_class(\Phpcmf\Service::M('lead', 'zybiz'));
+        $this->_out(0, 'ok', [
+            'leadId' => $leadId,
+            'type' => (string)$lead['type'],
+            'fee' => $fee,
+            'payStatus' => $pt,
+            'payStatusText' => $leadCls::$payStatusName[$pt] ?? '',
+            'paid' => $pt === 2,
+            'canPay' => (string)$lead['type'] === 'sample' && $pt === 1 && $fee > 0,
+            'followStatus' => $ft,
+            'followStatusText' => $leadCls::$followName[$ft] ?? '待跟进',
+        ]);
+    }
+
+    /** 寄样邮费 JSAPI 支付参数（POST form/pay，body: leadId） */
+    private function _api_form_pay() {
+
+        $raw = file_get_contents('php://input');
+        $in = json_decode((string)$raw, true);
+        if (!is_array($in)) {
+            $in = $_POST;
+        }
+        $this->_rate_limit('api_form_pay', 20, 60);
+
+        $openid = (string)($this->mpUser['openid'] ?? '');
+        if ($openid === '') {
+            $this->_out(41100, '请先调用 user/login 完成小程序登录');
+        }
+        $leadId = (int)($in['leadId'] ?? 0);
+        $clientRequestId = dr_safe_replace(trim((string)($in['clientRequestId'] ?? '')));
+        if ($leadId <= 0) {
+            $this->_out(50001, 'leadId:required');
+        }
+
+        $lead = \Phpcmf\Service::M('lead', 'zybiz')->find_by_id($leadId);
+        if (!$lead || !$this->_lead_owned($lead, $clientRequestId)) {
+            $this->_out(40400, '寄样记录不存在'); // 越权与不存在同响应
+        }
+        $leadCls = get_class(\Phpcmf\Service::M('lead', 'zybiz'));
+        $fee = (float)$lead['fee_amount'];
+        if ((string)$lead['type'] !== 'sample' || $fee <= 0) {
+            $this->_out(41002, '该申请无需支付寄样邮费');
+        }
+        $pt = (int)$lead['pay_status'];
+        if ($pt === 2) {
+            $this->_out(0, '邮费已支付', [
+                'leadId' => $leadId,
+                'fee' => $fee,
+                'payStatus' => 2,
+                'payStatusText' => $leadCls::$payStatusName[2] ?? '已付邮费',
+                'paid' => true,
+                'payParams' => null,
+            ]);
+        }
+        if ($pt !== 1) {
+            $this->_out(41002, '当前寄样记录状态不可支付');
+        }
+
+        // 待付邮费但历史流水缺失：补建官方流水
+        $payId = (int)$lead['pay_id'];
+        if ($payId <= 0) {
+            $memberId = (int)($this->mpUser['member_id'] ?? 0);
+            $post = \Phpcmf\Service::M('Pay', 'pay')->post([
+                'mark' => \Phpcmf\Service::M('lead_fee', 'zybiz')->mid($leadId),
+                'uid' => $memberId,
+                'username' => '',
+                'type' => 'weixin',
+                'url' => dr_url('zybiz/lead/index', ['type' => 'sample', 'paid' => 1, 'id' => $leadId]),
+                'money' => $fee,
+                'title' => '寄样邮费 - '.$lead['name'].' '.$lead['phone'],
+            ]);
+            if (empty($post['code'])) {
+                $this->_out(50003, $post['msg'] ?: '支付流水创建失败');
+            }
+            $payId = (int)$post['code'];
+            $this->_db()->table('zy_lead')->where('id', $leadId)->update([
+                'pay_id' => $payId,
+                'updatetime' => SYS_TIME,
+            ]);
+        }
+
+        // 复用订单同款 JSAPI 能力（out_trade_no 用官方 paylog pay_sn，回调走官方 paysuccess）
+        list($ok, $msg, $data) = \Phpcmf\Service::M('pay_lib', 'zybiz')->jsapi_params([
+            'pay_id' => $payId,
+            'title' => '寄样邮费 - '.$lead['name'],
+            'amount' => $fee,
+            'product_id' => 0,
+            'order_sn' => 'LEAD'.$leadId,
+        ], $openid);
+        if (!$ok) {
+            $this->_out(41003, $msg);
+        }
+
+        $this->_out(0, 'ok', [
+            'leadId' => $leadId,
+            'fee' => $fee,
+            'payStatus' => 1,
+            'payStatusText' => $leadCls::$payStatusName[1] ?? '待付邮费',
+            'paid' => false,
+            'payParams' => $data['payParams'],
+        ]);
     }
 
     // ==================== API-07 订单状态查询 ====================
