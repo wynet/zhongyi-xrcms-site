@@ -150,7 +150,15 @@ export function friendlyError(err) {
   if (code === 40002) return '登录状态已失效，请重新进入小程序';
   if (code === 40003) return '请求校验失败，请检查手机时间后重试';
   if (code === 40400) return '内容不存在或已下架';
-  if (code === 41001) return '该产品仅支持询价，请联系客服';
+  if (code === 41001) {
+    if (msg.indexOf('姓名') !== -1) return '请填写正确的收货人姓名（2-20字）';
+    if (msg.indexOf('手机号') !== -1) return '请填写正确的手机号';
+    if (msg.indexOf('地址') !== -1) return '请填写完整的收货地址';
+    if (msg.indexOf('数量') !== -1) return '购买数量超出范围（1-999）';
+    if (msg.indexOf('规格') !== -1) return '请选择商品规格';
+    if (msg.indexOf('缺少产品') !== -1 || msg.indexOf('产品不存在') !== -1) return '商品信息异常，请返回重新进入';
+    return '该产品仅支持询价，请联系客服';
+  }
   if (code === 41002) return '订单支付信息异常，请返回重新下单';
   if (code === 41003) return '微信支付暂不可用，可先申请报价或寄样';
   if (code === 41100) return '登录状态异常，请重新进入小程序';
@@ -161,6 +169,10 @@ export function friendlyError(err) {
     if (msg.indexOf('手机号') !== -1) return '请填写正确的手机号';
     if (msg.indexOf('clientRequestId') !== -1) return '提交标识缺失，请重试';
     if (msg.indexOf('收货') !== -1 || msg.indexOf('地址') !== -1) return '请填写完整的收货地址';
+    if (msg.indexOf('请求方式') !== -1) return '请求异常，请重新编译小程序后重试';
+    if (msg.indexOf('提交过于频繁') !== -1) return '提交过于频繁，请稍后再试';
+    if (msg.indexOf('刚刚已提交') !== -1) return '该手机号刚刚已提交，请勿重复提交';
+    if (msg.indexOf('提交失败') !== -1 || msg.indexOf('提交异常') !== -1) return '提交失败，请稍后重试';
     return '请检查填写内容后重试';
   }
   if (code === 50002) return '操作太频繁，请稍后再试';
