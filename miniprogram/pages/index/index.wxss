@@ -68,7 +68,12 @@
   letter-spacing: 1rpx;
 }
 
+.hero-h1-a {
+  display: block;
+}
+
 .hero-h1-em {
+  display: block;
   color: var(--blue);
 }
 

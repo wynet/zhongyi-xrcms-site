@@ -19,7 +19,10 @@
           </view>
           <view class="hero-panel">
             <text class="hero-kicker">{{item.kicker}}</text>
-            <view class="hero-h1">{{item.h1a}}<text class="hero-h1-em">{{item.h1b}}</text></view>
+            <view class="hero-h1">
+              <text class="hero-h1-a">{{item.h1a}}</text>
+              <text class="hero-h1-em">{{item.h1b}}</text>
+            </view>
             <text class="hero-p">{{item.p}}</text>
           </view>
         </view>

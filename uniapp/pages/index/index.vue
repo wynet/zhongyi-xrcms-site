@@ -20,7 +20,10 @@
             </view>
             <view class="hero-panel">
               <text class="hero-kicker">{{ item.kicker }}</text>
-              <view class="hero-h1">{{ item.h1a }}<text class="hero-h1-em">{{ item.h1b }}</text></view>
+              <view class="hero-h1">
+                <text class="hero-h1-a">{{ item.h1a }}</text>
+                <text class="hero-h1-em">{{ item.h1b }}</text>
+              </view>
               <text class="hero-p">{{ item.p }}</text>
             </view>
           </view>
@@ -210,7 +213,7 @@ export default {
         {
           key: 's1',
           kicker: '表面处理化学品 · 一站式供应商',
-          h1a: '特调定制 · ',
+          h1a: '特调定制',
           h1b: '极速出样',
           p: '由美国 Brady 化学博士主持研发，2013 年创立于深圳；三大系列 300+ 涂镀添加剂，环保添加剂一站式供应。'
         },
@@ -446,7 +449,12 @@ export default {
   letter-spacing: 1rpx;
 }
 
+.hero-h1-a {
+  display: block;
+}
+
 .hero-h1-em {
+  display: block;
   color: var(--blue);
 }
 
