@@ -1,15 +1,17 @@
 <?php namespace Phpcmf\Controllers;
 
 /**
- * 小程序/官网 API 统一入口（P0：8 个只读/表单接口）
+ * 小程序/官网 API 统一入口（P0 八接口 + P1 四接口 + P2 管理端三接口）
  *
  * 入口：index.php?s=zybiz&c=api&m=dispatch&action=<action>
  *   GET  action=product/list|product/detail|faq/list|download/list|order/status|order/list|member/profile
- *   POST action=form/submit
+ *        |export/knowledge|member/insight（P2 管理端）
+ *   POST action=form/submit|user/login|user/phone|order/create|track/event|member/segment（P2 管理端）
  *
  * 鉴权：
  *   app_token  请求头 X-API-Token（所有接口第一步，失败 40001）
  *   user_token 请求头 Authorization: Bearer <token>（user 接口必带，失败 40002）
+ *   admin 档位：X-API-Token 必须为 admin 端密钥（mp/web 密钥即使合法也调不了 P2）
  *
  * 契约：《小程序接口与架构文档-2026-12-24.md》+《小程序接口文档-P0-2026-12-24.md》
  * 响应：{code, msg, data, traceId}，code=0 成功（勿用基类 _json，其 code 语义为 1=成功）
@@ -40,6 +42,10 @@ class Api extends \Phpcmf\Common {
         'user/phone'     => ['post', 'user'],     // 手机号授权（phoneCode 换号 + 会员归并）
         'order/create'   => ['post', 'user'],     // 下单 + JSAPI 支付参数
         'track/event'    => ['post', 'opt'],      // 埋点（user_token 可选）
+        // ---- P2（管理端：仅 admin 端密钥可用，与 mp/web 隔离）----
+        'export/knowledge' => ['get', 'admin'],   // 产品+FAQ 知识库导出（RAG 灌库）
+        'member/insight'   => ['get', 'admin'],   // 会员画像详情 + 行为时间线
+        'member/segment'   => ['post', 'admin'],  // 人群圈选查询（预览，不含完整手机号）
     ];
 
     /** 当前登录的小程序用户（_auth_user 成功后填充） */
@@ -83,6 +89,9 @@ class Api extends \Phpcmf\Common {
         } elseif ($auth === 'opt' && isset($_SERVER['HTTP_AUTHORIZATION'])) {
             // opt：user_token 可选，带了就校验（无效直接 40002，不静默降级）
             $this->_auth_user();
+        } elseif ($auth === 'admin') {
+            // admin：在 app 校验通过的基础上，进一步限定必须为 admin 端密钥
+            $this->_auth_admin();
         }
 
         // 分发到私有方法（异常统一 50003，IS_DEV 下带错误详情便于联调）
@@ -212,6 +221,25 @@ class Api extends \Phpcmf\Common {
         }
 
         $this->mpUser = $row;
+    }
+
+    /**
+     * admin 端密钥校验（P2 管理端接口专用）：
+     * _auth_app 已确认是合法密钥，此处收紧为「仅 admin 端」，
+     * mp/web 端密钥即使合法也不能调管理端接口（端隔离）。
+     */
+    private function _auth_admin() {
+
+        $token = (string)($_SERVER['HTTP_X_API_TOKEN'] ?? '');
+        $admin = (string)($this->api_config()['admin']['app_token'] ?? '');
+        if ($admin === '' || !hash_equals($admin, $token)) {
+            $this->_out(40001, '该接口仅限管理端密钥调用');
+        }
+    }
+
+    /** 手机号脱敏（管理端接口同样不下发完整手机号） */
+    private function _mask_phone($phone) {
+        return preg_replace('/^(1[3-9]\d)\d{4}(\d{4})$/', '$1****$2', (string)$phone) ?: (string)$phone;
     }
 
     // ==================== 分页与限流 ====================
@@ -962,5 +990,350 @@ class Api extends \Phpcmf\Common {
         }
 
         $this->_out(0, 'ok', ['accepted' => true]);
+    }
+
+    // ==================== P2（管理端）====================
+
+    /**
+     * API-11 知识库导出：type=product|faq，updatedAfter 增量，供 RAG 灌库。
+     * 产品 = 主表全字段 + 附表（content/scene/tech_params），sds_file 转绝对 URL；
+     * FAQ = catid=214 的问答结构化导出。
+     * 导出允许更大分页（≤200），其余仍按 _page 语义。
+     */
+    private function _api_export_knowledge() {
+
+        $input = \Phpcmf\Service::L('input');
+        $this->_rate_limit('api_export_knowledge', 10, 60);
+
+        $type = strtolower(dr_safe_replace((string)$input->get('type')));
+        if (!in_array($type, ['product', 'faq'], true)) {
+            $this->_out(50001, 'type 必须为 product 或 faq');
+        }
+
+        // 导出分页：上限 200
+        $page = max(1, (int)$input->get('page'));
+        $pageSize = (int)$input->get('pageSize');
+        if ($pageSize < 1) {
+            $pageSize = 100;
+        }
+        if ($pageSize > 200) {
+            $pageSize = 200;
+        }
+
+        // updatedAfter：unix 时间戳或 Y-m-d H:i:s（按 updatetime 增量）；
+        // 传 0 视为显式全量，与不传同义
+        $updatedAfter = 0;
+        $ua = trim((string)$input->get('updatedAfter'));
+        if ($ua !== '' && $ua !== '0') {
+            $updatedAfter = ctype_digit($ua) ? (int)$ua : (int)strtotime($ua);
+            if ($updatedAfter <= 0) {
+                $this->_out(50001, 'updatedAfter 格式非法（unix 时间戳或 Y-m-d H:i:s）');
+            }
+        }
+
+        if ($type === 'product') {
+            $tb = $this->_db()->table(SITE_ID.'_product')->where('status', 9);
+            if ($updatedAfter > 0) {
+                $tb->where('updatetime >', $updatedAfter);
+            }
+            $total = $tb->countAllResults(false);
+            $rows = $tb->orderBy('id asc')->limit($pageSize, ($page - 1) * $pageSize)->get()->getResultArray();
+
+            $list = [];
+            foreach ($rows as $r) {
+                $d = $this->_db()->table(SITE_ID.'_product_data_0')->where('id', (int)$r['id'])->get()->getRowArray();
+                $list[] = [
+                    'id' => (int)$r['id'],
+                    'model' => (string)$r['title'],
+                    'name' => (string)$r['title'],
+                    'catid' => (int)$r['catid'],
+                    'thumb' => (string)$r['thumb'],
+                    'form' => (string)$r['form'],
+                    'description' => (string)$r['description'],
+                    'payable' => (int)$r['payable'],
+                    'price' => (int)$r['payable'] === 1 ? (float)$r['price'] : null,
+                    'scene' => (string)($d['scene'] ?? ''),
+                    'content' => (string)($d['content'] ?? ''),
+                    'params' => $this->_parse_params((string)($d['tech_params'] ?? '')),
+                    'sdsUrl' => !empty($r['sds_file']) ? (string)dr_get_file($r['sds_file']) : '',
+                    'inputtime' => (int)$r['inputtime'],
+                    'updatetime' => (int)$r['updatetime'],
+                ];
+            }
+        } else {
+            // FAQ：catid=214；该表无 sds_file（见 P0 踩坑），仅问答文本
+            $tb = $this->_db()->table(SITE_ID.'_news')->where('status', 9)->where('catid', 214);
+            if ($updatedAfter > 0) {
+                $tb->where('updatetime >', $updatedAfter);
+            }
+            $total = $tb->countAllResults(false);
+            $rows = $tb->orderBy('id asc')->limit($pageSize, ($page - 1) * $pageSize)->get()->getResultArray();
+
+            $list = [];
+            foreach ($rows as $r) {
+                $list[] = [
+                    'id' => (int)$r['id'],
+                    'question' => (string)$r['title'],
+                    'answer' => (string)$r['content'],
+                    'inputtime' => (int)$r['inputtime'],
+                    'updatetime' => (int)$r['updatetime'],
+                ];
+            }
+        }
+
+        $this->_out(0, 'ok', [
+            'type' => $type,
+            'list' => $list,
+            'pagination' => [
+                'page' => $page,
+                'pageSize' => $pageSize,
+                'total' => (int)$total,
+                'hasMore' => $page * $pageSize < (int)$total,
+                'updatedAfter' => $updatedAfter,
+            ],
+        ]);
+    }
+
+    /** API-15 会员画像详情 + 行为时间线：ext 宽表 + track 聚合 + 派生 lifecycleStage */
+    private function _api_member_insight() {
+
+        $input = \Phpcmf\Service::L('input');
+        $this->_rate_limit('api_member_insight', 30, 60);
+
+        $memberId = (int)$input->get('memberId');
+        if ($memberId <= 0) {
+            $this->_out(50001, 'memberId:required');
+        }
+
+        $ext = $this->_db()->table('zy_member_ext')->where('member_id', $memberId)->get()->getRowArray();
+        if (!$ext) {
+            $this->_out(40400, '会员不存在');
+        }
+
+        $db = $this->_db();
+
+        // 埋点聚合（track 无数据时各聚合为 0/空，不报错）
+        $eventCounts = [];
+        $eventTotal = 0;
+        foreach ($db->table('zy_member_track')->select('event_name, COUNT(*) AS c')
+            ->where('member_id', $memberId)->groupBy('event_name')->get()->getResultArray() as $r) {
+            $eventCounts[(string)$r['event_name']] = (int)$r['c'];
+            $eventTotal += (int)$r['c'];
+        }
+
+        // topCategories：view_product 的 target 聚合（产品 id/型号），topKeywords：search 的 target
+        $topCategories = $this->_track_top($memberId, ['view_product'], 5);
+        $topKeywords = $this->_track_top($memberId, ['search', 'search_keyword'], 5);
+
+        $lastActive = (int)($db->table('zy_member_track')->selectMax('inputtime')
+            ->where('member_id', $memberId)->get()->getRowArray()['inputtime'] ?? 0);
+
+        $labels = [];
+        if (!empty($ext['labels'])) {
+            $decoded = json_decode((string)$ext['labels'], true);
+            if (is_array($decoded)) {
+                $labels = array_values(array_map('strval', $decoded));
+            }
+        }
+
+        // lifecycleStage 派生口径（与 API-16 圈选一致）：
+        //   customer=有订单且近180天有成交；dormant=有订单但超180天无成交；
+        //   lead=有寄样/报价无订单；new=无任何转化
+        $lifecycle = $this->_lifecycle_stage(
+            (int)$ext['order_count'], (int)$ext['form_count'], (int)$ext['last_order_time']
+        );
+
+        $profile = [
+            'memberId' => (int)$ext['member_id'],
+            'phoneMasked' => $this->_mask_phone($ext['phone']),
+            'name' => (string)$ext['name'],
+            'orderCount' => (int)$ext['order_count'],
+            'totalAmount' => (float)$ext['total_amount'],
+            'formCount' => (int)$ext['form_count'],
+            'firstOrderTime' => (int)$ext['first_order_time'],
+            'lastOrderTime' => (int)$ext['last_order_time'],
+            'lastFormTime' => (int)$ext['last_form_time'],
+            'lastActiveTime' => $lastActive,
+            'lifecycleStage' => $lifecycle,
+            'rfmLayer' => (string)$ext['rfm_layer'],
+            'labels' => $labels,
+            'track' => [
+                'total' => $eventTotal,
+                'eventCounts' => $eventCounts,
+                'topCategories' => $topCategories,
+                'topKeywords' => $topKeywords,
+            ],
+        ];
+
+        // 行为时间线（倒序分页）
+        $tlPage = max(1, (int)$input->get('timelinePage'));
+        $tlSize = (int)$input->get('timelinePageSize');
+        if ($tlSize < 1) {
+            $tlSize = 20;
+        }
+        if ($tlSize > 50) {
+            $tlSize = 50;
+        }
+
+        $tb = $db->table('zy_member_track')->where('member_id', $memberId);
+        $tlTotal = $tb->countAllResults(false);
+        $rows = $tb->orderBy('inputtime desc, id desc')->limit($tlSize, ($tlPage - 1) * $tlSize)->get()->getResultArray();
+
+        $timeline = [];
+        foreach ($rows as $r) {
+            $timeline[] = [
+                'eventName' => (string)$r['event_name'],
+                'eventTarget' => (string)$r['event_target'],
+                'deviceId' => (string)$r['device_id'],
+                'inputtime' => (int)$r['inputtime'],
+            ];
+        }
+
+        $this->_out(0, 'ok', [
+            'profile' => $profile,
+            'timeline' => $timeline,
+            'timelinePagination' => [
+                'page' => $tlPage,
+                'pageSize' => $tlSize,
+                'total' => (int)$tlTotal,
+                'hasMore' => $tlPage * $tlSize < (int)$tlTotal,
+            ],
+        ]);
+    }
+
+    /** track 事件按 target 聚合 Top N（多事件名合并） */
+    private function _track_top($memberId, $eventNames, $limit) {
+
+        $db = $this->_db();
+        $rows = $db->table('zy_member_track')->select('event_target, COUNT(*) AS c')
+            ->where('member_id', $memberId)->whereIn('event_name', $eventNames)
+            ->where('event_target !=', '')
+            ->groupBy('event_target')->orderBy('c desc')->limit($limit)
+            ->get()->getResultArray();
+
+        $out = [];
+        foreach ($rows as $r) {
+            $out[] = ['target' => (string)$r['event_target'], 'count' => (int)$r['c']];
+        }
+        return $out;
+    }
+
+    /** lifecycleStage 派生（SQL 口径见 _api_member_segment 的 CASE 表达式，两处必须一致） */
+    private function _lifecycle_stage($orderCount, $formCount, $lastOrderTime) {
+
+        if ($orderCount > 0) {
+            return $lastOrderTime >= SYS_TIME - 180 * 86400 ? 'customer' : 'dormant';
+        }
+        return $formCount > 0 ? 'lead' : 'new';
+    }
+
+    /**
+     * API-16 人群圈选查询（预览）：conditions 支持多条件 AND 组合，
+     * labels 为任一命中（OR）；仅返回脱敏样本 ≤50 条，不含完整手机号；
+     * 人群包保存与名单导出走后台（segmentId 本地恒为 null）。
+     */
+    private function _api_member_segment() {
+
+        // JSON 请求体（兼容表单编码回退）
+        $raw = file_get_contents('php://input');
+        $in = json_decode((string)$raw, true);
+        if (!is_array($in)) {
+            $in = $_POST;
+        }
+        $this->_rate_limit('api_member_segment', 10, 60);
+
+        $cond = is_array($in['conditions'] ?? null) ? $in['conditions'] : [];
+
+        $page = max(1, (int)($in['page'] ?? 1));
+        $pageSize = (int)($in['pageSize'] ?? 20);
+        if ($pageSize < 1) {
+            $pageSize = 20;
+        }
+        if ($pageSize > 50) {
+            $pageSize = 50;
+        }
+
+        $tb = $this->_db()->table('zy_member_ext');
+
+        // labels：JSON 数组文本列，任一命中（LIKE '%"x"%'，OR）
+        $labels = array_values(array_filter(array_map(function ($v) {
+            return dr_safe_replace(trim((string)$v));
+        }, (array)($cond['labels'] ?? []))));
+        if ($labels) {
+            $tb->groupStart();
+            foreach ($labels as $i => $label) {
+                $i === 0 ? $tb->like('labels', '"'.$label.'"') : $tb->orLike('labels', '"'.$label.'"');
+            }
+            $tb->groupEnd();
+        }
+
+        // rfmLayer：精确匹配
+        $rfm = dr_safe_replace(trim((string)($cond['rfmLayer'] ?? '')));
+        if ($rfm !== '') {
+            $tb->where('rfm_layer', $rfm);
+        }
+
+        // orderCountMin：≥N
+        $orderMin = (int)($cond['orderCountMin'] ?? 0);
+        if ($orderMin > 0) {
+            $tb->where('order_count >=', $orderMin);
+        }
+
+        // lastOrderWithinDays：近 N 天有成交（order_count=0 的 last_order_time=0 天然不命中）
+        $withinDays = (int)($cond['lastOrderWithinDays'] ?? 0);
+        if ($withinDays > 0) {
+            $tb->where('last_order_time >=', SYS_TIME - $withinDays * 86400);
+        }
+
+        // lifecycleStage：与 _lifecycle_stage 同口径的 SQL 表达（180 天阈值）
+        $stage = strtolower(dr_safe_replace(trim((string)($cond['lifecycleStage'] ?? ''))));
+        if ($stage !== '') {
+            $cutoff = SYS_TIME - 180 * 86400;
+            $map = [
+                'new' => 'order_count = 0 AND form_count = 0',
+                'lead' => 'form_count > 0 AND order_count = 0',
+                'customer' => 'order_count > 0 AND last_order_time >= '.$cutoff,
+                'dormant' => 'order_count > 0 AND last_order_time < '.$cutoff,
+            ];
+            if (!isset($map[$stage])) {
+                $this->_out(50001, 'lifecycleStage 仅支持 new/lead/customer/dormant');
+            }
+            $tb->where($map[$stage]);
+        }
+
+        $total = $tb->countAllResults(false);
+        $rows = $tb->orderBy('total_amount desc, member_id asc')
+            ->limit(min(50, $pageSize), ($page - 1) * $pageSize)
+            ->get()->getResultArray();
+
+        $sample = [];
+        foreach ($rows as $r) {
+            $sample[] = [
+                'memberId' => (int)$r['member_id'],
+                'phoneMasked' => $this->_mask_phone($r['phone']),
+                'name' => (string)$r['name'],
+                'orderCount' => (int)$r['order_count'],
+                'totalAmount' => (float)$r['total_amount'],
+                'rfmLayer' => (string)$r['rfm_layer'],
+                'lifecycleStage' => $this->_lifecycle_stage(
+                    (int)$r['order_count'], (int)$r['form_count'], (int)$r['last_order_time']
+                ),
+                'labels' => (function () use ($r) {
+                    $d = json_decode((string)($r['labels'] ?? ''), true);
+                    return is_array($d) ? array_values(array_map('strval', $d)) : [];
+                })(),
+            ];
+        }
+
+        $this->_out(0, 'ok', [
+            'total' => (int)$total,
+            'sampleList' => $sample,
+            'segmentId' => null, // 人群包保存属后台功能，接口仅预览
+            'pagination' => [
+                'page' => $page,
+                'pageSize' => $pageSize,
+                'hasMore' => $page * $pageSize < (int)$total,
+            ],
+        ]);
     }
 }
