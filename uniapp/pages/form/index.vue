@@ -1,0 +1,605 @@
+<template>
+  <view class="page">
+    <zy-nav :title="pageTitle" theme="light" :back="true" />
+
+    <!-- 成功态 -->
+    <view v-if="done" class="done">
+      <view class="done-ring"><view class="done-check"></view></view>
+      <text class="done-title">提交成功</text>
+      <text class="done-p">{{ doneDup ? '该申请此前已提交，我们已收到您的需求' : (isSample ? '寄样申请已收到，业务专员将尽快与您确认地址与运费' : '报价申请已收到，业务人员将尽快与您联系') }}</text>
+      <text v-if="doneLeadId" class="done-id mono">受理编号 #{{ doneLeadId }}</text>
+      <view class="done-btns">
+        <view class="btn btn-ghost" hover-class="pressed" @tap="goHome">返回首页</view>
+        <view class="btn btn-pri" hover-class="pressed" @tap="resetForm">再填一条</view>
+      </view>
+      <view class="done-tel" hover-class="pressed" @tap="callTel">着急？直接致电 0755-84067419</view>
+    </view>
+
+    <template v-else>
+      <!-- 页头 -->
+      <view class="form-head">
+        <text class="form-en mono">{{ isSample ? 'SAMPLE REQUEST' : 'QUOTE REQUEST' }}</text>
+        <text class="form-title">{{ isSample ? '申请寄样' : '申请报价' }}</text>
+        <text class="form-p">{{ isSample ? '提供贴近产线的样品试用，技术工程师一对一跟进调校。' : '描述您的工艺与需求，业务人员将尽快提供正式报价。' }}</text>
+      </view>
+
+      <!-- 提示条 -->
+      <view class="notice" :class="isSample ? 'notice-amber' : 'notice-blue'">
+        <text v-if="isSample">快递费由客户承担（到付），后续下单可协商抵扣该笔运费。</text>
+        <text v-else>提交后业务人员将尽快为您提供正式报价，请保持电话畅通。</text>
+      </view>
+
+      <view class="form-card">
+        <view v-if="modelValue" class="prefill">
+          <text class="prefill-label">需求产品</text>
+          <text class="prefill-val mono">{{ modelValue }}</text>
+        </view>
+
+        <view class="field">
+          <view class="field-label">联系人<text class="field-req">*</text></view>
+          <input
+            class="field-input"
+            :value="name"
+            maxlength="20"
+            placeholder="您的姓名"
+            placeholder-class="ph"
+            placeholder-style="color:#a9bad2"
+            @input="onNameInput"
+          />
+        </view>
+
+        <view class="field">
+          <view class="field-label">手机号<text class="field-req">*</text></view>
+          <input
+            class="field-input"
+            type="number"
+            :value="phone"
+            maxlength="11"
+            placeholder="用于业务联系"
+            placeholder-class="ph"
+            placeholder-style="color:#a9bad2"
+            @input="onPhoneInput"
+          />
+        </view>
+
+        <view class="field">
+          <view class="field-label">需求产品</view>
+          <picker
+            mode="selector"
+            :range="products"
+            range-key="label"
+            :value="productIndex"
+            @change="onProductChange"
+          >
+            <view class="field-picker">
+              <text class="picker-text">{{ products[productIndex].label }}</text>
+              <view class="field-arrow"></view>
+            </view>
+          </picker>
+          <input
+            v-if="showManual"
+            class="field-input mt16"
+            :value="modelInput"
+            maxlength="60"
+            placeholder="请输入产品型号 / 名称"
+            placeholder-class="ph"
+            placeholder-style="color:#a9bad2"
+            @input="onModelInput"
+          />
+        </view>
+
+        <template v-if="isSample">
+          <view class="field">
+            <view class="field-label">收货地区<text class="field-req">*</text></view>
+            <view class="addr-row">
+              <picker class="addr-picker" mode="region" :value="region" @change="onRegionChange">
+                <view class="field-picker" :class="{ 'is-empty': !regionText }">
+                  <text class="picker-text">{{ regionText || '选择省 / 市 / 区' }}</text>
+                  <view class="field-arrow"></view>
+                </view>
+              </picker>
+              <view class="addr-import" hover-class="pressed" @tap="importAddress">微信地址</view>
+            </view>
+          </view>
+          <view class="field">
+            <view class="field-label">详细地址<text class="field-req">*</text></view>
+            <input
+              class="field-input"
+              :value="detailAddr"
+              maxlength="120"
+              placeholder="街道 / 乡镇、门牌号"
+              placeholder-class="ph"
+              placeholder-style="color:#a9bad2"
+              @input="onDetailAddrInput"
+            />
+          </view>
+        </template>
+
+        <view class="field">
+          <view class="field-label">备注</view>
+          <textarea
+            class="field-textarea"
+            :value="remark"
+            maxlength="500"
+            placeholder="基材 / 工艺现状 / 期望膜色"
+            placeholder-class="ph"
+            placeholder-style="color:#a9bad2"
+            @input="onRemarkInput"
+          />
+        </view>
+
+        <view v-if="errorMsg" class="msg msg-err">{{ errorMsg }}</view>
+
+        <view
+          class="btn btn-pri btn-block submit"
+          :class="{ 'btn-disabled': submitting }"
+          hover-class="pressed"
+          @tap="onSubmit"
+        >{{ submitting ? '提交中…' : (isSample ? '提交寄样申请' : '提交报价申请') }}</view>
+        <text class="form-tip">提交即同意《隐私政策》· 信息仅用于业务跟进</text>
+      </view>
+    </template>
+  </view>
+</template>
+
+<script>
+import api from '../../common/api.js';
+import fmt from '../../common/format.js';
+import nav from '../../common/nav.js';
+import { friendlyError, reportTrace } from '../../common/request.js';
+import { track } from '../../common/track.js';
+import ZyNav from '../../components/zy-nav.vue';
+
+export default {
+  components: { ZyNav },
+  data() {
+    return {
+      type: 'quote',
+      isSample: false,
+      pageTitle: '申请报价',
+      products: [{ label: '手动填写 / 暂不指定', value: '__manual__' }],
+      productIndex: 0,
+      showManual: false,
+      modelInput: '',
+      modelValue: '',
+      name: '',
+      phone: '',
+      region: [],
+      regionText: '',
+      detailAddr: '',
+      remark: '',
+      sourcePage: 'mp:form',
+      submitting: false,
+      errorMsg: '',
+      done: false,
+      doneLeadId: 0,
+      doneDup: false
+    };
+  },
+
+  onLoad(options) {
+    options = options || {};
+    const type = options.type === 'sample' ? 'sample' : 'quote';
+    const model = options.model ? decodeURIComponent(options.model) : '';
+    const source = options.source ? decodeURIComponent(options.source) : 'mp:form';
+    this._clientRequestId = fmt.uuid();
+    this.type = type;
+    this.isSample = type === 'sample';
+    this.pageTitle = type === 'sample' ? '申请寄样' : '申请报价';
+    this.modelInput = model;
+    this.modelValue = model;
+    this.showManual = !!model;
+    this.sourcePage = source;
+    this.loadProducts(model);
+  },
+
+  methods: {
+    loadProducts(prefill) {
+      api
+        .productList({ page: 1, pageSize: 50, sort: 'inputtime', ord: 'desc' })
+        .then((body) => {
+          const list = (body.data && body.data.list) || [];
+          const opts = [{ label: '手动填写 / 暂不指定', value: '__manual__' }].concat(
+            list.map((raw) => {
+              const title = raw.name || raw.model || '';
+              return { label: title, value: title };
+            })
+          );
+          let idx = 0;
+          let showManual = false;
+          if (prefill) {
+            let found = -1;
+            for (let i = 1; i < opts.length; i++) {
+              if (opts[i].value === prefill) {
+                found = i;
+                break;
+              }
+            }
+            if (found > 0) {
+              idx = found;
+            } else {
+              idx = 0;
+              showManual = true;
+            }
+          }
+          this.products = opts;
+          this.productIndex = idx;
+          this.showManual = showManual;
+          this.modelInput = prefill || '';
+          this.modelValue = prefill || '';
+        })
+        .catch((err) => {
+          reportTrace(err);
+          if (prefill) {
+            this.productIndex = 0;
+            this.showManual = true;
+            this.modelInput = prefill;
+            this.modelValue = prefill;
+          }
+        });
+    },
+
+    onNameInput(e) {
+      this.name = e.detail.value;
+    },
+
+    onPhoneInput(e) {
+      this.phone = e.detail.value;
+    },
+
+    onRemarkInput(e) {
+      this.remark = e.detail.value;
+    },
+
+    onModelInput(e) {
+      this.modelInput = e.detail.value;
+      this.modelValue = e.detail.value;
+    },
+
+    onProductChange(e) {
+      const idx = Number(e.detail.value);
+      const opt = this.products[idx];
+      if (!opt) return;
+      if (idx === 0) {
+        this.productIndex = 0;
+        this.showManual = true;
+        this.modelValue = (this.modelInput || '').trim();
+      } else {
+        this.productIndex = idx;
+        this.showManual = false;
+        this.modelValue = opt.value;
+      }
+    },
+
+    onRegionChange(e) {
+      const region = e.detail.value || [];
+      this.region = region;
+      this.regionText = region.join(' / ');
+    },
+
+    onDetailAddrInput(e) {
+      this.detailAddr = e.detail.value;
+    },
+
+    importAddress() {
+      if (typeof uni.chooseAddress !== 'function') {
+        uni.showToast({ title: '可手动填写地区与详细地址', icon: 'none' });
+        return;
+      }
+      uni.chooseAddress({
+        success: (res) => {
+          const region = [res.provinceName, res.cityName, res.countyName];
+          this.region = region;
+          this.regionText = region.join(' / ');
+          this.detailAddr = res.detailInfo || '';
+          if (!this.name && res.userName) this.name = res.userName;
+          if (!this.phone && res.telNumber) this.phone = res.telNumber;
+        },
+        fail: () => {
+          uni.showToast({ title: '可手动填写地区与详细地址', icon: 'none' });
+        }
+      });
+    },
+
+    currentModel() {
+      if (this.showManual) {
+        return (this.modelInput || '').trim();
+      }
+      if (this.productIndex > 0 && this.products[this.productIndex]) {
+        return this.products[this.productIndex].value;
+      }
+      return '';
+    },
+
+    showError(msg) {
+      this.errorMsg = msg;
+    },
+
+    onSubmit() {
+      if (this.submitting) return;
+      const name = (this.name || '').trim();
+      const phone = (this.phone || '').trim();
+      this.errorMsg = '';
+      if (!name) {
+        this.showError('请填写联系人姓名');
+        return;
+      }
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        this.showError('请填写正确的手机号');
+        return;
+      }
+      let shipAddress = '';
+      if (this.isSample) {
+        if (!this.regionText) {
+          this.showError('请选择收货地区');
+          return;
+        }
+        const detail = (this.detailAddr || '').trim();
+        if (!detail) {
+          this.showError('请填写详细地址');
+          return;
+        }
+        shipAddress = this.region.join('/') + '/' + detail;
+      }
+      const productModel = this.currentModel();
+      const body = {
+        formType: this.type,
+        clientRequestId: this._clientRequestId,
+        name,
+        phone,
+        productModel,
+        shipAddress,
+        remark: (this.remark || '').trim(),
+        sourcePage: this.sourcePage || 'mp:form'
+      };
+      this.submitting = true;
+      api
+        .formSubmit(body)
+        .then((res) => {
+          const d = res.data || {};
+          track('form_submit', productModel || name);
+          this.submitting = false;
+          this.done = true;
+          this.doneLeadId = d.leadId || 0;
+          this.doneDup = !!d.duplicated;
+        })
+        .catch((err) => {
+          reportTrace(err);
+          this.submitting = false;
+          if (err && err.code === 43001) {
+            this._clientRequestId = fmt.uuid();
+          }
+          this.showError(friendlyError(err));
+        });
+    },
+
+    resetForm() {
+      this._clientRequestId = fmt.uuid();
+      this.done = false;
+      this.doneLeadId = 0;
+      this.doneDup = false;
+      this.errorMsg = '';
+      this.remark = '';
+      this.detailAddr = '';
+      this.region = [];
+      this.regionText = '';
+    },
+
+    goHome() {
+      uni.reLaunch({ url: '/pages/index/index' });
+    },
+
+    callTel() {
+      nav.callTel();
+    }
+  }
+};
+</script>
+
+<style>
+.form-head {
+  padding: 32rpx 32rpx 24rpx;
+}
+
+.form-en {
+  display: block;
+  font-size: 19rpx;
+  color: var(--cyan);
+  letter-spacing: 4rpx;
+}
+
+.form-title {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 42rpx;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 1rpx;
+  line-height: 1.3;
+}
+
+.form-p {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+.notice {
+  margin: 0 32rpx 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 18rpx;
+  font-size: 23rpx;
+  line-height: 1.7;
+}
+
+.notice-amber {
+  background: #fff6e8;
+  border: 2rpx solid #f2d3a4;
+  color: #a86208;
+}
+
+.notice-blue {
+  background: #f1f7ff;
+  border: 2rpx solid var(--line);
+  color: var(--muted);
+}
+
+.form-card {
+  margin: 0 32rpx;
+  padding: 32rpx 28rpx 36rpx;
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 26rpx;
+}
+
+.prefill {
+  display: flex;
+  align-items: center;
+  margin-bottom: 28rpx;
+  padding: 18rpx 22rpx;
+  background: #f1f7ff;
+  border: 2rpx solid #d5e4fa;
+  border-radius: 16rpx;
+}
+
+.prefill-label {
+  font-size: 21rpx;
+  color: var(--muted);
+  flex-shrink: 0;
+  margin-right: 16rpx;
+}
+
+.prefill-val {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--cyan);
+  word-break: break-all;
+}
+
+.picker-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.addr-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.addr-picker {
+  flex: 1;
+  min-width: 0;
+}
+
+.addr-import {
+  flex-shrink: 0;
+  height: 88rpx;
+  padding: 0 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18rpx;
+  border: 2rpx solid #c9dcff;
+  background: #f1f7ff;
+  color: var(--blue);
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.submit {
+  margin-top: 12rpx;
+  height: 92rpx;
+  font-size: 30rpx;
+}
+
+.form-tip {
+  display: block;
+  margin-top: 20rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: var(--dim);
+  line-height: 1.7;
+}
+
+/* 成功态 */
+.done {
+  margin: 42rpx 32rpx 0;
+  padding: 64rpx 40rpx 52rpx;
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 28rpx;
+  text-align: center;
+}
+
+.done-ring {
+  width: 120rpx;
+  height: 120rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #e9f7ee;
+  border: 2rpx solid #b7e2c6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.done-check {
+  width: 30rpx;
+  height: 54rpx;
+  border-right: 6rpx solid #1e7b3c;
+  border-bottom: 6rpx solid #1e7b3c;
+  transform: rotate(45deg) translate(-4rpx, -4rpx);
+}
+
+.done-title {
+  display: block;
+  margin-top: 28rpx;
+  font-size: 38rpx;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.done-p {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 25rpx;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.done-id {
+  display: inline-block;
+  margin-top: 18rpx;
+  padding: 6rpx 20rpx;
+  border-radius: 20rpx;
+  background: #f1f7ff;
+  border: 2rpx solid var(--line);
+  font-size: 21rpx;
+  color: var(--muted);
+}
+
+.done-btns {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 40rpx;
+}
+
+.done-btns .btn {
+  flex: 1;
+}
+
+.done-tel {
+  margin-top: 28rpx;
+  font-size: 23rpx;
+  color: var(--blue);
+}
+
+</style>

@@ -1,0 +1,889 @@
+<template>
+  <view class="page has-tabbar">
+    <zy-nav title="中亿泰昌" theme="brand" />
+
+    <!-- ① Hero：实拍图 + 浮层信息卡（三帧轮播） -->
+    <view class="hero">
+      <swiper
+        class="hero-swiper"
+        :autoplay="true"
+        :interval="5200"
+        :duration="600"
+        :circular="true"
+        @change="onHeroChange"
+      >
+        <swiper-item v-for="(item, index) in heroSlides" :key="item.key">
+          <view class="hero-slide">
+            <view class="hero-fig">
+              <image class="hero-img" src="/static/img/hero-line.jpg" mode="aspectFill" />
+              <view class="hero-idx mono">0{{ index + 1 }} / 03</view>
+            </view>
+            <view class="hero-panel">
+              <text class="hero-kicker">{{ item.kicker }}</text>
+              <view class="hero-h1">{{ item.h1a }}<text class="hero-h1-em">{{ item.h1b }}</text></view>
+              <text class="hero-p">{{ item.p }}</text>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+      <view class="hero-dots">
+        <view
+          v-for="(item, index) in heroSlides"
+          :key="item.key"
+          class="dot"
+          :class="{ on: heroIndex === index }"
+        ></view>
+      </view>
+    </view>
+
+    <!-- 固定搜索与快捷标签 -->
+    <view class="wrap hero-search">
+      <view class="search">
+        <image class="search-ic" src="/static/icons/search.svg" mode="aspectFit" />
+        <input
+          class="search-input"
+          :value="keyword"
+          placeholder="搜索型号或场景，如 TC-101 除蜡水"
+          placeholder-class="ph"
+          placeholder-style="color:#a9bad2"
+          confirm-type="search"
+          @input="onKeywordInput"
+          @confirm="onSearch"
+        />
+        <view class="search-btn" @tap="onSearch" hover-class="pressed">搜索</view>
+      </view>
+      <view class="tags">
+        <text
+          v-for="(tag, ti) in tags"
+          :key="ti"
+          class="tag"
+          hover-class="pressed"
+          @tap="goTag(tag)"
+        >{{ tag }}</text>
+      </view>
+    </view>
+
+    <!-- ② 产品三大类 -->
+    <view class="sec">
+      <view class="sec-head">
+        <text class="sec-title">产品三大类</text>
+        <text class="sec-en">LINES</text>
+        <view class="sec-more" @tap="goAllProducts">全部</view>
+      </view>
+      <scroll-view class="rail" :scroll-x="true">
+        <view
+          v-for="(item, index) in lines"
+          :key="item.id"
+          class="line-card"
+          hover-class="pressed"
+          @tap="goLine(item.id)"
+        >
+          <view class="line-fig">
+            <image class="line-img" :src="item.img" mode="aspectFill" :lazy-load="true" />
+            <text class="line-no mono">LINE 0{{ index + 1 }}</text>
+          </view>
+          <view class="line-body">
+            <text class="line-name">{{ item.name }}</text>
+            <text class="line-sub">{{ item.sub }}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- ③ 热门产品：横向滑动 -->
+    <view class="sec">
+      <view class="sec-head">
+        <text class="sec-title">热门产品</text>
+        <text class="sec-en">POPULAR</text>
+        <view class="sec-more" @tap="goAllProducts">更多</view>
+      </view>
+      <view v-if="popularLoading" class="loading"><view class="spin"></view>LOADING</view>
+      <view v-else-if="popularError" class="state">
+        <text class="state-title">产品加载失败</text>
+        <view class="state-desc">{{ popularError }}</view>
+        <view class="state-btn" @tap="retryPopular">重新加载</view>
+      </view>
+      <scroll-view v-else class="swipe" :scroll-x="true">
+        <view
+          v-for="item in popular"
+          :key="item.id"
+          class="p-card"
+          hover-class="pressed"
+          @tap="goDetail(item.id)"
+        >
+          <view class="p-fig">
+            <image class="p-img" :src="item.cover" mode="aspectFill" :lazy-load="true" />
+            <text :class="['flag', item.payable ? 'flag-pay' : 'flag-inq', 'p-flag']">{{ item.payable ? '可直购' : '仅询价' }}</text>
+          </view>
+          <view class="p-body">
+            <text v-if="item.code" class="p-code mono">{{ item.code }}</text>
+            <text class="p-name">{{ item.title }}</text>
+            <view class="p-foot">
+              <text :class="['p-price', 'mono', item.payable ? '' : 'p-price-dim']">{{ item.payable ? item.priceText + ' 起' : '热线询价' }}</text>
+              <view class="p-act" @tap.stop="goPopularAct(item)">{{ item.payable ? '购买' : '寄样' }}</view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- ④ 数据条 -->
+    <view class="wrap stats-wrap">
+      <view class="stats">
+        <view v-for="item in stats" :key="item.num" class="stat">
+          <text class="stat-num mono">{{ item.num }}</text>
+          <text class="stat-label">{{ item.label }}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ⑤ 热门问题 -->
+    <view class="sec">
+      <view class="sec-head">
+        <text class="sec-title">热门问题</text>
+        <text class="sec-en">FAQ</text>
+        <view class="sec-more" @tap="goFaq">全部</view>
+      </view>
+      <view v-if="faqLoading" class="loading"><view class="spin"></view>LOADING</view>
+      <view v-else-if="faqError" class="state">
+        <text class="state-title">问题加载失败</text>
+        <view class="state-desc">{{ faqError }}</view>
+        <view class="state-btn" @tap="retryFaq">重新加载</view>
+      </view>
+      <view v-else class="faq-card">
+        <view
+          v-for="(item, index) in faqs"
+          :key="item.id"
+          class="faq-row"
+          :class="{ open: faqOpen === index }"
+          @tap="toggleFaq(index)"
+        >
+          <text class="faq-qn mono">Q0{{ index + 1 }}</text>
+          <view class="faq-main">
+            <text class="faq-q">{{ item.question }}</text>
+            <text v-if="faqOpen === index" class="faq-a">{{ item.answer }}</text>
+          </view>
+          <view class="faq-plus"></view>
+        </view>
+        <view v-if="!faqs.length" class="empty faq-empty">暂无可展示的问题</view>
+      </view>
+    </view>
+
+    <!-- ⑥ CTA -->
+    <view class="sec">
+      <view class="cta">
+        <text class="cta-en mono">SAMPLE / QUOTE</text>
+        <text class="cta-title">需要产品报价或寄样试用？</text>
+        <text class="cta-p">提交需求后，业务专员将尽快与您联系</text>
+        <view class="cta-btns">
+          <view class="btn cta-btn-a" hover-class="pressed" @tap="goQuote">申请报价</view>
+          <view class="btn cta-btn-b" hover-class="pressed" @tap="goSample">申请寄样</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 页脚（极简：公司/热线/版权，不堆导航链接） -->
+    <view class="foot">
+      <text class="foot-line">{{ site.company }}</text>
+      <text class="foot-line">服务热线 <text class="foot-tel mono" @tap="callTel">{{ site.tel }}</text>（{{ site.time }}）</text>
+      <text class="foot-copy">© 2026 中亿泰昌 · 版权所有</text>
+    </view>
+
+    <zy-tabbar :current="0" />
+  </view>
+</template>
+
+<script>
+import cfg from '../../common/config.js';
+import api from '../../common/api.js';
+import fmt from '../../common/format.js';
+import nav from '../../common/nav.js';
+import { friendlyError, reportTrace } from '../../common/request.js';
+import ZyNav from '../../components/zy-nav.vue';
+import ZyTabbar from '../../components/zy-tabbar.vue';
+
+export default {
+  components: { ZyNav, ZyTabbar },
+  data() {
+    return {
+      heroSlides: [
+        {
+          key: 's1',
+          kicker: '表面处理化学品 · 一站式供应商',
+          h1a: '特调定制 · ',
+          h1b: '极速出样',
+          p: '由美国 Brady 化学博士主持研发，2013 年创立于深圳；三大系列 300+ 涂镀添加剂，环保添加剂一站式供应。'
+        },
+        {
+          key: 's2',
+          kicker: '三大系列 · 300+ 型号常备现货',
+          h1a: '前处理 / 添加剂 / 后防护',
+          h1b: '涂镀全流程一站备齐',
+          p: '除蜡水、除油粉、代铬添加剂、枪色添加剂、银保护剂等常备库存，参数可比对、配方可定制，全国速发。'
+        },
+        {
+          key: 's3',
+          kicker: '免费寄样 · 到付可抵扣',
+          h1a: '先寄样验证',
+          h1b: '参数达标再合作',
+          p: '提供贴近您产线的样品试用，技术工程师一对一跟进调校；批量采购享梯度价格，长期供应稳定可靠。'
+        }
+      ],
+      heroIndex: 0,
+      tags: ['除蜡水', '除油粉', '代铬添加剂', '枪色添加剂', '银保护剂'],
+      lines: cfg.lines,
+      stats: cfg.stats,
+      site: cfg.site,
+      keyword: '',
+      popular: [],
+      popularLoading: true,
+      popularError: '',
+      faqs: [],
+      faqOpen: 0,
+      faqLoading: true,
+      faqError: ''
+    };
+  },
+
+  onLoad() {
+    this.loadPopular();
+    this.loadFaq();
+  },
+
+  onPullDownRefresh() {
+    Promise.all([this.loadPopular(), this.loadFaq()]).then(() => {
+      uni.stopPullDownRefresh();
+    });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '中亿泰昌 · 电镀添加剂与表面处理化学品',
+      path: '/pages/index/index'
+    };
+  },
+
+  methods: {
+    loadPopular() {
+      this.popularLoading = true;
+      this.popularError = '';
+      return api
+        .productList({ page: 1, pageSize: 5, sort: 'inputtime', ord: 'desc' })
+        .then((body) => {
+          const list = (body.data && body.data.list) || [];
+          this.popular = list.map((item, i) => fmt.mapProduct(item, i));
+          this.popularLoading = false;
+        })
+        .catch((err) => {
+          reportTrace(err);
+          this.popularLoading = false;
+          this.popularError = friendlyError(err);
+        });
+    },
+
+    loadFaq() {
+      this.faqLoading = true;
+      this.faqError = '';
+      return api
+        .faqList({ page: 1, pageSize: 4 })
+        .then((body) => {
+          const list = (body.data && body.data.list) || [];
+          this.faqs = list.map((item) => ({
+            id: item.id,
+            question: item.question || '',
+            answer: item.answer || ''
+          }));
+          this.faqOpen = list.length ? 0 : -1;
+          this.faqLoading = false;
+        })
+        .catch((err) => {
+          reportTrace(err);
+          this.faqLoading = false;
+          this.faqError = friendlyError(err);
+        });
+    },
+
+    onHeroChange(e) {
+      this.heroIndex = e.detail.current;
+    },
+
+    onKeywordInput(e) {
+      this.keyword = e.detail.value;
+    },
+
+    onSearch() {
+      const kw = (this.keyword || '').trim();
+      if (!kw) {
+        uni.showToast({ title: '请输入型号或关键词', icon: 'none' });
+        return;
+      }
+      nav.toProductList({ kw, catid: 0 });
+    },
+
+    goTag(kw) {
+      nav.toProductList({ kw, catid: 0 });
+    },
+
+    goLine(id) {
+      nav.toProductList({ catid: Number(id) });
+    },
+
+    goAllProducts() {
+      nav.toProductList({ catid: 0 });
+    },
+
+    goDetail(id) {
+      nav.toDetail(id);
+    },
+
+    goPopularAct(item) {
+      if (item.payable) {
+        nav.toDetail(item.id);
+      } else {
+        nav.toForm('sample', item.rawTitle, 'mp:home-popular');
+      }
+    },
+
+    toggleFaq(idx) {
+      this.faqOpen = this.faqOpen === idx ? -1 : idx;
+    },
+
+    goFaq() {
+      uni.reLaunch({ url: '/pages/faq/list' });
+    },
+
+    goQuote() {
+      nav.toForm('quote', '', 'mp:home');
+    },
+
+    goSample() {
+      nav.toForm('sample', '', 'mp:home');
+    },
+
+    retryPopular() {
+      this.loadPopular();
+    },
+
+    retryFaq() {
+      this.loadFaq();
+    },
+
+    callTel() {
+      nav.callTel();
+    }
+  }
+};
+</script>
+
+<style>
+/* ---------- Hero ---------- */
+.hero {
+  padding-top: 16rpx;
+}
+
+.hero-swiper {
+  height: 608rpx;
+}
+
+.hero-slide {
+  height: 608rpx;
+  padding: 0 32rpx;
+}
+
+.hero-fig {
+  position: relative;
+  height: 300rpx;
+  border-radius: 24rpx;
+  overflow: hidden;
+  border: 2rpx solid var(--line);
+  background: #e7eef8;
+}
+
+.hero-img {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-idx {
+  position: absolute;
+  right: 18rpx;
+  top: 18rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  padding: 0 16rpx;
+  border-radius: 20rpx;
+  background: rgba(20, 41, 75, 0.78);
+  color: #ffffff;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+}
+
+.hero-panel {
+  position: relative;
+  margin: -48rpx 20rpx 0;
+  padding: 24rpx 26rpx 26rpx;
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 22rpx;
+}
+
+.hero-kicker {
+  display: inline-block;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: var(--blue);
+  letter-spacing: 1rpx;
+  padding-bottom: 8rpx;
+  border-bottom: 2rpx solid #dfeafb;
+}
+
+.hero-h1 {
+  margin-top: 12rpx;
+  font-size: 36rpx;
+  font-weight: 800;
+  line-height: 1.42;
+  color: var(--ink);
+  letter-spacing: 1rpx;
+}
+
+.hero-h1-em {
+  color: var(--blue);
+}
+
+.hero-p {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.hero-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 40rpx;
+}
+
+.dot {
+  width: 14rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #c6d7ee;
+  margin: 0 6rpx;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.dot.on {
+  width: 40rpx;
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+}
+
+.hero-search {
+  margin-top: 8rpx;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.tag {
+  height: 48rpx;
+  line-height: 44rpx;
+  padding: 0 22rpx;
+  border-radius: 24rpx;
+  border: 2rpx solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 21rpx;
+  color: var(--muted);
+}
+
+/* ---------- 三大类滑轨 ---------- */
+.rail {
+  display: flex;
+  white-space: nowrap;
+  margin: 0 -32rpx;
+  padding: 0 32rpx;
+}
+
+.line-card {
+  display: flex;
+  flex-direction: column;
+  width: 292rpx;
+  flex-shrink: 0;
+  margin-right: 20rpx;
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 22rpx;
+  overflow: hidden;
+}
+
+.line-card:last-child {
+  margin-right: 0;
+}
+
+.line-fig {
+  position: relative;
+  height: 168rpx;
+  background: #e7eef8;
+}
+
+.line-img {
+  width: 100%;
+  height: 100%;
+}
+
+.line-no {
+  position: absolute;
+  left: 16rpx;
+  top: 16rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  padding: 0 14rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2rpx solid var(--line);
+  color: var(--cyan);
+  font-size: 18rpx;
+  letter-spacing: 1rpx;
+}
+
+.line-body {
+  padding: 18rpx 20rpx 22rpx;
+}
+
+.line-name {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.line-sub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: var(--dim);
+  font-family: var(--mono);
+  letter-spacing: 1rpx;
+}
+
+/* ---------- 热门产品横滑 ---------- */
+.swipe {
+  display: flex;
+  white-space: nowrap;
+  margin: 0 -32rpx;
+  padding: 0 32rpx;
+}
+
+.p-card {
+  width: 300rpx;
+  flex-shrink: 0;
+  margin-right: 20rpx;
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+
+.p-card:last-child {
+  margin-right: 0;
+}
+
+.p-fig {
+  position: relative;
+  height: 200rpx;
+  background: #e7eef8;
+}
+
+.p-img {
+  width: 100%;
+  height: 100%;
+}
+
+.p-flag {
+  position: absolute;
+  left: 16rpx;
+  top: 16rpx;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.p-body {
+  padding: 18rpx 20rpx 22rpx;
+}
+
+.p-code {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 1rpx;
+}
+
+.p-name {
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  min-height: 72rpx;
+}
+
+.p-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 2rpx solid #eef3fa;
+}
+
+.p-price {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.p-price-dim {
+  color: var(--dim);
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.p-act {
+  height: 48rpx;
+  line-height: 48rpx;
+  padding: 0 22rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+  color: #ffffff;
+  font-size: 21rpx;
+  font-weight: 600;
+}
+
+/* ---------- 数据条 ---------- */
+.stats-wrap {
+  margin-top: 40rpx;
+}
+
+.stats {
+  display: flex;
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 24rpx;
+  padding: 28rpx 0;
+}
+
+.stat {
+  flex: 1;
+  text-align: center;
+  border-right: 2rpx solid #edf3fb;
+  padding: 0 6rpx;
+}
+
+.stat:last-child {
+  border-right: 0;
+}
+
+.stat-num {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.stat-label {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 19rpx;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ---------- FAQ ---------- */
+.faq-card {
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+
+.faq-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 26rpx 24rpx;
+  border-bottom: 2rpx solid #eef3fa;
+}
+
+.faq-row:last-child {
+  border-bottom: 0;
+}
+
+.faq-qn {
+  flex-shrink: 0;
+  width: 60rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--cyan);
+  line-height: 1.6;
+}
+
+.faq-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.faq-q {
+  display: block;
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.faq-a {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.faq-plus {
+  position: relative;
+  width: 28rpx;
+  height: 28rpx;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  margin-top: 8rpx;
+}
+
+.faq-plus::before,
+.faq-plus::after {
+  content: '';
+  position: absolute;
+  background: #8fa3c0;
+  border-radius: 2rpx;
+}
+
+.faq-plus::before {
+  left: 2rpx;
+  right: 2rpx;
+  top: 12rpx;
+  height: 4rpx;
+}
+
+.faq-plus::after {
+  top: 2rpx;
+  bottom: 2rpx;
+  left: 12rpx;
+  width: 4rpx;
+  transition: transform 0.2s ease;
+}
+
+.faq-row.open .faq-plus::after {
+  transform: scaleY(0);
+}
+
+.faq-empty {
+  margin: 0;
+  border: 0;
+}
+
+/* ---------- CTA ---------- */
+.cta {
+  padding: 36rpx 32rpx 34rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(135deg, #17335f, #23509a);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.cta-en {
+  display: block;
+  font-size: 19rpx;
+  letter-spacing: 3rpx;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.cta-title {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.cta-p {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.7;
+}
+
+.cta-btns {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+
+.cta-btn-a {
+  flex: 1;
+  background: #ffffff;
+  color: #1c3f78;
+  height: 84rpx;
+}
+
+.cta-btn-b {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+  height: 84rpx;
+}
+
+/* ---------- 页脚 ---------- */
+.foot {
+  padding: 48rpx 32rpx 24rpx;
+  text-align: center;
+}
+
+.foot-line {
+  display: block;
+  font-size: 22rpx;
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+.foot-tel {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.foot-copy {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 19rpx;
+  color: var(--dim);
+  letter-spacing: 1rpx;
+}
+
+
+/* uni-app 横滑适配：scroll-view 内用 inline-block 替代 flex，规避各端 enable-flex 差异 */
+.rail, .swipe { display: block; white-space: nowrap; }
+.rail .line-card, .swipe .p-card { display: inline-block; vertical-align: top; white-space: normal; }
+
+</style>

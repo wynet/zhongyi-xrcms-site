@@ -52,6 +52,12 @@ static/assets/js/*
 # ---- 微信小程序客户端（原生 WXML/WXSS/JS，方案C） ----
 !/miniprogram
 
+# ---- uni-app 多端版小程序（Vue3，HBuilder X 可直接导入） ----
+!/uniapp
+uniapp/unpackage
+uniapp/.hbuilderx
+uniapp/node_modules
+
 # ---- 项目文档（画像规则/流程图等，全部自有内容） ----
 !/docs
 
