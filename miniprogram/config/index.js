@@ -9,7 +9,10 @@ module.exports = {
 
   // 接口统一入口（与《小程序接口文档-P0-2026-12-24》一致）
   apiBase: 'http://xrcms.cn',
-  apiPath: '/index.php?s=zybiz&c=api&m=dispatch&action=',
+  // ThinkCMF 会把手机 UA 的 /index.php 301 到 /mobile/index.php，POST 跟随 301 会被降级成 GET；
+  // 手机端直接走 /mobile/index.php，PC 端微信（windows/mac/linux）走 /index.php，由 utils/request.js 选择
+  apiPath: '/mobile/index.php?s=zybiz&c=api&m=dispatch&action=',
+  apiPathPc: '/index.php?s=zybiz&c=api&m=dispatch&action=',
   appToken: 'zy-mp-dev-2026',
   // P1 登录（API-08）上线前的本地联调占位 token；上线后由 wx.login 换取真实 user_token
   devUserToken: 'devusertoken0000000000000000000000000000000000000000000000test',

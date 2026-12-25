@@ -17,6 +17,31 @@ function clearStoredToken() {
   wx.removeStorageSync(TOKEN_KEY);
 }
 
+let apiPathCache = '';
+
+/**
+ * ThinkCMF 对手机 UA 访问 /index.php 会 301 到 /mobile/index.php，
+ * 小程序跟随 301 时会把 POST 降级为 GET，导致接口报「请求方式不正确，该接口要求 POST」。
+ * 因此手机端直连 /mobile/index.php，PC 端微信（windows/mac/linux）走 /index.php。
+ */
+function getApiPath() {
+  if (apiPathCache) {
+    return apiPathCache;
+  }
+  let platform = '';
+  try {
+    const info = wx.getSystemInfoSync();
+    platform = String((info && info.platform) || '').toLowerCase();
+  } catch (e) {
+    // 获取失败时按移动端处理
+  }
+  apiPathCache =
+    platform === 'windows' || platform === 'mac' || platform === 'linux'
+      ? cfg.apiPathPc || cfg.apiPath
+      : cfg.apiPath;
+  return apiPathCache;
+}
+
 /**
  * 基础请求：统一拼入口、带 X-API-Token / Bearer，统一 {code,msg,data,traceId}
  */
@@ -37,7 +62,7 @@ function rawRequest(opt) {
 
   return new Promise(function (resolve, reject) {
     wx.request({
-      url: cfg.apiBase + cfg.apiPath + action,
+      url: cfg.apiBase + getApiPath() + action,
       method: method,
       data: payload,
       header: header,
