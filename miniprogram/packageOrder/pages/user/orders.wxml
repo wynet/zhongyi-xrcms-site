@@ -55,7 +55,7 @@
 
       <view wx:if="{{!items.length}}" class="empty">
         <text>暂无订单记录</text>
-        <view class="empty-act" bindtap="goHome" hover-class="pressed">去逛逛产品</view>
+        <view class="empty-act" bindtap="goProducts" hover-class="pressed">去逛逛产品</view>
       </view>
 
       <view wx:if="{{items.length && loadingMore}}" class="loading"><view class="spin"></view>LOADING</view>

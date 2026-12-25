@@ -138,8 +138,8 @@
       </view>
 
       <view class="brief">
-        <text class="brief-line">· 仅可直购标准品可进入本页，询价品类服务端会直接拒绝下单</text>
-        <text class="brief-line">· 支付结果以微信回调与服务器确认为准，不以客户端返回为准</text>
+        <text class="brief-line">· 提交前请核对收货人、手机号与地址，业务专员会尽快跟进</text>
+        <text class="brief-line">· 支付完成后会自动确认结果，请勿重复支付</text>
       </view>
 
       <view v-if="submitError" class="msg msg-err brief-err">{{ submitError }}</view>

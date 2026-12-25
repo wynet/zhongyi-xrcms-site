@@ -9,8 +9,8 @@
       <text class="done-p">{{ doneDup ? '该申请此前已提交，我们已收到您的需求' : (isSample ? '寄样申请已收到，业务专员将尽快与您确认地址与运费' : '报价申请已收到，业务人员将尽快与您联系') }}</text>
       <text v-if="doneLeadId" class="done-id mono">受理编号 #{{ doneLeadId }}</text>
       <view class="done-btns">
-        <view class="btn btn-ghost" hover-class="pressed" @tap="goHome">返回首页</view>
-        <view class="btn btn-pri" hover-class="pressed" @tap="resetForm">再填一条</view>
+        <view class="btn btn-pri" hover-class="pressed" @tap="goHome">返回首页</view>
+        <view class="btn btn-ghost" hover-class="pressed" @tap="resetForm">再填一条</view>
       </view>
       <view class="done-tel" hover-class="pressed" @tap="callTel">着急？直接致电 0755-84067419</view>
     </view>

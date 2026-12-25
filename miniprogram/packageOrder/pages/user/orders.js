@@ -213,6 +213,10 @@ Page({
     wx.switchTab({ url: '/pages/index/index' });
   },
 
+  goProducts: function () {
+    wx.switchTab({ url: '/pages/product/list' });
+  },
+
   goProfile: function () {
     wx.switchTab({ url: '/pages/profile/index' });
   },

@@ -27,7 +27,7 @@
         </view>
         <view class="cash-row">
           <text class="cash-lft-text">支付确认</text>
-          <text class="cash-val">以服务端回调结果为准</text>
+          <text class="cash-val">到账后自动确认</text>
         </view>
       </view>
 

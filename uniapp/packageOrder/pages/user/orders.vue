@@ -55,7 +55,7 @@
 
         <view v-if="!items.length" class="empty">
           <text>暂无订单记录</text>
-          <view class="empty-act" hover-class="pressed" @tap="goHome">去逛逛产品</view>
+          <view class="empty-act" hover-class="pressed" @tap="goProducts">去逛逛产品</view>
         </view>
 
         <view v-if="items.length && loadingMore" class="loading"><view class="spin"></view>LOADING</view>
@@ -250,6 +250,10 @@ export default {
 
     goHome() {
       uni.reLaunch({ url: '/pages/index/index' });
+    },
+
+    goProducts() {
+      uni.reLaunch({ url: '/pages/product/list' });
     },
 
     goProfile() {

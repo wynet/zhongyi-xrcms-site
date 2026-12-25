@@ -15,8 +15,8 @@
         <template v-if="state === 'confirming'">
           <view class="ring ring-blue"><view class="ring-spin"></view></view>
           <text class="r-title">支付确认中…</text>
-          <text class="r-p">已拉起微信支付，正在等待服务端确认</text>
-          <text class="r-p r-p-sub">轮询订单状态 ≤3 次，以回调验签结果为准</text>
+          <text class="r-p">微信支付已完成，正在确认支付结果</text>
+          <text class="r-p r-p-sub">通常几秒内完成，请稍候…</text>
         </template>
 
         <!-- 成功 -->
@@ -37,7 +37,7 @@
         <template v-else-if="state === 'refunded'">
           <view class="ring ring-gray"><view class="minus"></view></view>
           <text class="r-title">订单已退款</text>
-          <text class="r-p">退款状态以服务端记录为准，如有疑问请联系客服</text>
+          <text class="r-p">退款将按原支付渠道退回，到账时间以微信为准；如有疑问请联系客服</text>
         </template>
 
         <!-- 已取消 -->

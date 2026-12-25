@@ -12,6 +12,11 @@ Component({
     back: {
       type: Boolean,
       value: false
+    },
+    // 二级页在返回键旁提供「首页」快捷入口，任意深度一键回首页
+    home: {
+      type: Boolean,
+      value: true
     }
   },
   data: {
@@ -43,6 +48,9 @@ Component({
       } else {
         wx.switchTab({ url: '/pages/index/index' });
       }
+    },
+    goHome: function () {
+      wx.switchTab({ url: '/pages/index/index' });
     }
   }
 });

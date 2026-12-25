@@ -1,8 +1,16 @@
 <template>
   <view class="zn" :class="'zn-' + theme" :style="{ paddingTop: statusBarHeight + 'px' }">
     <view class="zn-bar" :style="{ height: navHeight + 'px' }">
-      <view v-if="back" class="zn-back" hover-class="zn-press" @tap="goBack">
-        <view class="zn-back-ic"></view>
+      <view v-if="back" class="zn-acts">
+        <view class="zn-back" hover-class="zn-press" @tap="goBack" aria-role="button" aria-label="返回上一页">
+          <view class="zn-back-ic"></view>
+        </view>
+        <template v-if="home">
+          <view class="zn-sep"></view>
+          <view class="zn-home" hover-class="zn-press" @tap="goHome" aria-role="button" aria-label="返回首页">
+            <text class="zn-home-tx">首页</text>
+          </view>
+        </template>
       </view>
       <text class="zn-title">{{ title }}</text>
     </view>
@@ -16,7 +24,9 @@ export default {
     title: { type: String, default: '' },
     // brand=品牌渐变蓝；light=浅底深字（详情/表单/订单等二级页）；ink=深蓝
     theme: { type: String, default: 'brand' },
-    back: { type: Boolean, default: false }
+    back: { type: Boolean, default: false },
+    // 二级页在返回键旁提供「首页」快捷入口，任意深度一键回首页
+    home: { type: Boolean, default: true }
   },
   data() {
     return {
@@ -53,6 +63,9 @@ export default {
       } else {
         uni.reLaunch({ url: '/pages/index/index' });
       }
+    },
+    goHome() {
+      uni.reLaunch({ url: '/pages/index/index' });
     }
   }
 };
@@ -78,15 +91,26 @@ export default {
 .zn-bar {
   display: flex;
   align-items: center;
-  padding-left: 32rpx;
+  padding-left: 24rpx;
   padding-right: 200rpx;
   min-width: 0;
 }
-.zn-back {
-  width: 64rpx;
+.zn-acts {
+  display: flex;
+  align-items: center;
   height: 64rpx;
-  margin-left: -16rpx;
-  margin-right: 4rpx;
+  padding: 0 4rpx;
+  margin-left: -4rpx;
+  margin-right: 14rpx;
+  border-radius: 32rpx;
+  background: #ffffff;
+  border: 2rpx solid #d9e5f6;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.zn-back {
+  width: 62rpx;
+  height: 60rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,10 +124,45 @@ export default {
   transform: rotate(45deg);
   margin-left: 8rpx;
 }
+.zn-sep {
+  width: 2rpx;
+  height: 24rpx;
+  background: #e2ebf8;
+  flex-shrink: 0;
+}
+.zn-home {
+  height: 60rpx;
+  padding: 0 20rpx 0 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.zn-home-tx {
+  font-size: 24rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  color: #2f6fe8;
+  line-height: 1;
+}
+.zn-brand .zn-acts,
+.zn-ink .zn-acts {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.zn-brand .zn-sep,
+.zn-ink .zn-sep {
+  background: rgba(255, 255, 255, 0.34);
+}
+.zn-brand .zn-home-tx,
+.zn-ink .zn-home-tx {
+  color: #ffffff;
+}
 .zn-press {
   opacity: 0.6;
 }
 .zn-title {
+  flex: 1;
+  min-width: 0;
   font-size: 32rpx;
   font-weight: 700;
   letter-spacing: 1rpx;
