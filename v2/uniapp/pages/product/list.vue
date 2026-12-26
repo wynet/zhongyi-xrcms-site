@@ -1,6 +1,6 @@
 <template>
   <view class="page has-tabbar">
-    <zy-nav title="产品中心" theme="ink" />
+    <zy-nav title="产品中心" theme="light" />
 
     <!-- 搜索 -->
     <view class="wrap top">
@@ -447,8 +447,8 @@ export default {
 }
 
 .pill.on {
-  background: #10294b;
-  border-color: #10294b;
+  background: #2f6fe8;
+  border-color: #2f6fe8;
   color: #ffffff;
   font-weight: 700;
 }
@@ -525,7 +525,7 @@ export default {
 .s-code {
   font-size: 30rpx;
   font-weight: 800;
-  color: #b3732c;
+  color: #14294b;
   letter-spacing: -0.5rpx;
   line-height: 1.2;
 }
@@ -542,9 +542,9 @@ export default {
 }
 
 .s-badge-buy {
-  background: #fdf3e4;
-  color: #a06a26;
-  border: 2rpx solid #ecd3ab;
+  background: #f2fbfd;
+  color: #0a7d96;
+  border: 2rpx solid #c7e9f0;
 }
 
 .s-badge-ask {
@@ -598,7 +598,7 @@ export default {
 .s-price {
   font-size: 23rpx;
   font-weight: 700;
-  color: #b3732c;
+  color: #2f6fe8;
 }
 
 .s-price-dim {

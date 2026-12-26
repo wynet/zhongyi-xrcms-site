@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <zy-nav title="我的订单" theme="ink" :back="true" />
+    <zy-nav title="我的订单" theme="light" :back="true" />
 
     <!-- 状态 Tab -->
     <scroll-view class="tabs" :scroll-x="true">
@@ -306,7 +306,7 @@ export default {
   bottom: -2rpx;
   height: 5rpx;
   border-radius: 3rpx;
-  background: linear-gradient(120deg, #c9873a, #e0ab63);
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
 }
 
 .list {
@@ -366,9 +366,9 @@ export default {
   line-height: 34rpx;
   padding: 0 14rpx;
   border-radius: 10rpx;
-  border: 2rpx solid #ecd3ab;
-  background: #fdf3e4;
-  color: #a06a26;
+  border: 2rpx solid #cfe0f8;
+  background: #f2f7ff;
+  color: #2f6fe8;
   font-size: 19rpx;
   font-weight: 600;
 }

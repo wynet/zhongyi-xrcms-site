@@ -1035,7 +1035,7 @@ export default {
   width: 62rpx;
   font-size: 23rpx;
   font-weight: 700;
-  color: #b3732c;
+  color: var(--blue);
   line-height: 1.55;
   letter-spacing: 0.5rpx;
 }

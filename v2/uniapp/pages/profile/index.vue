@@ -1,6 +1,6 @@
 <template>
   <view class="page has-tabbar">
-    <zy-nav title="我的" theme="ink" />
+    <zy-nav title="我的" theme="light" />
 
     <view v-if="loading" class="loading"><view class="spin"></view>LOADING</view>
 
@@ -483,10 +483,10 @@ export default {
 .bind-badge {
   display: inline-block;
   font-size: 19rpx;
-  color: #a06a26;
+  color: #2f6fe8;
   letter-spacing: 3rpx;
   padding-bottom: 10rpx;
-  border-bottom: 2rpx solid #ecd3ab;
+  border-bottom: 2rpx solid #cfe0f8;
 }
 
 .bind-title {
@@ -696,8 +696,8 @@ export default {
 }
 
 .dash-card.hot {
-  border-color: #ecd3ab;
-  background: #fdf3e4;
+  border-color: #cfe0f8;
+  background: #f2f7ff;
 }
 
 .dash-k {
@@ -708,7 +708,7 @@ export default {
 }
 
 .dash-card.hot .dash-k {
-  color: #a06a26;
+  color: #2f6fe8;
 }
 
 .dash-v {
@@ -731,7 +731,7 @@ export default {
 }
 
 .dash-card.hot .dash-em {
-  color: #a06a26;
+  color: #2f6fe8;
 }
 
 /* 最近寄样 */
@@ -830,12 +830,12 @@ export default {
 }
 
 .p-step.done::before {
-  background: #10294b;
-  border-color: #10294b;
+  background: #2f6fe8;
+  border-color: #2f6fe8;
 }
 
 .p-step.done::after {
-  background: #10294b;
+  background: #2f6fe8;
 }
 
 .p-step.now .p-tx {
@@ -960,9 +960,9 @@ export default {
 }
 
 .ltag.hot {
-  background: #fdf3e4;
-  color: #a06a26;
-  border-color: #ecd3ab;
+  background: #f2f7ff;
+  color: #2f6fe8;
+  border-color: #cfe0f8;
   font-weight: 700;
 }
 

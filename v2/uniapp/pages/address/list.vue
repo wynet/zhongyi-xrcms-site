@@ -1,6 +1,6 @@
 <template>
   <view class="page ad-page">
-    <zy-nav title="收货地址" theme="ink" :back="true" />
+    <zy-nav title="收货地址" theme="light" :back="true" />
 
     <view v-if="loading" class="loading"><view class="spin"></view>LOADING</view>
 
@@ -200,9 +200,9 @@ export default {
   margin: 20rpx 32rpx 0;
   padding: 18rpx 24rpx;
   border-radius: 16rpx;
-  background: #fdf3e4;
-  border: 2rpx solid #ecd3ab;
-  color: #a06a26;
+  background: #f2fbfd;
+  border: 2rpx solid #c7e9f0;
+  color: #0a7d96;
   font-size: 23rpx;
 }
 

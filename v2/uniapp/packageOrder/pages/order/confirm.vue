@@ -1,6 +1,6 @@
 <template>
   <view class="page has-ctabar">
-    <zy-nav title="确认订单" theme="ink" :back="true" />
+    <zy-nav title="确认订单" theme="light" :back="true" />
 
     <view v-if="loading" class="loading"><view class="spin"></view>LOADING</view>
 

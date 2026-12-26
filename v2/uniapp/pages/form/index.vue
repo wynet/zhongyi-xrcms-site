@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <zy-nav :title="pageTitle" theme="ink" :back="true" />
+    <zy-nav :title="pageTitle" theme="light" :back="true" />
 
     <!-- 成功态 -->
     <view v-if="done" class="done">
@@ -749,7 +749,7 @@ export default {
 .form-en {
   display: block;
   font-size: 19rpx;
-  color: var(--gold-deep);
+  color: var(--blue);
   letter-spacing: 2rpx;
 }
 
@@ -791,7 +791,7 @@ export default {
 }
 
 .step.on {
-  background: #10294b;
+  background: #2f6fe8;
   color: #ffffff;
   font-weight: 700;
 }

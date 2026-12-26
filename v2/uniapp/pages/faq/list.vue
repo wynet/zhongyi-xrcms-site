@@ -1,11 +1,10 @@
 <template>
   <view class="page has-tabbar">
-    <zy-nav title="常见问题" theme="ink" />
+    <zy-nav title="常见问题" theme="light" />
 
-    <!-- 页头：左对齐技术刊物风 -->
+    <!-- 页头：浅色引导带（导航已展示页面标题，此处不再重复大标题） -->
     <view class="mast">
       <text class="mast-en mono">KNOWLEDGE BASE</text>
-      <text class="mast-title">{{ tab === 'faq' ? '常见问题' : '资料下载' }}</text>
       <text class="mast-p">{{ tab === 'faq' ? '选型、工艺、寄样与售后常见疑问，点开即看；未覆盖的问题请直接来电。' : 'TDS / SDS 工艺资料点击即下，不注册、不留资。' }}</text>
       <view v-if="tab === 'faq' && !faqLoading && faqLoaded && !faqError" class="mast-chip mono">{{ faqTotal }} 条问题</view>
       <view v-if="tab === 'download' && !dlLoading && dlLoaded && !dlError" class="mast-chip mono">{{ dlTotal }} 份资料</view>
@@ -406,47 +405,37 @@ export default {
 
 <style>
 .mast {
-  padding: 32rpx 32rpx 34rpx;
-  background: linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%);
-  border-bottom: 2rpx solid transparent;
+  padding: 26rpx 32rpx 28rpx;
+  background: linear-gradient(135deg, #eaf3ff 0%, #f2fbfd 100%);
+  border-bottom: 2rpx solid #e3edf9;
 }
 
 .mast-en {
   display: block;
   font-size: 19rpx;
-  color: #e8c489;
+  color: var(--blue);
   letter-spacing: 2rpx;
-}
-
-.mast-title {
-  display: block;
-  margin-top: 10rpx;
-  font-size: 42rpx;
-  font-weight: 800;
-  color: #ffffff;
-  letter-spacing: 1rpx;
-  line-height: 1.3;
 }
 
 .mast-p {
   display: block;
-  margin-top: 12rpx;
+  margin-top: 10rpx;
   font-size: 24rpx;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--muted);
   line-height: 1.75;
 }
 
 .mast-chip {
   display: inline-block;
-  margin-top: 18rpx;
+  margin-top: 16rpx;
   height: 44rpx;
   line-height: 40rpx;
   padding: 0 20rpx;
   border-radius: 10rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.12);
+  border: 2rpx solid #cfe0f8;
+  background: #ffffff;
   font-size: 20rpx;
-  color: #ffffff;
+  color: var(--blue);
 }
 
 .tools {
@@ -514,7 +503,7 @@ export default {
   width: 72rpx;
   font-size: 22rpx;
   font-weight: 700;
-  color: #b3732c;
+  color: #2f6fe8;
   line-height: 1.6;
   letter-spacing: 0.5rpx;
 }
@@ -535,6 +524,7 @@ export default {
 .faq-a {
   display: block;
   margin-top: 14rpx;
+  margin-left: -72rpx;
   padding-top: 14rpx;
   border-top: 2rpx dashed #e3edf9;
   font-size: 25rpx;
@@ -600,9 +590,9 @@ export default {
   line-height: 72rpx;
   text-align: center;
   border-radius: 16rpx;
-  border: 2rpx solid #ecd3ab;
-  background: #fdf3e4;
-  color: #a06a26;
+  border: 2rpx solid #c7e9f0;
+  background: #f2fbfd;
+  color: #0a7d96;
   font-size: 19rpx;
   font-weight: 700;
   flex-shrink: 0;

@@ -1,6 +1,6 @@
 <template>
   <view class="page has-ctabar">
-    <zy-nav title="产品详情" theme="ink" :back="true" />
+    <zy-nav title="产品详情" theme="light" :back="true" />
 
     <view v-if="loading" class="loading"><view class="spin"></view>LOADING</view>
 
@@ -388,7 +388,7 @@ export default {
   top: 10rpx;
   font-size: 16rpx;
   letter-spacing: 1rpx;
-  color: #c9873a;
+  color: #2f6fe8;
   line-height: 1.4;
 }
 
@@ -470,8 +470,8 @@ export default {
   gap: 16rpx;
   margin: 20rpx 32rpx 0;
   padding: 22rpx 26rpx;
-  background: linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%);
-  border: 2rpx solid transparent;
+  background: #f2f7ff;
+  border: 2rpx solid #cfe0f8;
   border-radius: 20rpx;
 }
 
@@ -482,7 +482,7 @@ export default {
 .strip-small {
   display: block;
   font-size: 19rpx;
-  color: #ffd9a6;
+  color: #2f6fe8;
   line-height: 1.4;
 }
 
@@ -491,7 +491,7 @@ export default {
   margin-top: 4rpx;
   font-size: 28rpx;
   font-weight: 800;
-  color: #ffffff;
+  color: #14294b;
   line-height: 1.3;
 }
 
@@ -499,7 +499,7 @@ export default {
   display: inline-block;
   margin-top: 4rpx;
   font-size: 19rpx;
-  color: #ffd9a6;
+  color: #2f6fe8;
   letter-spacing: 0.5rpx;
 }
 
@@ -510,7 +510,7 @@ export default {
   font-size: 19rpx;
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
-  color: rgba(255, 255, 255, 0.72);
+  color: #2f6fe8;
   line-height: 1.5;
 }
 
@@ -536,7 +536,7 @@ export default {
 }
 
 .route-node.on {
-  background: #10294b;
+  background: #2f6fe8;
   color: #ffffff;
   font-weight: 700;
 }

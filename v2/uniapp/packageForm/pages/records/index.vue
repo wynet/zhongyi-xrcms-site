@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <zy-nav title="寄样与报价记录" theme="ink" :back="true" />
+    <zy-nav title="寄样与报价记录" theme="light" :back="true" />
 
     <!-- 类型筛选 -->
     <view class="ftabs">

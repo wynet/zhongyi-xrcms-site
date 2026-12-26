@@ -1,6 +1,6 @@
 <template>
   <view class="page ad-edit">
-    <zy-nav :title="id ? '编辑收货地址' : '新增收货地址'" theme="ink" :back="true" />
+    <zy-nav :title="id ? '编辑收货地址' : '新增收货地址'" theme="light" :back="true" />
 
     <view v-if="loading" class="loading"><view class="spin"></view>LOADING</view>
 

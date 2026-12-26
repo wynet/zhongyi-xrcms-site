@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <zy-nav title="支付结果" theme="ink" :back="true" />
+    <zy-nav title="支付结果" theme="light" :back="true" />
 
     <view v-if="state === 'invalid'" class="state">
       <text class="state-title">订单信息缺失</text>
@@ -231,7 +231,7 @@ export default {
 }
 
 .ring-amber {
-  background: #fff6e8;
+  background: #fdf3e4;
   border: 2rpx solid #ecd3ab;
 }
 

@@ -137,7 +137,7 @@ image {
   width: 8rpx;
   height: 28rpx;
   border-radius: 4rpx;
-  background: linear-gradient(180deg, #e0ab63, #c9873a);
+  background: linear-gradient(180deg, #2f6fe8, #0fa8cc);
   margin-right: 16rpx;
   flex-shrink: 0;
 }
@@ -145,7 +145,7 @@ image {
 .sec-en {
   font-family: var(--mono);
   font-size: 18rpx;
-  color: var(--gold-deep);
+  color: var(--cyan);
   letter-spacing: 3rpx;
   margin-left: 16rpx;
   text-transform: uppercase;
@@ -205,9 +205,9 @@ image {
 }
 
 .btn-amber {
-  background: var(--amber-soft);
-  color: var(--amber);
-  border-color: #ecd3ab;
+  background: #f2fbfd;
+  color: #0a7d96;
+  border-color: #c7e9f0;
 }
 
 .btn-wx {
@@ -249,9 +249,9 @@ image {
 }
 
 .flag-pay {
-  background: #fdf3e4;
-  color: #a06a26;
-  border: 2rpx solid #ecd3ab;
+  background: #f2fbfd;
+  color: #0a7d96;
+  border: 2rpx solid #c7e9f0;
 }
 
 .flag-inq {
@@ -510,26 +510,11 @@ image {
   box-shadow: none !important;
 }
 
-/* 深色结构块：寄样邮费 / 成功态（会员卡 .head 在 profile 页单独定义，保留网格纹理） */
+/* 寄样邮费与成功态：保持深蓝强调块 */
 .fee-est,
 .fee-box {
-  background-color: #10294b !important;
-  background-image: linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%) !important;
-}
-
-/* 金色强调：状态/价格/标签统一为金色系 */
-.flag-pay,
-.s-badge-buy,
-.ad-tip {
-  background: #fdf3e4 !important;
-  color: #a06a26 !important;
-  border-color: #ecd3ab !important;
-}
-
-/* 状态圆环与提示色跟随 */
-.ring-amber {
-  background: #fdf3e4 !important;
-  border-color: #ecd3ab !important;
+  background-color: #14294b !important;
+  background-image: linear-gradient(135deg, #14294b 0%, #1c4a8f 100%) !important;
 }
 
 </style>
