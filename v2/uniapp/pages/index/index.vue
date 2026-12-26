@@ -1,41 +1,49 @@
 <template>
   <view class="page has-tabbar">
-    <zy-nav title="中亿泰昌" theme="brand" />
+    <!-- ① 顶部整体块：导航 + 标题 + 实拍轮播，同一块浅蓝光晕背景 -->
+    <view class="head-block">
+      <zy-nav title="中亿泰昌" theme="clear" />
 
-    <!-- ① Hero：实拍图 + 浮层信息卡（三帧轮播，恢复老版幻灯） -->
-    <view class="hero">
-      <swiper
-        class="hero-swiper"
-        :autoplay="true"
-        :interval="5200"
-        :duration="600"
-        :circular="true"
-        @change="onHeroChange"
-      >
-        <swiper-item v-for="(item, index) in heroSlides" :key="item.key">
-          <view class="hero-slide">
-            <view class="hero-fig">
-              <image class="hero-img" :src="item.img" mode="aspectFill" />
-              <view class="hero-idx mono">0{{ index + 1 }} / 03</view>
-            </view>
-            <view class="hero-panel">
-              <text class="hero-kicker">{{ item.kicker }}</text>
-              <view class="hero-h1">
-                <text class="hero-h1-a">{{ item.h1a }}</text>
-                <text class="hero-h1-em">{{ item.h1b }}</text>
+      <view class="hero">
+        <text class="hero-kicker mono">SAMPLE FIRST · 寄样验证</text>
+        <view class="hero-h1">
+          <text class="hero-h1-a">特调定制</text>
+          <text class="hero-h1-b">极速出样</text>
+        </view>
+        <text class="hero-p">Brady 博士主持研发 · 2013 创立于深圳 · 三大系列 300+ 型号常备现货</text>
+
+        <swiper
+          class="hero-swiper"
+          :autoplay="true"
+          :interval="5200"
+          :duration="600"
+          :circular="true"
+          @change="onHeroChange"
+        >
+          <swiper-item v-for="item in heroSlides" :key="item.key">
+            <view class="hero-slide">
+              <view class="hero-fig">
+                <image class="hero-img" :src="item.img" mode="aspectFit" />
               </view>
-              <text class="hero-p">{{ item.p }}</text>
+              <view class="hero-cap">
+                <text class="hero-cap-k mono">{{ item.kicker }}</text>
+                <text class="hero-cap-p">{{ item.text }}</text>
+              </view>
             </view>
+          </swiper-item>
+        </swiper>
+
+        <view class="hero-dots">
+          <view class="hero-dots-bar">
+            <view
+              v-for="(item, index) in heroSlides"
+              :key="item.key"
+              class="dot"
+              :class="{ on: heroIndex === index }"
+            ></view>
           </view>
-        </swiper-item>
-      </swiper>
-      <view class="hero-dots">
-        <view
-          v-for="(item, index) in heroSlides"
-          :key="item.key"
-          class="dot"
-          :class="{ on: heroIndex === index }"
-        ></view>
+          <text class="hero-idx mono">0{{ heroIndex + 1 }} / 03</text>
+        </view>
       </view>
     </view>
 
@@ -227,26 +235,20 @@ export default {
         {
           key: 's1',
           img: '/static/img/p03.jpg',
-          kicker: '表面处理化学品 · 一站式供应商',
-          h1a: '特调定制',
-          h1b: '极速出样',
-          p: '由美国 Brady 化学博士主持研发，2013 年创立于深圳；三大系列 300+ 涂镀添加剂，环保添加剂一站式供应。'
+          kicker: '01 / SURFACE',
+          text: '除蜡水 · 除油粉 —— 金属基材前处理，让镀层更贴合'
         },
         {
           key: 's2',
           img: '/static/img/p05.jpg',
-          kicker: '三大系列 · 300+ 型号常备现货',
-          h1a: '前处理 / 添加剂 / 后防护',
-          h1b: '涂镀全流程一站备齐',
-          p: '除蜡水、除油粉、代铬添加剂、枪色添加剂、银保护剂等常备库存，参数可比对、配方可定制，全国速发。'
+          kicker: '02 / ADDITIVE',
+          text: '代铬 · 枪色 · 镀锌添加剂 —— 300+ 型号现货速发'
         },
         {
           key: 's3',
           img: '/static/img/p11.jpg',
-          kicker: '免费寄样 · 到付可抵扣',
-          h1a: '先寄样验证',
-          h1b: '参数达标再合作',
-          p: '提供贴近您产线的样品试用，技术工程师一对一跟进调校；批量采购享梯度价格，长期供应稳定可靠。'
+          kicker: '03 / PROTECT',
+          text: '银保护剂 · 钝化封闭 —— 后防护耐蚀，延展亮光表现'
         }
       ],
       heroIndex: 0,
@@ -439,27 +441,89 @@ export default {
 </script>
 
 <style>
-/* ---------- Hero（老版晴空玻璃三帧轮播） ---------- */
+/* ---------- 顶部整体块：导航 + 标题 + 轮播，同一块浅蓝光晕背景 ----------
+   光晕用两层 radial-gradient 叠加模拟（不使用 blur，避免小程序 GPU 高频渲染） */
+.head-block {
+  position: relative;
+  padding-bottom: 8rpx;
+  background:
+    radial-gradient(520px 300px at 84% -6%, rgba(47, 111, 232, 0.16), transparent 64%),
+    radial-gradient(420px 280px at -6% 26%, rgba(15, 168, 204, 0.12), transparent 62%),
+    linear-gradient(180deg, #eaf2ff 0rpx, #e4eeff 180rpx, #eef4fc 460rpx);
+}
+
 .hero {
-  padding-top: 16rpx;
+  padding: 20rpx 32rpx 0;
+}
+
+.hero-kicker {
+  display: inline-block;
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: var(--blue);
+  background: rgba(47, 111, 232, 0.09);
+  border: 2rpx solid rgba(47, 111, 232, 0.16);
+  border-radius: 24rpx;
+  padding: 6rpx 18rpx;
+}
+
+.hero-h1 {
+  margin-top: 18rpx;
+  font-size: 42rpx;
+  font-weight: 800;
+  line-height: 1.34;
+  color: var(--ink);
+  letter-spacing: 1rpx;
+}
+
+.hero-h1-a {
+  margin-right: 14rpx;
+}
+
+.hero-h1-b {
+  display: inline-block;
+  color: var(--blue);
+  position: relative;
+}
+
+/* 渐变文字在部分低端机 WebView 上可能不生效，用底部渐变短线做品牌强调更稳 */
+.hero-h1-b::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -10rpx;
+  width: 92rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+}
+
+.hero-p {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 23rpx;
+  line-height: 1.7;
+  color: var(--muted);
 }
 
 .hero-swiper {
-  height: 608rpx;
+  margin-top: 24rpx;
+  height: 470rpx;
 }
 
 .hero-slide {
-  height: 608rpx;
-  padding: 0 32rpx;
+  height: 470rpx;
+  padding: 0 4rpx;
 }
 
 .hero-fig {
-  position: relative;
-  height: 300rpx;
+  height: 320rpx;
   border-radius: 24rpx;
   overflow: hidden;
+  background: #ffffff;
   border: 2rpx solid var(--line);
-  background: #e7eef8;
+  box-shadow: 0 14rpx 32rpx -22rpx rgba(35, 79, 152, 0.55);
 }
 
 .hero-img {
@@ -467,70 +531,37 @@ export default {
   height: 100%;
 }
 
-.hero-idx {
-  position: absolute;
-  right: 18rpx;
-  top: 18rpx;
-  height: 40rpx;
-  line-height: 40rpx;
-  padding: 0 16rpx;
-  border-radius: 20rpx;
-  background: rgba(20, 41, 75, 0.78);
-  color: #ffffff;
-  font-size: 20rpx;
-  letter-spacing: 1rpx;
+.hero-cap {
+  margin-top: 16rpx;
+  padding: 0 6rpx;
 }
 
-.hero-panel {
-  position: relative;
-  margin: -48rpx 20rpx 0;
-  padding: 24rpx 26rpx 26rpx;
-  background: #ffffff;
-  border: 2rpx solid var(--line);
-  border-radius: 22rpx;
-}
-
-.hero-kicker {
-  display: inline-block;
-  font-size: 21rpx;
-  font-weight: 600;
-  color: var(--blue);
-  letter-spacing: 1rpx;
-  padding-bottom: 8rpx;
-  border-bottom: 2rpx solid #dfeafb;
-}
-
-.hero-h1 {
-  margin-top: 12rpx;
-  font-size: 36rpx;
-  font-weight: 800;
-  line-height: 1.42;
-  color: var(--ink);
-  letter-spacing: 1rpx;
-}
-
-.hero-h1-a {
+.hero-cap-k {
   display: block;
+  font-size: 19rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  color: var(--cyan);
 }
 
-.hero-h1-em {
+.hero-cap-p {
   display: block;
-  color: var(--blue);
-}
-
-.hero-p {
-  display: block;
-  margin-top: 10rpx;
-  font-size: 23rpx;
-  line-height: 1.75;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
   color: var(--muted);
 }
 
 .hero-dots {
   display: flex;
-  justify-content: center;
   align-items: center;
-  height: 40rpx;
+  justify-content: space-between;
+  margin-top: 20rpx;
+}
+
+.hero-dots-bar {
+  display: flex;
+  align-items: center;
 }
 
 .dot {
@@ -538,13 +569,19 @@ export default {
   height: 8rpx;
   border-radius: 4rpx;
   background: #c6d7ee;
-  margin: 0 6rpx;
+  margin-right: 8rpx;
   transition: width 0.25s ease, background 0.25s ease;
 }
 
 .dot.on {
-  width: 40rpx;
+  width: 44rpx;
   background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+}
+
+.hero-idx {
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  color: var(--dim);
 }
 
 /* ---------- 搜索 / 标签 / 任务入口 ---------- */

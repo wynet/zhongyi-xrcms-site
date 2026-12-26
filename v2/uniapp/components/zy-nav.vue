@@ -115,6 +115,11 @@ export default {
   background: linear-gradient(135deg, #17335f, #23509a);
   color: #ffffff;
 }
+/* clear=透明导航，用于首页「导航 + Hero 合成一整块」的浅色光晕头部 */
+.zn-clear {
+  background: transparent;
+  color: #14294b;
+}
 .zn-bar {
   display: flex;
   align-items: center;
@@ -183,6 +188,17 @@ export default {
 .zn-brand .zn-home-tx,
 .zn-ink .zn-home-tx {
   color: #ffffff;
+}
+/* 浅色光晕头部上的返回/首页胶囊：白底浅描边 + 深色图标 */
+.zn-clear .zn-acts {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: #dbe6f6;
+}
+.zn-clear .zn-sep {
+  background: #dbe6f6;
+}
+.zn-clear .zn-home-tx {
+  color: var(--blue);
 }
 .zn-press {
   opacity: 0.6;
