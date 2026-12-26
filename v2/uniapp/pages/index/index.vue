@@ -1,6 +1,6 @@
 <template>
   <view class="page has-tabbar">
-    <!-- ① 顶部整体块：导航 + 标题 + 实拍轮播，同一块浅蓝光晕背景 -->
+    <!-- ① 顶部整体块：导航 + 标题 + 满宽大图，同一块蓝青磁贴 -->
     <view class="head-block">
       <zy-nav title="中亿泰昌" theme="clear" />
 
@@ -24,10 +24,12 @@
             <view class="hero-slide">
               <view class="hero-fig">
                 <image class="hero-img" :src="item.img" mode="aspectFit" />
-              </view>
-              <view class="hero-cap">
-                <text class="hero-cap-k mono">{{ item.kicker }}</text>
-                <text class="hero-cap-p">{{ item.text }}</text>
+                <view class="hero-scrim"></view>
+                <view class="hero-corner"></view>
+                <view class="hero-cap">
+                  <text class="hero-cap-k mono">{{ item.kicker }}</text>
+                  <text class="hero-cap-t">{{ item.title }}</text>
+                </view>
               </view>
             </view>
           </swiper-item>
@@ -236,19 +238,19 @@ export default {
           key: 's1',
           img: '/static/img/p03.jpg',
           kicker: '01 / SURFACE',
-          text: '除蜡水 · 除油粉 —— 金属基材前处理，让镀层更贴合'
+          title: '除蜡水 · 除油粉'
         },
         {
           key: 's2',
           img: '/static/img/p05.jpg',
           kicker: '02 / ADDITIVE',
-          text: '代铬 · 枪色 · 镀锌添加剂 —— 300+ 型号现货速发'
+          title: '代铬 · 枪色添加剂'
         },
         {
           key: 's3',
           img: '/static/img/p11.jpg',
           kicker: '03 / PROTECT',
-          text: '银保护剂 · 钝化封闭 —— 后防护耐蚀，延展亮光表现'
+          title: '银保护剂 · 钝化封闭'
         }
       ],
       heroIndex: 0,
@@ -441,15 +443,16 @@ export default {
 </script>
 
 <style>
-/* ---------- 顶部整体块：导航 + 标题 + 轮播，同一块浅蓝光晕背景 ----------
-   光晕用两层 radial-gradient 叠加模拟（不使用 blur，避免小程序 GPU 高频渲染） */
+/* ---------- 顶部整体块（A+B 组合）：蓝青磁贴 + 满宽大图 ----------
+   磁贴用高饱和蓝青渐变（接近原顶部色），两处 radial-gradient 做光斑，
+   不用 blur，避免小程序端 GPU 高频渲染 */
 .head-block {
   position: relative;
-  padding-bottom: 8rpx;
+  padding-bottom: 28rpx;
   background:
-    radial-gradient(520px 300px at 84% -6%, rgba(47, 111, 232, 0.16), transparent 64%),
-    radial-gradient(420px 280px at -6% 26%, rgba(15, 168, 204, 0.12), transparent 62%),
-    linear-gradient(180deg, #eaf2ff 0rpx, #e4eeff 180rpx, #eef4fc 460rpx);
+    radial-gradient(420px 260px at 84% -4%, rgba(255, 255, 255, 0.22), transparent 62%),
+    radial-gradient(360px 240px at -6% 30%, rgba(9, 74, 190, 0.28), transparent 60%),
+    linear-gradient(135deg, #2f6fe8 0%, #2f8ae0 46%, #0fa8cc 100%);
 }
 
 .hero {
@@ -461,9 +464,9 @@ export default {
   font-size: 20rpx;
   font-weight: 600;
   letter-spacing: 2rpx;
-  color: var(--blue);
-  background: rgba(47, 111, 232, 0.09);
-  border: 2rpx solid rgba(47, 111, 232, 0.16);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 2rpx solid rgba(255, 255, 255, 0.28);
   border-radius: 24rpx;
   padding: 6rpx 18rpx;
 }
@@ -473,7 +476,7 @@ export default {
   font-size: 42rpx;
   font-weight: 800;
   line-height: 1.34;
-  color: var(--ink);
+  color: #ffffff;
   letter-spacing: 1rpx;
 }
 
@@ -483,11 +486,11 @@ export default {
 
 .hero-h1-b {
   display: inline-block;
-  color: var(--blue);
+  color: #ffffff;
   position: relative;
 }
 
-/* 渐变文字在部分低端机 WebView 上可能不生效，用底部渐变短线做品牌强调更稳 */
+/* 渐变文字在部分低端机 WebView 上可能不生效，用铜色短线做品牌强调更稳 */
 .hero-h1-b::after {
   content: '';
   position: absolute;
@@ -496,34 +499,34 @@ export default {
   width: 92rpx;
   height: 6rpx;
   border-radius: 3rpx;
-  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+  background: #e0b070;
 }
 
 .hero-p {
   display: block;
-  margin-top: 12rpx;
+  margin-top: 14rpx;
   font-size: 23rpx;
   line-height: 1.7;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .hero-swiper {
-  margin-top: 24rpx;
-  height: 470rpx;
+  margin-top: 26rpx;
+  height: 360rpx;
 }
 
 .hero-slide {
-  height: 470rpx;
-  padding: 0 4rpx;
+  height: 360rpx;
 }
 
+/* 满宽出血的大图卡片 */
 .hero-fig {
-  height: 320rpx;
+  position: relative;
+  height: 360rpx;
   border-radius: 24rpx;
   overflow: hidden;
   background: #ffffff;
-  border: 2rpx solid var(--line);
-  box-shadow: 0 14rpx 32rpx -22rpx rgba(35, 79, 152, 0.55);
+  box-shadow: 0 18rpx 40rpx -22rpx rgba(9, 38, 96, 0.7);
 }
 
 .hero-img {
@@ -531,9 +534,32 @@ export default {
   height: 100%;
 }
 
+/* 底部渐变蒙版，标题压在图上 */
+.hero-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 150rpx;
+  background: linear-gradient(180deg, rgba(12, 34, 74, 0), rgba(12, 34, 74, 0.78));
+}
+
+/* 右上斜切铜角 */
+.hero-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-top: 64rpx solid #d19a4f;
+  border-left: 64rpx solid transparent;
+}
+
 .hero-cap {
-  margin-top: 16rpx;
-  padding: 0 6rpx;
+  position: absolute;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 18rpx;
 }
 
 .hero-cap-k {
@@ -541,15 +567,16 @@ export default {
   font-size: 19rpx;
   font-weight: 700;
   letter-spacing: 2rpx;
-  color: var(--cyan);
+  color: #ffe0b0;
 }
 
-.hero-cap-p {
+.hero-cap-t {
   display: block;
   margin-top: 6rpx;
-  font-size: 22rpx;
-  line-height: 1.6;
-  color: var(--muted);
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.4;
 }
 
 .hero-dots {
@@ -568,25 +595,34 @@ export default {
   width: 14rpx;
   height: 8rpx;
   border-radius: 4rpx;
-  background: #c6d7ee;
+  background: rgba(255, 255, 255, 0.38);
   margin-right: 8rpx;
   transition: width 0.25s ease, background 0.25s ease;
 }
 
 .dot.on {
   width: 44rpx;
-  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+  background: #ffffff;
 }
 
 .hero-idx {
   font-size: 20rpx;
   letter-spacing: 1rpx;
-  color: var(--dim);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 /* ---------- 搜索 / 标签 / 任务入口 ---------- */
 .hero-search {
-  margin-top: 8rpx;
+  position: relative;
+  z-index: 2;
+  padding-top: 40rpx;
+}
+
+/* 搜索条上移压住磁贴底边，形成层次 */
+.hero-search .search {
+  margin-top: -40rpx;
+  box-shadow: 0 16rpx 34rpx -20rpx rgba(19, 54, 122, 0.55);
+  border-color: #e2ebf8;
 }
 
 .tags {
@@ -619,19 +655,27 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  border: 2rpx solid var(--line);
-  border-radius: 16rpx;
+  border-radius: 34rpx;
   font-size: 23rpx;
-  color: #2c4566;
+  font-weight: 600;
+  color: #ffffff;
   white-space: nowrap;
 }
 
+/* 三颗任务入口用实色区分：蓝 / 青 / 铜，避免整屏都是白底描边 */
+.task:nth-child(1) {
+  background: linear-gradient(120deg, #2f6fe8, #4a8ae8);
+  box-shadow: 0 10rpx 20rpx -12rpx rgba(47, 111, 232, 0.85);
+}
+
+.task:nth-child(2) {
+  background: linear-gradient(120deg, #0fa8cc, #22bcd8);
+  box-shadow: 0 10rpx 20rpx -12rpx rgba(15, 168, 204, 0.85);
+}
+
 .task-hot {
-  color: var(--blue);
-  border-color: #c5d6ee;
-  background: #eaf2ff;
-  font-weight: 700;
+  background: linear-gradient(120deg, #c9873a, #d9a45c);
+  box-shadow: 0 10rpx 20rpx -12rpx rgba(201, 135, 58, 0.85);
 }
 
 /* ---------- 工艺链 ---------- */
@@ -714,6 +758,7 @@ export default {
 }
 
 .p-card {
+  position: relative;
   display: inline-block;
   vertical-align: top;
   white-space: normal;
@@ -723,6 +768,18 @@ export default {
   border: 2rpx solid var(--line);
   border-radius: 24rpx;
   overflow: hidden;
+}
+
+/* 左侧铜色竖条：给样本卡一个视觉锚点 */
+.p-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6rpx;
+  background: #c9873a;
+  z-index: 2;
 }
 
 .p-card:last-child {
@@ -755,7 +812,7 @@ export default {
   display: block;
   font-size: 22rpx;
   font-weight: 700;
-  color: var(--cyan);
+  color: #b3732c;
   letter-spacing: 1rpx;
 }
 
@@ -834,6 +891,19 @@ export default {
   color: var(--ink);
   line-height: 1.15;
   letter-spacing: -0.5rpx;
+  position: relative;
+  padding-bottom: 12rpx;
+}
+
+/* 数字下方铜色短线，形成节奏 */
+.stat-num::after {
+  content: '';
+  display: block;
+  width: 36rpx;
+  height: 5rpx;
+  margin: 10rpx auto 0;
+  border-radius: 3rpx;
+  background: #c9873a;
 }
 
 .stat-label {
