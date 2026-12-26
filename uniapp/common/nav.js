@@ -1,4 +1,5 @@
 import cfg from './config.js';
+import appConfig from './appConfig.js';
 import store from './store.js';
 
 /** 跳产品 Tab 并带查询（自定义 Tabbar，用 reLaunch 重建页面并消费 store.productQuery） */
@@ -21,7 +22,7 @@ function toForm(type, model, sourcePage) {
 
 function callTel(tel) {
   uni.makePhoneCall({
-    phoneNumber: tel || cfg.site.tel,
+    phoneNumber: tel || appConfig.getConfig().site.tel || cfg.site.tel,
     fail() {}
   });
 }

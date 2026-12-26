@@ -106,8 +106,8 @@
 </template>
 
 <script>
-import cfg from '../../common/config.js';
 import api from '../../common/api.js';
+import appConfig from '../../common/appConfig.js';
 import fmt from '../../common/format.js';
 import nav from '../../common/nav.js';
 import store from '../../common/store.js';
@@ -128,28 +128,38 @@ export default {
       labels: [],
       formTotal: -1,
       binding: false,
-      site: cfg.site
+      site: appConfig.getConfig().site
     };
   },
 
   onLoad() {
     this._loadedOnce = false;
+    this.syncSite();
     this.load();
   },
 
   onShow() {
+    this.syncSite();
     if (this._loadedOnce) {
       this.load(this.profile);
     }
   },
 
   onPullDownRefresh() {
+    this.syncSite(true);
     this.load(this.profile).then(() => {
       uni.stopPullDownRefresh();
     });
   },
 
   methods: {
+    syncSite(force) {
+      return appConfig.loadConfig({ force: !!force }).then((ac) => {
+        this.site = ac.site;
+        return ac;
+      });
+    },
+
     load(hasProfile) {
       if (!hasProfile) {
         this.loading = true;

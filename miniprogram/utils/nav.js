@@ -25,8 +25,9 @@ function toForm(type, model, sourcePage) {
 
 function callTel(tel) {
   const cfg = require('../config/index');
+  const appConfig = require('./appConfig');
   wx.makePhoneCall({
-    phoneNumber: tel || cfg.site.tel,
+    phoneNumber: tel || appConfig.getConfig().site.tel || cfg.site.tel,
     fail: function () {}
   });
 }

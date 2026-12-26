@@ -1,5 +1,5 @@
-const cfg = require('../../config/index');
 const api = require('../../utils/api');
+const appConfig = require('../../utils/appConfig');
 const fmt = require('../../utils/format');
 const nav = require('../../utils/nav');
 const req = require('../../utils/request');
@@ -15,15 +15,17 @@ Page({
     labels: [],
     formTotal: -1,
     binding: false,
-    site: cfg.site
+    site: appConfig.getConfig().site
   },
 
   onShow: function () {
     this.syncTab(3);
+    this.syncSite();
     this.load(this.data.profile);
   },
 
   onPullDownRefresh: function () {
+    this.syncSite(true);
     this.load(this.data.profile).then(
       function () {
         wx.stopPullDownRefresh();
@@ -38,6 +40,14 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: index });
     }
+  },
+
+  syncSite: function (force) {
+    const self = this;
+    return appConfig.loadConfig({ force: !!force }).then(function (ac) {
+      self.setData({ site: ac.site });
+      return ac;
+    });
   },
 
   load: function (hasProfile) {

@@ -101,6 +101,7 @@
 <script>
 import cfg from '../../common/config.js';
 import api from '../../common/api.js';
+import appConfig from '../../common/appConfig.js';
 import fmt from '../../common/format.js';
 import nav from '../../common/nav.js';
 import store from '../../common/store.js';
@@ -112,7 +113,7 @@ export default {
   components: { ZyNav, ZyTabbar },
   data() {
     return {
-      lines: cfg.lines,
+      lines: appConfig.getConfig().lines,
       catid: 0,
       kwInput: '',
       kw: '',
@@ -139,11 +140,13 @@ export default {
       this.kw = q.kw || '';
       this.filter = 'all';
     }
+    this.syncConfig();
     this.reload();
   },
 
   onPullDownRefresh() {
-    this.reload().then(() => {
+    Promise.all([appConfig.loadConfig({ force: true }), this.reload()]).then(() => {
+      this.applyConfig();
       uni.stopPullDownRefresh();
     });
   },
@@ -153,6 +156,24 @@ export default {
   },
 
   methods: {
+    applyConfig() {
+      const ac = appConfig.getConfig();
+      this.lines = ac.lines;
+      const names = ac.catNames;
+      if (this.items.length) {
+        this.items = this.items.map((it) =>
+          Object.assign({}, it, { catName: names[it.catid] || it.catName || '' })
+        );
+        this.applyFilter();
+      }
+    },
+
+    syncConfig(force) {
+      return appConfig.loadConfig({ force: !!force }).then(() => {
+        this.applyConfig();
+      });
+    },
+
     buildParams(page) {
       const params = {
         page,
@@ -167,7 +188,7 @@ export default {
 
     mapItem(raw, offset) {
       const item = fmt.mapProduct(raw, offset);
-      item.catName = cfg.catNames[raw.catid] || '';
+      item.catName = appConfig.getConfig().catNames[raw.catid] || cfg.catNames[raw.catid] || '';
       return item;
     },
 

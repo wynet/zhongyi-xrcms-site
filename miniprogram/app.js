@@ -1,4 +1,5 @@
 const cfg = require('./config/index');
+const appConfig = require('./utils/appConfig');
 
 App({
   globalData: {
@@ -10,6 +11,8 @@ App({
     deviceId: ''
   },
   onLaunch() {
+    // 启动即拉取后台站点信息/栏目/数据条，失败自动回退 config/index.js
+    appConfig.loadConfig();
     // 匿名设备号：仅用于行为埋点去重（API-14，P1 开放）
     let deviceId = wx.getStorageSync('zy_device_id');
     if (!deviceId) {

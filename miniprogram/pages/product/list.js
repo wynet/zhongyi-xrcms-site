@@ -1,12 +1,13 @@
 const cfg = require('../../config/index');
 const api = require('../../utils/api');
+const appConfig = require('../../utils/appConfig');
 const fmt = require('../../utils/format');
 const nav = require('../../utils/nav');
 const req = require('../../utils/request');
 
 Page({
   data: {
-    lines: cfg.lines,
+    lines: appConfig.getConfig().lines,
     catid: 0,
     kwInput: '',
     kw: '',
@@ -25,6 +26,7 @@ Page({
 
   onLoad: function () {
     this._seq = 0;
+    this.syncConfig();
   },
 
   onShow: function () {
@@ -47,7 +49,8 @@ Page({
 
   onPullDownRefresh: function () {
     const self = this;
-    this.reload().then(function () {
+    Promise.all([appConfig.loadConfig({ force: true }), this.reload()]).then(function () {
+      self.applyConfig();
       wx.stopPullDownRefresh();
     }, function () {
       wx.stopPullDownRefresh();
@@ -62,6 +65,28 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: index });
     }
+  },
+
+  applyConfig: function () {
+    const self = this;
+    const ac = appConfig.getConfig();
+    const names = ac.catNames;
+    const update = { lines: ac.lines };
+    if (self.data.items.length) {
+      update.items = self.data.items.map(function (it) {
+        return Object.assign({}, it, { catName: names[it.catid] || it.catName || '' });
+      });
+    }
+    self.setData(update, function () {
+      if (self.data.items.length) self.applyFilter();
+    });
+  },
+
+  syncConfig: function (force) {
+    const self = this;
+    return appConfig.loadConfig({ force: !!force }).then(function () {
+      self.applyConfig();
+    });
   },
 
   buildParams: function (page) {
@@ -82,7 +107,8 @@ Page({
 
   mapItem: function (raw, offset) {
     const item = fmt.mapProduct(raw, offset);
-    item.catName = cfg.catNames[raw.catid] || '';
+    const names = appConfig.getConfig().catNames;
+    item.catName = names[raw.catid] || cfg.catNames[raw.catid] || '';
     return item;
   },
 

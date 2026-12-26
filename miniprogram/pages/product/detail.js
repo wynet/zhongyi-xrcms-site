@@ -1,5 +1,5 @@
-const cfg = require('../../config/index');
 const api = require('../../utils/api');
+const appConfig = require('../../utils/appConfig');
 const fmt = require('../../utils/format');
 const nav = require('../../utils/nav');
 const req = require('../../utils/request');
@@ -22,7 +22,7 @@ Page({
     sdsUrl: '',
     recommend: [],
     serviceNote: '特调定制 · 免费寄样',
-    tel: cfg.site.tel
+    tel: appConfig.getConfig().site.tel
   },
 
   onLoad: function (options) {
@@ -31,6 +31,7 @@ Page({
     this._query = id ? { id: id } : { model: model };
     this._rawModel = model;
     this.setData({ id: id });
+    this.syncConfig();
     this.load();
   },
 
@@ -51,6 +52,28 @@ Page({
     }
     const title = p.code ? p.code + ' ' + p.title : p.title;
     return { title: title, query: 'id=' + this.data.id };
+  },
+
+  syncConfig: function () {
+    const self = this;
+    return appConfig.loadConfig().then(function (ac) {
+      const update = { tel: ac.site.tel || self.data.tel };
+      const p = self.data.product;
+      if (p && p.catid) {
+        const name = ac.catNames[p.catid] || '';
+        if (name && name !== self.data.catName) {
+          const tags = (self.data.tags || []).slice();
+          if (self.data.catName && tags[0] === self.data.catName) {
+            tags.splice(0, 1, name);
+          } else if (!self.data.catName) {
+            tags.unshift(name);
+          }
+          update.catName = name;
+          update.tags = tags;
+        }
+      }
+      self.setData(update);
+    });
   },
 
   load: function () {
@@ -78,7 +101,7 @@ Page({
           r.id = 'p' + i;
         });
         const content = fmt.normalizeHtml(raw.content || '');
-        const catName = cfg.catNames[raw.catid] || '';
+        const catName = appConfig.getConfig().catNames[raw.catid] || '';
         const tags = [];
         if (catName) {
           tags.push(catName);
@@ -189,7 +212,7 @@ Page({
 
   goCat: function () {
     const p = this.data.product;
-    const catid = p && cfg.catNames[p.catid] ? p.catid : 0;
+    const catid = p && appConfig.getConfig().catNames[p.catid] ? p.catid : 0;
     nav.toProductList({ catid: catid });
   },
 

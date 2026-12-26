@@ -5,6 +5,14 @@ const request = require('./request').request;
  * 字段契约见 docs/小程序接口文档-P0-2026-12-24.md
  */
 module.exports = {
+  // 站点信息 + 首页数据条（后台「网站信息」维护）
+  siteConfig: function () {
+    return request({ action: 'site/config', method: 'GET' });
+  },
+  // 产品栏目扁平列表（后台栏目维护）
+  categoryList: function (params) {
+    return request({ action: 'category/list', method: 'GET', data: params || {} });
+  },
   // API-01 产品列表
   productList: function (params) {
     return request({ action: 'product/list', method: 'GET', data: params || {} });

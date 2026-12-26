@@ -197,8 +197,8 @@
 </template>
 
 <script>
-import cfg from '../../common/config.js';
 import api from '../../common/api.js';
+import appConfig from '../../common/appConfig.js';
 import fmt from '../../common/format.js';
 import nav from '../../common/nav.js';
 import { friendlyError, reportTrace } from '../../common/request.js';
@@ -209,6 +209,7 @@ import ZyTabbar from '../../components/zy-tabbar.vue';
 export default {
   components: { ZyNav, ZyTabbar },
   data() {
+    const ac = appConfig.getConfig();
     return {
       heroSlides: [
         {
@@ -235,9 +236,9 @@ export default {
       ],
       heroIndex: 0,
       tags: ['除蜡水', '除油粉', '代铬添加剂', '枪色添加剂', '银保护剂'],
-      lines: cfg.lines,
-      stats: cfg.stats,
-      site: cfg.site,
+      lines: ac.lines,
+      stats: ac.stats,
+      site: ac.site,
       keyword: '',
       popular: [],
       popularLoading: true,
@@ -250,12 +251,18 @@ export default {
   },
 
   onLoad() {
+    this.syncAppConfig();
     this.loadPopular();
     this.loadFaq();
   },
 
+  onShow() {
+    // 后台改站点信息/栏目后，回到首页时刷新（60s 内节流）
+    this.syncAppConfig();
+  },
+
   onPullDownRefresh() {
-    Promise.all([this.loadPopular(), this.loadFaq()]).then(() => {
+    Promise.all([this.syncAppConfig(true), this.loadPopular(), this.loadFaq()]).then(() => {
       uni.stopPullDownRefresh();
     });
   },
@@ -268,6 +275,15 @@ export default {
   },
 
   methods: {
+    syncAppConfig(force) {
+      return appConfig.loadConfig({ force: !!force }).then((ac) => {
+        this.lines = ac.lines;
+        this.stats = ac.stats;
+        this.site = ac.site;
+        return ac;
+      });
+    },
+
     loadPopular() {
       this.popularLoading = true;
       this.popularError = '';

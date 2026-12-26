@@ -1,8 +1,11 @@
 <script>
 import store from './common/store.js';
+import appConfig from './common/appConfig.js';
 
 export default {
   onLaunch() {
+    // 启动即拉取后台站点信息/栏目/数据条，失败自动回退 config.js
+    appConfig.loadConfig();
     // 匿名设备号：仅用于行为埋点去重（API-14，P1 开放）
     let deviceId = uni.getStorageSync('zy_device_id');
     if (!deviceId) {

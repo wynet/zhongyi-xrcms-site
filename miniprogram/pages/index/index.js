@@ -1,9 +1,10 @@
-const cfg = require('../../config/index');
 const api = require('../../utils/api');
+const appConfig = require('../../utils/appConfig');
 const fmt = require('../../utils/format');
 const nav = require('../../utils/nav');
 const req = require('../../utils/request');
 const track = require('../../utils/track').track;
+const initialConfig = appConfig.getConfig();
 
 Page({
   data: {
@@ -32,9 +33,9 @@ Page({
     ],
     heroIndex: 0,
     tags: ['除蜡水', '除油粉', '代铬添加剂', '枪色添加剂', '银保护剂'],
-    lines: cfg.lines,
-    stats: cfg.stats,
-    site: cfg.site,
+    lines: initialConfig.lines,
+    stats: initialConfig.stats,
+    site: initialConfig.site,
     keyword: '',
     popular: [],
     popularLoading: true,
@@ -46,16 +47,19 @@ Page({
   },
 
   onLoad: function () {
+    this.syncAppConfig();
     this.loadPopular();
     this.loadFaq();
   },
 
   onShow: function () {
     this.syncTab(0);
+    // 后台改站点信息/栏目后，回到首页时刷新（60s 内节流）
+    this.syncAppConfig();
   },
 
   onPullDownRefresh: function () {
-    Promise.all([this.loadPopular(), this.loadFaq()]).then(function () {
+    Promise.all([this.syncAppConfig(true), this.loadPopular(), this.loadFaq()]).then(function () {
       wx.stopPullDownRefresh();
     });
   },
@@ -71,6 +75,18 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: index });
     }
+  },
+
+  syncAppConfig: function (force) {
+    const self = this;
+    return appConfig.loadConfig({ force: !!force }).then(function (ac) {
+      self.setData({
+        lines: ac.lines,
+        stats: ac.stats,
+        site: ac.site
+      });
+      return ac;
+    });
   },
 
   loadPopular: function () {
