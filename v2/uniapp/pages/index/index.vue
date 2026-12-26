@@ -1,51 +1,67 @@
 <template>
   <view class="page has-tabbar">
-    <!-- ① 顶部整体块：导航 + 标题 + 满宽大图，同一块蓝青磁贴 -->
-    <view class="head-block">
+    <!-- ① 顶部：厂区实拍 + 蓝调叠色 + 悬浮样品卡轮播 -->
+    <view class="hero">
+      <image class="hero-photo" src="/static/img/hero-line.jpg" mode="aspectFill" />
+      <view class="hero-veil"></view>
+      <view class="hero-grid"></view>
+
       <zy-nav title="中亿泰昌" theme="clear" />
 
-      <view class="hero">
-        <text class="hero-kicker mono">SAMPLE FIRST · 寄样验证</text>
+      <view class="hero-copy">
+        <text class="hero-kicker mono">SINCE 2013 · SHENZHEN</text>
         <view class="hero-h1">
           <text class="hero-h1-a">特调定制</text>
           <text class="hero-h1-b">极速出样</text>
         </view>
-        <text class="hero-p">Brady 博士主持研发 · 2013 创立于深圳 · 三大系列 300+ 型号常备现货</text>
-
-        <swiper
-          class="hero-swiper"
-          :autoplay="true"
-          :interval="5200"
-          :duration="600"
-          :circular="true"
-          @change="onHeroChange"
-        >
-          <swiper-item v-for="item in heroSlides" :key="item.key">
-            <view class="hero-slide">
-              <view class="hero-fig">
-                <image class="hero-img" :src="item.img" mode="aspectFit" />
-                <view class="hero-scrim"></view>
-                <view class="hero-corner"></view>
-                <view class="hero-cap">
-                  <text class="hero-cap-k mono">{{ item.kicker }}</text>
-                  <text class="hero-cap-t">{{ item.title }}</text>
-                </view>
-              </view>
-            </view>
-          </swiper-item>
-        </swiper>
-
-        <view class="hero-dots">
-          <view class="hero-dots-bar">
-            <view
-              v-for="(item, index) in heroSlides"
-              :key="item.key"
-              class="dot"
-              :class="{ on: heroIndex === index }"
-            ></view>
+        <text class="hero-p">美国 Brady 化学博士主持研发 · 三大系列 300+ 涂镀添加剂一站供应</text>
+        <view class="hero-chips">
+          <view class="hero-chip">
+            <text class="hero-chip-n mono">300+</text>
+            <text class="hero-chip-l">型号常备</text>
           </view>
-          <text class="hero-idx mono">0{{ heroIndex + 1 }} / 03</text>
+          <view class="hero-chip">
+            <text class="hero-chip-n mono">48h</text>
+            <text class="hero-chip-l">寄样发出</text>
+          </view>
+          <view class="hero-chip">
+            <text class="hero-chip-n mono">1对1</text>
+            <text class="hero-chip-l">工程师调校</text>
+          </view>
         </view>
+      </view>
+    </view>
+
+    <!-- 悬浮样品卡（轮播），压在实拍图下沿 -->
+    <view class="wrap sample-wrap">
+      <swiper
+        class="sample-swiper"
+        :autoplay="true"
+        :interval="5200"
+        :duration="600"
+        :circular="true"
+        @change="onHeroChange"
+      >
+        <swiper-item v-for="item in heroSlides" :key="item.key">
+          <view class="sample-card">
+            <view class="sample-fig">
+              <image class="sample-img" :src="item.img" mode="aspectFit" />
+            </view>
+            <view class="sample-body">
+              <text class="sample-k mono">{{ item.kicker }}</text>
+              <text class="sample-t">{{ item.title }}</text>
+              <text class="sample-d">{{ item.desc }}</text>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+      <view class="sample-dots">
+        <view
+          v-for="(item, index) in heroSlides"
+          :key="item.key"
+          class="dot"
+          :class="{ on: heroIndex === index }"
+        ></view>
       </view>
     </view>
 
@@ -238,19 +254,22 @@ export default {
           key: 's1',
           img: '/static/img/p03.jpg',
           kicker: '01 / SURFACE',
-          title: '除蜡水 · 除油粉'
+          title: '除蜡水 · 除油粉',
+          desc: '金属基材前处理，镀层更贴合'
         },
         {
           key: 's2',
           img: '/static/img/p05.jpg',
           kicker: '02 / ADDITIVE',
-          title: '代铬 · 枪色添加剂'
+          title: '代铬 · 枪色添加剂',
+          desc: '300+ 型号现货，参数可比对'
         },
         {
           key: 's3',
           img: '/static/img/p11.jpg',
           kicker: '03 / PROTECT',
-          title: '银保护剂 · 钝化封闭'
+          title: '银保护剂 · 钝化封闭',
+          desc: '后防护耐蚀，延展亮光表现'
         }
       ],
       heroIndex: 0,
@@ -443,185 +462,227 @@ export default {
 </script>
 
 <style>
-/* ---------- 顶部整体块（A+B 组合）：蓝青磁贴 + 满宽大图 ----------
-   磁贴用高饱和蓝青渐变（接近原顶部色），两处 radial-gradient 做光斑，
-   不用 blur，避免小程序端 GPU 高频渲染 */
-.head-block {
-  position: relative;
-  padding-bottom: 28rpx;
-  background:
-    radial-gradient(420px 260px at 84% -4%, rgba(255, 255, 255, 0.22), transparent 62%),
-    radial-gradient(360px 240px at -6% 30%, rgba(9, 74, 190, 0.28), transparent 60%),
-    linear-gradient(135deg, #2f6fe8 0%, #2f8ae0 46%, #0fa8cc 100%);
-}
-
+/* ---------- 顶部：厂区实拍 + 蓝调叠色 + 金色强调 ----------
+   实拍图提供真实感（产线、车间），蓝调叠色统一品牌，金色做第二强调色 */
 .hero {
-  padding: 20rpx 32rpx 0;
-}
-
-.hero-kicker {
-  display: inline-block;
-  font-size: 20rpx;
-  font-weight: 600;
-  letter-spacing: 2rpx;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.16);
-  border: 2rpx solid rgba(255, 255, 255, 0.28);
-  border-radius: 24rpx;
-  padding: 6rpx 18rpx;
-}
-
-.hero-h1 {
-  margin-top: 18rpx;
-  font-size: 42rpx;
-  font-weight: 800;
-  line-height: 1.34;
-  color: #ffffff;
-  letter-spacing: 1rpx;
-}
-
-.hero-h1-a {
-  margin-right: 14rpx;
-}
-
-.hero-h1-b {
-  display: inline-block;
-  color: #ffffff;
   position: relative;
+  height: 560rpx;
+  overflow: hidden;
+  background: #0d2036;
 }
 
-/* 渐变文字在部分低端机 WebView 上可能不生效，用铜色短线做品牌强调更稳 */
-.hero-h1-b::after {
-  content: '';
+.hero-photo {
   position: absolute;
   left: 0;
-  bottom: -10rpx;
-  width: 92rpx;
-  height: 6rpx;
-  border-radius: 3rpx;
-  background: #e0b070;
-}
-
-.hero-p {
-  display: block;
-  margin-top: 14rpx;
-  font-size: 23rpx;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.86);
-}
-
-.hero-swiper {
-  margin-top: 26rpx;
-  height: 360rpx;
-}
-
-.hero-slide {
-  height: 360rpx;
-}
-
-/* 满宽出血的大图卡片 */
-.hero-fig {
-  position: relative;
-  height: 360rpx;
-  border-radius: 24rpx;
-  overflow: hidden;
-  background: #ffffff;
-  box-shadow: 0 18rpx 40rpx -22rpx rgba(9, 38, 96, 0.7);
-}
-
-.hero-img {
+  top: 0;
   width: 100%;
   height: 100%;
 }
 
-/* 底部渐变蒙版，标题压在图上 */
-.hero-scrim {
+/* 蓝调叠色：上深下浅，保证白色标题可读 */
+.hero-veil {
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: 0;
-  height: 150rpx;
-  background: linear-gradient(180deg, rgba(12, 34, 74, 0), rgba(12, 34, 74, 0.78));
-}
-
-/* 右上斜切铜角 */
-.hero-corner {
-  position: absolute;
   top: 0;
   right: 0;
-  width: 0;
-  height: 0;
-  border-top: 64rpx solid #d19a4f;
-  border-left: 64rpx solid transparent;
+  bottom: 0;
+  background:
+    radial-gradient(460px 300px at 82% 6%, rgba(15, 168, 204, 0.4), transparent 64%),
+    linear-gradient(178deg, rgba(9, 26, 51, 0.94) 0%, rgba(11, 44, 92, 0.86) 42%, rgba(16, 86, 140, 0.74) 72%, rgba(9, 30, 58, 0.9) 100%);
 }
 
-.hero-cap {
+/* 细网格纹理，呼应「工艺配方台」的工程感 */
+.hero-grid {
   position: absolute;
-  left: 24rpx;
-  right: 24rpx;
-  bottom: 18rpx;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 2rpx, transparent 2rpx),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 2rpx, transparent 2rpx);
+  background-size: 72rpx 72rpx;
 }
 
-.hero-cap-k {
-  display: block;
+.hero-copy {
+  position: relative;
+  z-index: 3;
+  padding: 26rpx 32rpx 0;
+}
+
+.hero-kicker {
+  display: inline-block;
   font-size: 19rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+  color: #e8c489;
+  border-bottom: 2rpx solid rgba(232, 196, 137, 0.5);
+  padding-bottom: 6rpx;
+}
+
+.hero-h1 {
+  margin-top: 20rpx;
+  font-size: 52rpx;
+  font-weight: 800;
+  line-height: 1.24;
+  color: #ffffff;
+  letter-spacing: 2rpx;
+  text-shadow: 0 6rpx 24rpx rgba(4, 18, 38, 0.5);
+}
+
+.hero-h1-a {
+  display: block;
+}
+
+.hero-h1-b {
+  display: block;
+  color: #f2d49a;
+}
+
+.hero-p {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 23rpx;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 560rpx;
+}
+
+.hero-chips {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 26rpx;
+}
+
+.hero-chip {
+  flex: 1;
+  min-width: 0;
+  padding: 14rpx 16rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2rpx solid rgba(255, 255, 255, 0.22);
+}
+
+.hero-chip-n {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.hero-chip-l {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 19rpx;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.4;
+}
+
+/* ---------- 悬浮样品卡（压在实拍图下沿） ---------- */
+.sample-wrap {
+  position: relative;
+  z-index: 4;
+  margin-top: -96rpx;
+}
+
+.sample-swiper {
+  height: 250rpx;
+}
+
+.sample-card {
+  display: flex;
+  align-items: center;
+  height: 226rpx;
+  padding: 20rpx;
+  background: #ffffff;
+  border: 2rpx solid #e3ebf6;
+  border-radius: 24rpx;
+  box-shadow: 0 20rpx 44rpx -26rpx rgba(9, 38, 96, 0.6);
+  box-sizing: border-box;
+}
+
+.sample-fig {
+  width: 176rpx;
+  height: 186rpx;
+  flex-shrink: 0;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: linear-gradient(160deg, #f3f7fd, #e7effa);
+  border: 2rpx solid #eaf0f9;
+}
+
+.sample-img {
+  width: 100%;
+  height: 100%;
+}
+
+.sample-body {
+  flex: 1;
+  min-width: 0;
+  padding-left: 20rpx;
+}
+
+.sample-k {
+  display: block;
+  font-size: 18rpx;
   font-weight: 700;
   letter-spacing: 2rpx;
-  color: #ffe0b0;
+  color: #b3732c;
 }
 
-.hero-cap-t {
+.sample-t {
   display: block;
   margin-top: 6rpx;
   font-size: 28rpx;
   font-weight: 700;
-  color: #ffffff;
-  line-height: 1.4;
+  color: var(--ink);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.hero-dots {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 20rpx;
+.sample-d {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  color: var(--muted);
+  line-height: 1.55;
 }
 
-.hero-dots-bar {
+.sample-dots {
   display: flex;
+  justify-content: center;
   align-items: center;
+  margin-top: 18rpx;
 }
 
 .dot {
   width: 14rpx;
   height: 8rpx;
   border-radius: 4rpx;
-  background: rgba(255, 255, 255, 0.38);
-  margin-right: 8rpx;
+  background: #c6d7ee;
+  margin: 0 7rpx;
   transition: width 0.25s ease, background 0.25s ease;
 }
 
 .dot.on {
-  width: 44rpx;
-  background: #ffffff;
-}
-
-.hero-idx {
-  font-size: 20rpx;
-  letter-spacing: 1rpx;
-  color: rgba(255, 255, 255, 0.72);
+  width: 40rpx;
+  background: linear-gradient(120deg, #2f6fe8, #c9873a);
 }
 
 /* ---------- 搜索 / 标签 / 任务入口 ---------- */
 .hero-search {
   position: relative;
   z-index: 2;
-  padding-top: 40rpx;
+  padding-top: 30rpx;
 }
 
-/* 搜索条上移压住磁贴底边，形成层次 */
+/* 搜索条上移压住样品卡下方，形成层次 */
 .hero-search .search {
-  margin-top: -40rpx;
-  box-shadow: 0 16rpx 34rpx -20rpx rgba(19, 54, 122, 0.55);
+  margin-top: -6rpx;
+  box-shadow: 0 16rpx 34rpx -22rpx rgba(19, 54, 122, 0.45);
   border-color: #e2ebf8;
 }
 
@@ -722,8 +783,9 @@ export default {
   line-height: 34rpx;
   padding: 0 10rpx;
   border-radius: 8rpx;
-  background: rgba(20, 41, 75, 0.82);
-  color: #ffffff;
+  background: rgba(17, 41, 75, 0.86);
+  border: 2rpx solid rgba(232, 196, 137, 0.7);
+  color: #e8c489;
   font-size: 18rpx;
   letter-spacing: 1rpx;
 }
@@ -1016,21 +1078,23 @@ export default {
   border: 0;
 }
 
-/* ---------- CTA（对齐 H5：明亮蓝青渐变 + 白色主按钮 + 描边次按钮） ---------- */
+/* ---------- CTA：深蓝底 + 金色分隔 + 白/金双按钮 ---------- */
 .cta {
-  padding: 38rpx 32rpx 34rpx;
+  position: relative;
+  padding: 40rpx 32rpx 34rpx;
   border-radius: 26rpx;
-  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+  background:
+    radial-gradient(420px 260px at 84% -10%, rgba(232, 196, 137, 0.22), transparent 62%),
+    linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%);
   color: #ffffff;
   overflow: hidden;
-  box-shadow: 0 16rpx 36rpx -20rpx rgba(47, 111, 232, 0.55);
 }
 
 .cta-en {
   display: block;
   font-size: 19rpx;
   letter-spacing: 3rpx;
-  color: rgba(255, 255, 255, 0.78);
+  color: #e8c489;
 }
 
 .cta-title {
@@ -1045,20 +1109,23 @@ export default {
   display: block;
   margin-top: 10rpx;
   font-size: 23rpx;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.78);
   line-height: 1.7;
 }
 
+/* 金色分隔线 */
 .cta-btns {
   display: flex;
   gap: 20rpx;
-  margin-top: 28rpx;
+  margin-top: 26rpx;
+  padding-top: 26rpx;
+  border-top: 2rpx solid rgba(232, 196, 137, 0.34);
 }
 
 .cta-btn-a {
   flex: 1;
   background: #ffffff;
-  color: #2f6fe8;
+  color: #143a72;
   border-color: #ffffff;
   height: 84rpx;
   border-radius: 20rpx;
@@ -1067,12 +1134,12 @@ export default {
 
 .cta-btn-b {
   flex: 1;
-  background: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(120deg, #c9873a, #e0ab63);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.8);
+  border-color: #e0ab63;
   height: 84rpx;
   border-radius: 20rpx;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ---------- 页脚 ---------- */
