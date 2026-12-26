@@ -7,6 +7,7 @@
  *   GET  action=product/list|product/detail|faq/list|download/list|order/status|order/list|member/profile
  *        |export/knowledge|member/insight（P2 管理端）|form/list|form/status|site/config|category/list|address/list
  *   POST action=form/submit|user/login|user/phone|order/create|track/event|member/segment（P2 管理端）|form/pay
+ *   form/submit 的 productModel 支持多选数组 ["A","B"] 或旧版单选字符串，服务端逗号拼接存储
  *        |address/save|address/set-default|address/delete
  *
  * 鉴权：
@@ -571,7 +572,7 @@ class Api extends \Phpcmf\Common {
             'type' => (string)($body['formType'] ?? ''),
             'name' => (string)($body['name'] ?? ''),
             'phone' => (string)($body['phone'] ?? ''),
-            'product_model' => (string)($body['productModel'] ?? ''),
+            'product_model' => $body['productModel'] ?? '',
             'source_page' => (string)($body['sourcePage'] ?? ''),
             'note' => (string)($body['remark'] ?? ''),
             'ship_address' => (string)($body['shipAddress'] ?? ''),

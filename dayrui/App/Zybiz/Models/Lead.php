@@ -52,7 +52,23 @@ class Lead extends \Phpcmf\Model {
         $type = ($in['type'] ?? '') === 'sample' ? 'sample' : 'quote';
         $name = dr_safe_replace(trim((string)($in['name'] ?? '')));
         $phone = dr_safe_replace(trim((string)($in['phone'] ?? '')));
-        $model = dr_safe_replace(trim((string)($in['product_model'] ?? '')));
+
+        // 需求产品：兼容多选数组（productModel: ["A","B"]）与旧版单选字符串，逗号拼接存储
+        $modelIn = $in['product_model'] ?? '';
+        if (is_array($modelIn)) {
+            $parts = [];
+            foreach ($modelIn as $m) {
+                // 逗号是拼接分隔符，项内逗号统一替换为空格
+                $m = str_replace([',', '，', "\r", "\n", "\0"], ' ', dr_safe_replace(trim((string)$m)));
+                if ($m !== '') {
+                    $parts[] = $m;
+                }
+            }
+            $model = implode(',', array_unique($parts));
+        } else {
+            $model = str_replace(["\r", "\n", "\0"], ' ', dr_safe_replace(trim((string)$modelIn)));
+        }
+
         $source = dr_safe_replace(trim((string)($in['source_page'] ?? '')));
         $note = dr_safe_replace(trim((string)($in['note'] ?? '')));
 
@@ -61,12 +77,11 @@ class Lead extends \Phpcmf\Model {
         }
         // V-12：姓名/需求产品服务端限长并剔除换行（防超长写入异常与邮件头注入）
         $name = str_replace(["\r", "\n", "\0"], '', $name);
-        $model = str_replace(["\r", "\n", "\0"], ' ', $model);
         if ($name === '') {
             return [0, '请填写联系人姓名', []];
         }
         $name = mb_substr($name, 0, 20);
-        $model = mb_substr($model, 0, 60);
+        $model = mb_substr($model, 0, 120);
 
         // 收货地址（寄样寄送用，寄样必填 / 报价无此字段）：限长 255，剔除换行
         $shipAddress = str_replace(["\r", "\n", "\0"], ' ', dr_safe_replace(trim((string)($in['ship_address'] ?? ''))));
@@ -80,10 +95,12 @@ class Lead extends \Phpcmf\Model {
 
         $now = SYS_TIME;
 
-        // 防刷（公网表单）：同 IP 每小时最多 5 条；同手机号 10 分钟内视为重复提交
+        // 防刷（公网表单）：同 IP 每小时最多 5 条；同手机号去重——游客 10 分钟，
+        // 登录态用户（小程序手机号授权，刷子成本高）缩到 60 秒仅防手抖双击
         // IS_DEV 下跳过，方便本地 mock 测试；上线 IS_DEV=0 自动生效
         // V-06：只用 REMOTE_ADDR（不可伪造头）。若上线部署在可信反代后面，
         // 需在 nginx 配置 realip 模块把真实 IP 写回 REMOTE_ADDR，而不是在代码里信任 XFF
+        $dupeWindow = ((int)($in['uid'] ?? 0) > 0) ? 60 : 600;
         if (!IS_DEV) {
             $ip = $_SERVER['REMOTE_ADDR'] ?? '';
             if ($ip === '') {
@@ -93,7 +110,7 @@ class Lead extends \Phpcmf\Model {
                 return [0, '提交过于频繁，请一小时后再试', []];
             }
             $lastPhone = $this->db->table('zy_lead')->where('phone', $phone)->orderBy('inputtime', 'desc')->limit(1)->get()->getRowArray();
-            if ($lastPhone && (int)$lastPhone['inputtime'] > $now - 600) {
+            if ($lastPhone && (int)$lastPhone['inputtime'] > $now - $dupeWindow) {
                 // B-04：刚提交的是「寄样待付邮费」线索 → 不拦截，重拉收银台（否则线索卡死且无法重试）
                 if ((int)$lastPhone['pay_status'] === self::PAY_WAIT && (float)$lastPhone['fee_amount'] > 0) {
                     return $this->_resume_fee_payment($lastPhone, (int)($in['uid'] ?? 0));
