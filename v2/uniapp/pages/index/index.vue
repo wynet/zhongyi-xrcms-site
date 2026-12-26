@@ -662,17 +662,23 @@ export default {
   line-height: 1.4;
 }
 
-/* ---------- 热门样品横滑（恢复老版大图卡） ---------- */
+/* ---------- 热门样品横滑（恢复老版大图卡） ----------
+   scroll-view 横向滚动在微信小程序里必须靠 white-space:nowrap + 子项 inline-block，
+   flex 在 scroll-view 上不生效（会竖排成一列） */
 .swipe {
-  display: flex;
+  display: block;
+  width: auto;
   white-space: nowrap;
   margin: 0 -32rpx;
-  padding: 0 32rpx;
+  padding: 0 32rpx 8rpx;
+  box-sizing: border-box;
 }
 
 .p-card {
+  display: inline-block;
+  vertical-align: top;
+  white-space: normal;
   width: 300rpx;
-  flex-shrink: 0;
   margin-right: 20rpx;
   background: #ffffff;
   border: 2rpx solid var(--line);
@@ -741,7 +747,7 @@ export default {
 .p-price {
   font-size: 25rpx;
   font-weight: 700;
-  color: var(--amber);
+  color: var(--blue);
 }
 
 .p-price-dim {
