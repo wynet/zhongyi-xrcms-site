@@ -7,7 +7,7 @@
 export default {
   version: '0.1.0',
 
-  apiBase: 'http://xrcms.cn',
+  apiBase: 'https://zyitc.81100.cn',
   // ThinkCMF 会把手机 UA 的 /index.php 301 到 /mobile/index.php，POST 跟随 301 会被降级成 GET；
   // 手机端直接走 /mobile/index.php，PC 端微信（windows/mac/linux）走 /index.php，由 request.js 选择
   apiPath: '/mobile/index.php?s=zybiz&c=api&m=dispatch&action=',

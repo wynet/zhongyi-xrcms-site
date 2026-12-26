@@ -1036,8 +1036,21 @@ class Api extends \Phpcmf\Common {
             $this->_out(50003, '会员档案写入失败');
         }
 
-        // mp_user ↔ member 绑定（幂等）
+        // 手机号已验证但无对应 ThinkCMF 会员账号时（新手机号首次授权常见）：按官方会员模型创建并回填档案
         $memberId = (int)$ext['member_id'];
+        if ($memberId <= 0) {
+            $memberId = $this->_ensure_member_by_phone($phone, (string)$ext['name']);
+            if ($memberId <= 0) {
+                $this->_out(50003, '会员账号创建失败，请稍后重试');
+            }
+            $this->_db()->table('zy_member_ext')->where('id', (int)$ext['id'])->update([
+                'member_id' => $memberId,
+                'updatetime' => SYS_TIME,
+            ]);
+            $ext['member_id'] = $memberId;
+        }
+
+        // mp_user ↔ member 绑定（幂等）
         if ((int)$this->mpUser['member_id'] !== $memberId) {
             $this->_db()->table('zy_mp_user')->where('id', (int)$this->mpUser['id'])->update([
                 'member_id' => $memberId,
@@ -1055,6 +1068,12 @@ class Api extends \Phpcmf\Common {
                 ->update(['uid' => $memberId, 'updatetime' => SYS_TIME]);
             $merged = $this->_db()->query('SELECT ROW_COUNT()')->getRowArray();
             $merged = (int)($merged['ROW_COUNT()'] ?? 0);
+
+            // 同步归并历史寄样/报价记录：uid=0 且联系手机号一致
+            $this->_db()->table('zy_lead')
+                ->where('phone', $phone)
+                ->where('uid', 0)
+                ->update(['uid' => $memberId, 'updatetime' => SYS_TIME]);
         }
 
         $this->_out(0, 'ok', [
@@ -1062,6 +1081,46 @@ class Api extends \Phpcmf\Common {
             'phoneMasked' => preg_replace('/^(1[3-9]\d)\d{4}(\d{4})$/', '$1****$2', $phone),
             'mergedOrders' => max(0, $merged),
         ]);
+    }
+
+    /**
+     * 微信手机号授权（已验证手机号）但尚无 ThinkCMF 会员账号时，调用官方会员模型注册一个
+     * 返回 member.uid；已存在则直接复用，失败返回 0
+     */
+    private function _ensure_member_by_phone($phone, $name = '') {
+
+        $phone = dr_safe_replace((string)$phone);
+        if ($phone === '') {
+            return 0;
+        }
+        $exist = $this->_db()->table('member')->select('id')->where('phone', $phone)->get()->getRow('id');
+        if ($exist) {
+            return (int)$exist;
+        }
+
+        // 随机强密码（该账号仅由微信授权使用，不开放密码登录）
+        $password = 'Zy'.bin2hex(random_bytes(6)).'!9';
+        $displayName = trim((string)$name);
+        if ($displayName === '') {
+            $displayName = '用户'.substr($phone, -4);
+        }
+        $rt = \Phpcmf\Service::M('member')->register(0, [
+            'username' => '',
+            'phone' => $phone,
+            'email' => '',
+            'name' => dr_safe_replace($displayName),
+            'password' => dr_safe_password($password),
+        ]);
+        if (!empty($rt['code'])) {
+            return (int)$rt['code'];
+        }
+        // 并发下可能已由其他请求创建，回查一次
+        $exist = $this->_db()->table('member')->select('id')->where('phone', $phone)->get()->getRow('id');
+        if ($exist) {
+            return (int)$exist;
+        }
+        log_message('error', 'Zybiz 微信手机号授权创建会员失败 phone='.$phone.' msg='.(string)($rt['msg'] ?? ''));
+        return 0;
     }
 
     /** API-06 下单 + JSAPI 支付参数：payable 校验→幂等建单→官方流水→wx.requestPayment 入参 */

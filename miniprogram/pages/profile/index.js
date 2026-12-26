@@ -129,9 +129,15 @@ Page({
     api
       .userPhone({ phoneCode: code })
       .then(
-        function () {
-          wx.showToast({ title: '手机号已授权', icon: 'success' });
+        function (body) {
+          const d = (body && body.data) || {};
           self.setData({ binding: false });
+          if (!Number(d.memberId)) {
+            // 后端未返回有效会员 ID 时不能提示成功，否则页面会停在未建档态且用户不知原因
+            wx.showToast({ title: '会员绑定异常，请稍后重试或联系客服', icon: 'none' });
+            return;
+          }
+          wx.showToast({ title: '手机号已授权', icon: 'success' });
           self.load(null);
         },
         function (err) {
