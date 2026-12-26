@@ -113,22 +113,28 @@
         <view class="state-desc">{{ popularError }}</view>
         <view class="state-btn" @tap="retryPopular">重新加载</view>
       </view>
-      <view v-else class="pop-grid">
+      <scroll-view v-else class="swipe" :scroll-x="true">
         <view
           v-for="item in popular"
           :key="item.id"
-          class="pop-card"
+          class="p-card"
           hover-class="pressed"
           @tap="goDetail(item.id)"
         >
-          <image class="pop-img" :src="item.cover" mode="aspectFill" :lazy-load="true" />
-          <view class="pop-body">
-            <text v-if="item.code" class="pop-code mono">{{ item.code }}</text>
-            <text class="pop-name">{{ item.title }}</text>
-            <text :class="['pop-sub', item.payable ? '' : 'pop-sub-dim', 'mono']">{{ item.payable ? item.priceText + ' 起' : '仅询价 · 可寄样' }}</text>
+          <view class="p-fig">
+            <image class="p-img" :src="item.cover" mode="aspectFill" :lazy-load="true" />
+            <text :class="['flag', item.payable ? 'flag-pay' : 'flag-inq', 'p-flag']">{{ item.payable ? '可直购' : '仅询价' }}</text>
+          </view>
+          <view class="p-body">
+            <text v-if="item.code" class="p-code mono">{{ item.code }}</text>
+            <text class="p-name">{{ item.title }}</text>
+            <view class="p-foot">
+              <text :class="['p-price', 'mono', item.payable ? '' : 'p-price-dim']">{{ item.payable ? item.priceText + ' 起' : '热线询价' }}</text>
+              <view class="p-act" @tap.stop="goPopularAct(item)">{{ item.payable ? '购买' : '寄样' }}</view>
+            </view>
           </view>
         </view>
-      </view>
+      </scroll-view>
     </view>
 
     <!-- ④ 数据条 -->
@@ -301,7 +307,7 @@ export default {
       this.popularLoading = true;
       this.popularError = '';
       return api
-        .productList({ page: 1, pageSize: 4, sort: 'inputtime', ord: 'desc' })
+        .productList({ page: 1, pageSize: 5, sort: 'inputtime', ord: 'desc' })
         .then((body) => {
           const list = (body.data && body.data.list) || [];
           this.popular = list.map((item, i) => fmt.mapProduct(item, i));
@@ -389,6 +395,14 @@ export default {
 
     goDetail(id) {
       nav.toDetail(id);
+    },
+
+    goPopularAct(item) {
+      if (item.payable) {
+        nav.toDetail(item.id);
+      } else {
+        nav.toForm('sample', item.rawTitle, 'mp:home-popular');
+      }
     },
 
     toggleFaq(idx) {
@@ -648,76 +662,103 @@ export default {
   line-height: 1.4;
 }
 
-/* ---------- 热门样品 ---------- */
-.pop-grid {
+/* ---------- 热门样品横滑（恢复老版大图卡） ---------- */
+.swipe {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16rpx;
+  white-space: nowrap;
+  margin: 0 -32rpx;
+  padding: 0 32rpx;
 }
 
-.pop-card {
-  width: calc((100% - 16rpx) / 2);
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  padding: 16rpx;
+.p-card {
+  width: 300rpx;
+  flex-shrink: 0;
+  margin-right: 20rpx;
   background: #ffffff;
   border: 2rpx solid var(--line);
-  border-radius: 22rpx;
-  box-sizing: border-box;
+  border-radius: 24rpx;
+  overflow: hidden;
 }
 
-.pop-img {
-  width: 84rpx;
-  height: 96rpx;
-  flex-shrink: 0;
-  border-radius: 12rpx;
-  background: #eef4fc;
-  border: 2rpx solid #e3ecfa;
+.p-card:last-child {
+  margin-right: 0;
 }
 
-.pop-body {
-  flex: 1;
-  min-width: 0;
+.p-fig {
+  position: relative;
+  height: 200rpx;
+  background: #e7eef8;
 }
 
-.pop-code {
+.p-img {
+  width: 100%;
+  height: 100%;
+}
+
+.p-flag {
+  position: absolute;
+  left: 16rpx;
+  top: 16rpx;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.p-body {
+  padding: 18rpx 20rpx 22rpx;
+}
+
+.p-code {
   display: block;
-  font-size: 19rpx;
+  font-size: 22rpx;
   font-weight: 700;
-  color: var(--blue);
-  letter-spacing: 0.5rpx;
-  line-height: 1.4;
+  color: var(--cyan);
+  letter-spacing: 1rpx;
 }
 
-.pop-name {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 24rpx;
-  font-weight: 700;
+.p-name {
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  font-weight: 600;
   color: var(--ink);
-  line-height: 1.35;
+  line-height: 1.4;
+  white-space: normal;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  min-height: 72rpx;
 }
 
-.pop-sub {
-  display: block;
-  margin-top: 6rpx;
-  font-size: 19rpx;
+.p-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 2rpx solid #eef3fa;
+}
+
+.p-price {
+  font-size: 25rpx;
   font-weight: 700;
-  color: var(--blue);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--amber);
 }
 
-.pop-sub-dim {
+.p-price-dim {
   color: var(--dim);
+  font-size: 22rpx;
   font-weight: 500;
+}
+
+.p-act {
+  height: 48rpx;
+  line-height: 48rpx;
+  padding: 0 22rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+  color: #ffffff;
+  font-size: 21rpx;
+  font-weight: 600;
 }
 
 /* ---------- 数据条 ---------- */
