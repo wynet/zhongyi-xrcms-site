@@ -100,7 +100,8 @@ class Admin_lead extends \Phpcmf\Common {
             $rt = \Phpcmf\Service::M('lead', 'zybiz')->follow(
                 $id,
                 (int)($post['follow_status'] ?? 0),
-                (string)($post['follow_note'] ?? '')
+                (string)($post['follow_note'] ?? ''),
+                $post['fee_amount'] ?? null
             );
             $this->_json((int)$rt[0], $rt[1]);
         }
@@ -109,7 +110,10 @@ class Admin_lead extends \Phpcmf\Common {
         if (!$lead) {
             $this->_json(0, '咨询记录不存在');
         }
-        \Phpcmf\Service::V()->assign(['lead' => $lead]);
+        \Phpcmf\Service::V()->assign([
+            'lead' => $lead,
+            'prodCount' => \Phpcmf\Service::M('lead', 'zybiz')->product_count((string)$lead['product_model']),
+        ]);
         \Phpcmf\Service::V()->display('lead_follow.html');
     }
 

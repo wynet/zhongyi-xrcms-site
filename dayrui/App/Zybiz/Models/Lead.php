@@ -119,11 +119,12 @@ class Lead extends \Phpcmf\Model {
             }
         }
 
-        // 寄样需先付邮费（金额取 config/custom.php zy_sample_fee），报价免费
+        // 寄样需先付邮费：单价（config/custom.php zy_sample_fee）× 产品件数（1688 模式），
+        // 后台跟进可改价（改价作废未支付收银台，买家按新金额支付）；报价免费
         $fee = 0.0;
         $payStatus = self::PAY_NONE;
         if ($type === 'sample') {
-            $fee = $this->sample_fee();
+            $fee = round($this->sample_fee() * $this->product_count($model), 2);
             $payStatus = self::PAY_WAIT;
         }
 
@@ -246,7 +247,7 @@ class Lead extends \Phpcmf\Model {
         ]];
     }
 
-    /** 寄样邮费（config/custom.php zy_sample_fee，默认 10 元） */
+    /** 寄样邮费单价（config/custom.php zy_sample_fee，默认 10 元/件），总额=单价×件数，后台可改价 */
     public function sample_fee() {
         static $fee = null;
         if ($fee === null) {
@@ -260,6 +261,18 @@ class Lead extends \Phpcmf\Model {
             }
         }
         return $fee;
+    }
+
+    /**
+     * 需求产品件数（多选逗号拼接后计数），上限 20 件防滥用；
+     * 产品留空视为 1 件（旧版单选兼容）
+     */
+    public function product_count($model) {
+        $model = trim((string)$model);
+        if ($model === '') {
+            return 1;
+        }
+        return min(substr_count($model, ',') + 1, 20);
     }
 
     /**
@@ -430,19 +443,45 @@ class Lead extends \Phpcmf\Model {
     }
 
     /**
-     * 后台跟进流转（FR-FORM-04）：状态 + 备注
+     * 后台跟进流转（FR-FORM-04）：状态 + 备注（+ 待付寄样线索改邮费，1688 模式）
+     * 改价规则：仅「寄样且待付邮费」可改，0=包邮；改价作废未支付收银台（pay_id 置空），
+     * 买家下次提交/重拉时按新金额重新发起支付；已支付线索不可改（钱已收）
      */
-    public function follow($leadId, $status, $note = '') {
+    public function follow($leadId, $status, $note = '', $fee = null) {
         $status = (int)$status;
         if (!isset(self::$followName[$status])) {
             return [0, '无效的跟进状态'];
         }
-        $this->tb()->where('id', (int)$leadId)->update([
+
+        $lead = $this->find_by_id($leadId);
+        if (!$lead) {
+            return [0, '咨询记录不存在'];
+        }
+
+        $upd = [
             'follow_status' => $status,
             'follow_note' => mb_substr(dr_safe_replace((string)$note), 0, 500),
             'updatetime' => SYS_TIME,
-        ]);
-        return [1, '跟进已保存：'.self::$followName[$status]];
+        ];
+
+        $feeMsg = '';
+        if ($fee !== null && trim((string)$fee) !== '') {
+            if ($lead['type'] !== 'sample' || (int)$lead['pay_status'] !== self::PAY_WAIT) {
+                return [0, '仅「寄样待付邮费」的线索可修改邮费'];
+            }
+            $fee = round((float)$fee, 2);
+            if ($fee < 0 || $fee > 9999) {
+                return [0, '邮费金额非法（0-9999，0 为包邮）'];
+            }
+            $upd['fee_amount'] = $fee;
+            if ((int)$lead['pay_id'] > 0 && (float)$lead['fee_amount'] !== $fee) {
+                $upd['pay_id'] = 0; // 作废旧收银台，防止按旧金额支付
+            }
+            $feeMsg = '，邮费改为 ¥'.number_format($fee, 2);
+        }
+
+        $this->tb()->where('id', (int)$leadId)->update($upd);
+        return [1, '跟进已保存：'.self::$followName[$status].$feeMsg];
     }
 
     public function find_by_id($id) {
