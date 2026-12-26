@@ -7,11 +7,11 @@ const request = require('./request').request;
 module.exports = {
   // 站点信息 + 首页数据条（后台「网站信息」维护）
   siteConfig: function () {
-    return request({ action: 'site/config', method: 'GET' });
+    return request({ action: 'site/config', method: 'GET', timeout: 5000 });
   },
   // 产品栏目扁平列表（后台栏目维护）
   categoryList: function (params) {
-    return request({ action: 'category/list', method: 'GET', data: params || {} });
+    return request({ action: 'category/list', method: 'GET', data: params || {}, timeout: 5000 });
   },
   // API-01 产品列表
   productList: function (params) {

@@ -66,8 +66,8 @@
       </view>
     </view>
 
-    <!-- ② 产品三大类 -->
-    <view class="sec">
+    <!-- ② 产品三大类（配置就绪后展示，避免先闪本地兜底文案） -->
+    <view v-if="configReady" class="sec">
       <view class="sec-head">
         <text class="sec-title">产品三大类</text>
         <text class="sec-en">LINES</text>
@@ -131,7 +131,7 @@
     </view>
 
     <!-- ④ 数据条 -->
-    <view class="wrap stats-wrap">
+    <view v-if="configReady" class="wrap stats-wrap">
       <view class="stats">
         <view v-for="item in stats" :key="item.num" class="stat">
           <text class="stat-num mono">{{ item.num }}</text>
@@ -187,8 +187,8 @@
 
     <!-- 页脚（极简：公司/热线/版权，不堆导航链接） -->
     <view class="foot">
-      <text class="foot-line">{{ site.company }}</text>
-      <text class="foot-line">服务热线 <text class="foot-tel mono" @tap="callTel">{{ site.tel }}</text>（{{ site.time }}）</text>
+      <text v-if="configReady" class="foot-line">{{ site.company }}</text>
+      <text v-if="configReady" class="foot-line">服务热线 <text class="foot-tel mono" @tap="callTel">{{ site.tel }}</text>（{{ site.time }}）</text>
       <text class="foot-copy">© 2026 中亿泰昌 · 版权所有</text>
     </view>
 
@@ -209,8 +209,8 @@ import ZyTabbar from '../../components/zy-tabbar.vue';
 export default {
   components: { ZyNav, ZyTabbar },
   data() {
-    const ac = appConfig.getConfig();
     return {
+      configReady: false,
       heroSlides: [
         {
           key: 's1',
@@ -236,9 +236,9 @@ export default {
       ],
       heroIndex: 0,
       tags: ['除蜡水', '除油粉', '代铬添加剂', '枪色添加剂', '银保护剂'],
-      lines: ac.lines,
-      stats: ac.stats,
-      site: ac.site,
+      lines: [],
+      stats: [],
+      site: {},
       keyword: '',
       popular: [],
       popularLoading: true,
@@ -280,6 +280,7 @@ export default {
         this.lines = ac.lines;
         this.stats = ac.stats;
         this.site = ac.site;
+        this.configReady = true;
         return ac;
       });
     },

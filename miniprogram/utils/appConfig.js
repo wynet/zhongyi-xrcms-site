@@ -3,11 +3,10 @@ const api = require('./api');
 
 /**
  * 运行时站点配置（site/config + category/list）
- * - 启动/进页时拉取后台配置，成功后写本地缓存，下次冷启动先用缓存避免闪动
- * - 接口失败、字段为空时逐项回退 config/index.js，弱网或后端未部署新接口时页面照常展示
+ * 远端优先：启动/进页时先拉后台配置，成功后使用后台值；
+ * 连接失败或接口未部署时再回退 config/index.js 本地兜底，页面不报错。
  */
 
-const CACHE_KEY = 'zy_site_cfg_v1';
 const REFRESH_INTERVAL = 60000;
 
 const DEFAULT_SITE = cfg.site || {};
@@ -120,43 +119,16 @@ const state = {
   catNames: Object.assign({}, DEFAULT_CAT_NAMES)
 };
 
-let restored = false;
+let ready = false;
 let lastAttempt = 0;
 let inFlight = null;
 
-function restore() {
-  if (restored) return;
-  restored = true;
-  try {
-    const saved = wx.getStorageSync(CACHE_KEY);
-    if (!saved || typeof saved !== 'object' || !saved.site) return;
-    state.site = normalizeSite(saved.site);
-    state.stats = normalizeStats(saved.stats);
-    if (Array.isArray(saved.lines) && saved.lines.length) state.lines = saved.lines;
-    if (saved.catNames && typeof saved.catNames === 'object') {
-      state.catNames = Object.assign({}, DEFAULT_CAT_NAMES, saved.catNames);
-    }
-  } catch (e) {
-    // 忽略缓存读取异常
-  }
-}
-
-function persist() {
-  try {
-    wx.setStorageSync(CACHE_KEY, {
-      site: state.site,
-      stats: state.stats,
-      lines: state.lines,
-      catNames: state.catNames
-    });
-  } catch (e) {
-    // 忽略缓存写入异常
-  }
-}
-
-/** 同步取当前配置（已合并本地兜底），用于页面初始渲染与事件回调 */
+/**
+ * 取当前生效配置：
+ * - 首次拉取完成前返回兜底（页面应先用 isReady 隐藏配置区块，避免先闪本地文案）
+ * - 拉取成功后返回后台值；连接失败则保留兜底（config/index.js）
+ */
 function getConfig() {
-  restore();
   return {
     site: Object.assign({}, state.site),
     stats: state.stats.slice(),
@@ -165,15 +137,19 @@ function getConfig() {
   };
 }
 
-/** 拉取后台配置；永不 reject，失败时返回当前（兜底）配置 */
+/** 是否已完成过至少一次远端拉取（成功或失败回退都算完成） */
+function isReady() {
+  return ready;
+}
+
+/** 远端拉取后台配置；永不 reject，失败时返回兜底配置 */
 function loadConfig(opts) {
-  restore();
   const force = !!(opts && opts.force);
+  if (inFlight) return inFlight;
   const now = Date.now();
   if (!force && lastAttempt && now - lastAttempt < REFRESH_INTERVAL) {
     return Promise.resolve(getConfig());
   }
-  if (inFlight) return inFlight;
   lastAttempt = now;
 
   inFlight = Promise.all([
@@ -196,21 +172,18 @@ function loadConfig(opts) {
   ]).then(function (res) {
     const siteData = res[0];
     const catData = res[1];
-    let changed = false;
     if (siteData && siteData.site) {
       state.site = normalizeSite(siteData.site);
       state.stats = normalizeStats(siteData.stats);
-      changed = true;
     }
     if (catData && catData.list) {
       const built = buildLines(catData.list);
       if (built) {
         state.lines = built.lines;
         state.catNames = built.catNames;
-        changed = true;
       }
     }
-    if (changed) persist();
+    ready = true;
     inFlight = null;
     return getConfig();
   });
@@ -219,5 +192,6 @@ function loadConfig(opts) {
 
 module.exports = {
   getConfig: getConfig,
-  loadConfig: loadConfig
+  loadConfig: loadConfig,
+  isReady: isReady
 };

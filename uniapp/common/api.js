@@ -5,8 +5,8 @@ import { request } from './request.js';
  * 字段契约见 docs/小程序接口文档-P0-2026-12-24.md
  */
 export default {
-  siteConfig: () => request({ action: 'site/config', method: 'GET' }),
-  categoryList: (params) => request({ action: 'category/list', method: 'GET', data: params || {} }),
+  siteConfig: () => request({ action: 'site/config', method: 'GET', timeout: 5000 }),
+  categoryList: (params) => request({ action: 'category/list', method: 'GET', data: params || {}, timeout: 5000 }),
   productList: (params) => request({ action: 'product/list', method: 'GET', data: params || {} }),
   productDetail: (params) => request({ action: 'product/detail', method: 'GET', data: params || {} }),
   faqList: (params) => request({ action: 'faq/list', method: 'GET', data: params || {} }),

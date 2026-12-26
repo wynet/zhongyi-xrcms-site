@@ -128,7 +128,7 @@ export default {
       labels: [],
       formTotal: -1,
       binding: false,
-      site: appConfig.getConfig().site
+      site: {}
     };
   },
 

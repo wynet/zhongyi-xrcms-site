@@ -21,8 +21,8 @@
       </view>
     </view>
 
-    <!-- 系列 Tab -->
-    <scroll-view class="tabs" :scroll-x="true">
+    <!-- 系列 Tab（配置就绪后展示，远端失败则回退本地分类） -->
+    <scroll-view v-if="configReady" class="tabs" :scroll-x="true">
       <view class="tab" :class="{ on: catid === 0 }" @tap="onTab(0)">全部</view>
       <view
         v-for="item in lines"
@@ -113,7 +113,8 @@ export default {
   components: { ZyNav, ZyTabbar },
   data() {
     return {
-      lines: appConfig.getConfig().lines,
+      configReady: false,
+      lines: [],
       catid: 0,
       kwInput: '',
       kw: '',
@@ -159,6 +160,7 @@ export default {
     applyConfig() {
       const ac = appConfig.getConfig();
       this.lines = ac.lines;
+      this.configReady = true;
       const names = ac.catNames;
       if (this.items.length) {
         this.items = this.items.map((it) =>
@@ -188,7 +190,7 @@ export default {
 
     mapItem(raw, offset) {
       const item = fmt.mapProduct(raw, offset);
-      item.catName = appConfig.getConfig().catNames[raw.catid] || cfg.catNames[raw.catid] || '';
+      item.catName = appConfig.isReady() ? appConfig.getConfig().catNames[raw.catid] || '' : '';
       return item;
     },
 

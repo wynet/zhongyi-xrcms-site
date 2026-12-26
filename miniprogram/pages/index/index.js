@@ -4,10 +4,10 @@ const fmt = require('../../utils/format');
 const nav = require('../../utils/nav');
 const req = require('../../utils/request');
 const track = require('../../utils/track').track;
-const initialConfig = appConfig.getConfig();
 
 Page({
   data: {
+    configReady: false,
     heroSlides: [
       {
         key: 's1',
@@ -33,9 +33,9 @@ Page({
     ],
     heroIndex: 0,
     tags: ['除蜡水', '除油粉', '代铬添加剂', '枪色添加剂', '银保护剂'],
-    lines: initialConfig.lines,
-    stats: initialConfig.stats,
-    site: initialConfig.site,
+    lines: [],
+    stats: [],
+    site: {},
     keyword: '',
     popular: [],
     popularLoading: true,
@@ -83,7 +83,8 @@ Page({
       self.setData({
         lines: ac.lines,
         stats: ac.stats,
-        site: ac.site
+        site: ac.site,
+        configReady: true
       });
       return ac;
     });

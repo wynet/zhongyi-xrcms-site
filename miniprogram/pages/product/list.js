@@ -7,7 +7,8 @@ const req = require('../../utils/request');
 
 Page({
   data: {
-    lines: appConfig.getConfig().lines,
+    configReady: false,
+    lines: [],
     catid: 0,
     kwInput: '',
     kw: '',
@@ -71,7 +72,7 @@ Page({
     const self = this;
     const ac = appConfig.getConfig();
     const names = ac.catNames;
-    const update = { lines: ac.lines };
+    const update = { lines: ac.lines, configReady: true };
     if (self.data.items.length) {
       update.items = self.data.items.map(function (it) {
         return Object.assign({}, it, { catName: names[it.catid] || it.catName || '' });
@@ -107,8 +108,7 @@ Page({
 
   mapItem: function (raw, offset) {
     const item = fmt.mapProduct(raw, offset);
-    const names = appConfig.getConfig().catNames;
-    item.catName = names[raw.catid] || cfg.catNames[raw.catid] || '';
+    item.catName = appConfig.isReady() ? appConfig.getConfig().catNames[raw.catid] || '' : '';
     return item;
   },
 

@@ -15,7 +15,7 @@ Page({
     labels: [],
     formTotal: -1,
     binding: false,
-    site: appConfig.getConfig().site
+    site: {}
   },
 
   onShow: function () {

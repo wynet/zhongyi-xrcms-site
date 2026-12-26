@@ -19,8 +19,8 @@
     </view>
   </view>
 
-  <!-- 系列 Tab -->
-  <scroll-view class="tabs" scroll-x="{{true}}" enable-flex="{{true}}">
+  <!-- 系列 Tab（配置就绪后展示，远端失败则回退本地分类） -->
+  <scroll-view wx:if="{{configReady}}" class="tabs" scroll-x="{{true}}" enable-flex="{{true}}">
     <view class="tab {{catid === 0 ? 'on' : ''}}" data-id="0" bindtap="onTab">全部</view>
     <view
       wx:for="{{lines}}"

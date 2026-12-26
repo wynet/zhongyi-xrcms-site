@@ -66,7 +66,7 @@ function rawRequest(opt) {
       method,
       data: payload,
       header,
-      timeout: 15000,
+      timeout: opt.timeout || 15000,
       dataType: 'json',
       success(res) {
         const body = res.data || {};

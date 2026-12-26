@@ -22,7 +22,7 @@ Page({
     sdsUrl: '',
     recommend: [],
     serviceNote: '特调定制 · 免费寄样',
-    tel: appConfig.getConfig().site.tel
+    tel: ''
   },
 
   onLoad: function (options) {
@@ -57,7 +57,7 @@ Page({
   syncConfig: function () {
     const self = this;
     return appConfig.loadConfig().then(function (ac) {
-      const update = { tel: ac.site.tel || self.data.tel };
+      const update = { tel: ac.site.tel };
       const p = self.data.product;
       if (p && p.catid) {
         const name = ac.catNames[p.catid] || '';
@@ -101,7 +101,7 @@ Page({
           r.id = 'p' + i;
         });
         const content = fmt.normalizeHtml(raw.content || '');
-        const catName = appConfig.getConfig().catNames[raw.catid] || '';
+        const catName = appConfig.isReady() ? appConfig.getConfig().catNames[raw.catid] || '' : '';
         const tags = [];
         if (catName) {
           tags.push(catName);
@@ -212,7 +212,8 @@ Page({
 
   goCat: function () {
     const p = this.data.product;
-    const catid = p && appConfig.getConfig().catNames[p.catid] ? p.catid : 0;
+    const names = appConfig.isReady() ? appConfig.getConfig().catNames : {};
+    const catid = p && names[p.catid] ? p.catid : 0;
     nav.toProductList({ catid: catid });
   },
 
