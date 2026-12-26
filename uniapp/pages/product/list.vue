@@ -22,7 +22,7 @@
     </view>
 
     <!-- 系列 Tab（配置就绪后展示，远端失败则回退本地分类） -->
-    <scroll-view v-if="configReady" class="tabs" :scroll-x="true">
+    <scroll-view v-if="configReady && lines.length" class="tabs" :scroll-x="true">
       <view class="tab" :class="{ on: catid === 0 }" @tap="onTab(0)">全部</view>
       <view
         v-for="item in lines"

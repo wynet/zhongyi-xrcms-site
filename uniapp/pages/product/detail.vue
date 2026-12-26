@@ -35,7 +35,7 @@
           <template v-else>
             <view class="price-inq">
               <text class="price-dim">热线询价</text>
-              <text class="price-tel mono">{{ tel }}</text>
+              <text v-if="tel" class="price-tel mono">{{ tel }}</text>
             </view>
           </template>
           <text class="service">{{ serviceNote }}</text>

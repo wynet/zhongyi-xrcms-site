@@ -34,7 +34,7 @@
         <block wx:else>
           <view class="price-inq">
             <text class="price-dim">热线询价</text>
-            <text class="price-tel mono">{{tel}}</text>
+            <text wx:if="{{tel}}" class="price-tel mono">{{tel}}</text>
           </view>
         </block>
         <text class="service">{{serviceNote}}</text>

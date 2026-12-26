@@ -66,8 +66,8 @@
       </view>
     </view>
 
-    <!-- ② 产品三大类（配置就绪后展示，避免先闪本地兜底文案） -->
-    <view v-if="configReady" class="sec">
+    <!-- ② 产品三大类（配置就绪且有数据才展示，避免接口失败时出现空区块） -->
+    <view v-if="configReady && lines.length" class="sec">
       <view class="sec-head">
         <text class="sec-title">产品三大类</text>
         <text class="sec-en">LINES</text>
@@ -82,12 +82,12 @@
           @tap="goLine(item.id)"
         >
           <view class="line-fig">
-            <image class="line-img" :src="item.img" mode="aspectFill" :lazy-load="true" />
+            <image v-if="item.img" class="line-img" :src="item.img" mode="aspectFill" :lazy-load="true" />
             <text class="line-no mono">LINE 0{{ index + 1 }}</text>
           </view>
           <view class="line-body">
             <text class="line-name">{{ item.name }}</text>
-            <text class="line-sub">{{ item.sub }}</text>
+            <text v-if="item.sub" class="line-sub">{{ item.sub }}</text>
           </view>
         </view>
       </scroll-view>
@@ -131,7 +131,7 @@
     </view>
 
     <!-- ④ 数据条 -->
-    <view v-if="configReady" class="wrap stats-wrap">
+    <view v-if="configReady && stats.length" class="wrap stats-wrap">
       <view class="stats">
         <view v-for="item in stats" :key="item.num" class="stat">
           <text class="stat-num mono">{{ item.num }}</text>
@@ -187,8 +187,8 @@
 
     <!-- 页脚（极简：公司/热线/版权，不堆导航链接） -->
     <view class="foot">
-      <text v-if="configReady" class="foot-line">{{ site.company }}</text>
-      <text v-if="configReady" class="foot-line">服务热线 <text class="foot-tel mono" @tap="callTel">{{ site.tel }}</text>（{{ site.time }}）</text>
+      <text v-if="configReady && site.company" class="foot-line">{{ site.company }}</text>
+      <text v-if="configReady && site.tel" class="foot-line">服务热线 <text class="foot-tel mono" @tap="callTel">{{ site.tel }}</text><text v-if="site.time">（{{ site.time }}）</text></text>
       <text class="foot-copy">© 2026 中亿泰昌 · 版权所有</text>
     </view>
 

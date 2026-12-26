@@ -96,8 +96,8 @@
       </view>
 
       <view class="foot">
-        <text class="foot-line">{{ site.company }}</text>
-        <text class="foot-line">服务热线 <text class="foot-tel mono" @tap="callTel">{{ site.tel }}</text>（{{ site.time }}）</text>
+        <text v-if="site.company" class="foot-line">{{ site.company }}</text>
+        <text v-if="site.tel" class="foot-line">服务热线 <text class="foot-tel mono" @tap="callTel">{{ site.tel }}</text><text v-if="site.time">（{{ site.time }}）</text></text>
       </view>
     </template>
 

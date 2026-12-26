@@ -22,7 +22,7 @@ function toForm(type, model, sourcePage) {
 
 function callTel(tel) {
   uni.makePhoneCall({
-    phoneNumber: tel || appConfig.getConfig().site.tel || cfg.site.tel,
+    phoneNumber: tel || appConfig.getConfig().site.tel || (cfg.site && cfg.site.tel) || '',
     fail() {}
   });
 }
