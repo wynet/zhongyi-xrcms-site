@@ -1,12 +1,12 @@
 <?php namespace Phpcmf\Controllers;
 
 /**
- * 小程序/官网 API 统一入口（P0 八接口 + P1 四接口 + P2 管理端三接口）
+ * 小程序/官网 API 统一入口（P0 八接口 + P1 四接口 + P2 管理端三接口 + 寄样邮费三接口 + 公开只读两接口）
  *
  * 入口：index.php?s=zybiz&c=api&m=dispatch&action=<action>
  *   GET  action=product/list|product/detail|faq/list|download/list|order/status|order/list|member/profile
- *        |export/knowledge|member/insight（P2 管理端）
- *   POST action=form/submit|user/login|user/phone|order/create|track/event|member/segment（P2 管理端）
+ *        |export/knowledge|member/insight（P2 管理端）|form/list|form/status|site/config|category/list
+ *   POST action=form/submit|user/login|user/phone|order/create|track/event|member/segment（P2 管理端）|form/pay
  *
  * 鉴权：
  *   app_token  请求头 X-API-Token（所有接口第一步，失败 40001）
@@ -49,6 +49,9 @@ class Api extends \Phpcmf\Common {
         'export/knowledge' => ['get', 'admin'],   // 产品+FAQ 知识库导出（RAG 灌库）
         'member/insight'   => ['get', 'admin'],   // 会员画像详情 + 行为时间线
         'member/segment'   => ['post', 'admin'],  // 人群圈选查询（预览，不含完整手机号）
+        // ---- 公开只读配置 ----
+        'site/config'      => ['get', 'app'],     // 站点信息 + 首页数据条（后台「网站信息」维护）
+        'category/list'    => ['get', 'app'],     // 产品栏目扁平列表（后台栏目维护）
     ];
 
     /** 当前登录的小程序用户（_auth_user 成功后填充） */
@@ -1611,6 +1614,122 @@ class Api extends \Phpcmf\Common {
                 'pageSize' => $pageSize,
                 'hasMore' => $page * $pageSize < (int)$total,
             ],
+        ]);
+    }
+
+    // ==================== 公开只读配置 ====================
+
+    /**
+     * 公开只读：站点信息与首页数据条（site/config）
+     *
+     * 数据源：dr_site.setting（param 优先，缺失回退 config），后台保存后即时生效；
+     * stats 由后台「网站信息 → 首页数据条(JSON)」维护，落 setting.param.stats。
+     * 仅输出展示字段，不下发任何密钥/密钥类配置。
+     */
+    private function _api_site_config() {
+
+        $row = $this->_db()->table('site')->where('id', (int)SITE_ID)->get()->getRowArray();
+        $setting = $row ? dr_string2array((string)($row['setting'] ?? '')) : [];
+        if (!is_array($setting)) {
+            $setting = [];
+        }
+        $param = isset($setting['param']) && is_array($setting['param']) ? $setting['param'] : [];
+        $config = isset($setting['config']) && is_array($setting['config']) ? $setting['config'] : [];
+        // 框架 Site::config() 会把 dr_site.name/domain 注入 config.SITE_NAME/SITE_DOMAIN，直读表时补齐
+        if (empty($config['SITE_NAME'])) {
+            $config['SITE_NAME'] = (string)($row['name'] ?? '');
+        }
+        if (empty($config['SITE_DOMAIN'])) {
+            $config['SITE_DOMAIN'] = (string)($row['domain'] ?? '');
+        }
+
+        // param 优先，缺失回退 config，再缺失返回空字符串
+        $pick = function (array $keys) use ($param, $config) {
+            foreach ($keys as $key) {
+                foreach ([$param, $config] as $src) {
+                    if (isset($src[$key]) && $src[$key] !== '' && $src[$key] !== null) {
+                        return (string)$src[$key];
+                    }
+                }
+            }
+            return '';
+        };
+
+        $site = [
+            'brand'     => $pick(['SITE_NAME', 'brand']),
+            'company'   => $pick(['company', 'SITE_COMPANY']),
+            'tel'       => $pick(['phone', 'tel']),
+            'time'      => $pick(['worktime', 'time']),
+            'addr'      => $pick(['addr', 'address']),
+            'addrShort' => $pick(['addr_short', 'addrShort']),
+            'email'     => $pick(['email']),
+            'fax'       => $pick(['fax']),
+            'icp'       => $pick(['SITE_ICP']),
+        ];
+
+        // 首页数据条：未配置时返回空数组，不报错、不返回 null
+        $statsRaw = '';
+        foreach ([$param, $config] as $src) {
+            if (isset($src['stats']) && $src['stats'] !== '' && $src['stats'] !== null) {
+                $statsRaw = $src['stats'];
+                break;
+            }
+        }
+        $statsArr = is_array($statsRaw) ? $statsRaw : dr_string2array((string)$statsRaw);
+        $stats = [];
+        if (is_array($statsArr)) {
+            foreach ($statsArr as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $stats[] = [
+                    'num'   => isset($item['num']) ? (string)$item['num'] : '',
+                    'label' => isset($item['label']) ? (string)$item['label'] : '',
+                ];
+            }
+        }
+
+        $this->_out(0, 'ok', [
+            'site'  => $site,
+            'stats' => $stats,
+        ]);
+    }
+
+    /**
+     * 公开只读：产品栏目扁平列表（category/list）
+     *
+     * 数据源：dr_<SITE_ID>_share_category，仅启用且显示的 product 栏目；
+     * mid 白名单限制为 product，防止任意栏目探测；后台增改栏目后即时反映。
+     */
+    private function _api_category_list() {
+
+        $input = \Phpcmf\Service::L('input');
+        $mid = strtolower(trim(dr_safe_replace((string)$input->get('mid'))));
+        $mid = in_array($mid, ['product'], true) ? $mid : 'product';
+
+        $rows = $this->_db()->table(SITE_ID.'_share_category')
+            ->where('mid', $mid)
+            ->where('disabled', 0)
+            ->where('show', 1)
+            ->orderBy('displayorder', 'asc')
+            ->orderBy('id', 'asc')
+            ->get()
+            ->getResultArray();
+
+        $list = [];
+        foreach ($rows as $r) {
+            $thumb = trim((string)($r['thumb'] ?? ''));
+            $list[] = [
+                'id'    => (int)$r['id'],
+                'pid'   => (int)$r['pid'],
+                'name'  => (string)$r['name'],
+                'thumb' => $thumb === '' ? '' : (string)dr_file($thumb, 1),
+                'sort'  => (int)$r['displayorder'],
+            ];
+        }
+
+        $this->_out(0, 'ok', [
+            'list' => $list,
         ]);
     }
 }
