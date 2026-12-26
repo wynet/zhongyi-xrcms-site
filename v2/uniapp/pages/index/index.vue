@@ -160,20 +160,22 @@
         <view class="state-desc">{{ faqError }}</view>
         <view class="state-btn" @tap="retryFaq">重新加载</view>
       </view>
-      <view v-else class="faq-card">
+      <view v-else class="faq-list">
         <view
           v-for="(item, index) in faqs"
           :key="item.id"
-          class="faq-row"
+          class="faq-card"
           :class="{ open: faqOpen === index }"
           @tap="toggleFaq(index)"
         >
-          <text class="faq-qn mono">Q0{{ index + 1 }}</text>
-          <view class="faq-main">
-            <text class="faq-q">{{ item.question }}</text>
-            <text v-if="faqOpen === index" class="faq-a">{{ item.answer }}</text>
+          <view class="faq-row">
+            <text class="faq-qn mono">Q{{ index + 1 }}</text>
+            <view class="faq-main">
+              <text class="faq-q">{{ item.question }}</text>
+              <text v-if="faqOpen === index" class="faq-a">{{ item.answer }}</text>
+            </view>
+            <view class="faq-plus"></view>
           </view>
-          <view class="faq-plus"></view>
         </view>
         <view v-if="!faqs.length" class="empty faq-empty">暂无可展示的问题</view>
       </view>
@@ -767,36 +769,34 @@ export default {
   font-weight: 600;
 }
 
-/* ---------- 数据条 ---------- */
+/* ---------- 数据条（对齐 H5：四张独立小卡） ---------- */
 .stats-wrap {
   margin-top: 40rpx;
 }
 
 .stats {
   display: flex;
-  background: #ffffff;
-  border: 2rpx solid var(--line);
-  border-radius: 24rpx;
-  padding: 28rpx 0;
+  gap: 14rpx;
 }
 
 .stat {
   flex: 1;
+  min-width: 0;
   text-align: center;
-  border-right: 2rpx solid #eef3fa;
-  padding: 0 6rpx;
-}
-
-.stat:last-child {
-  border-right: 0;
+  padding: 24rpx 8rpx 22rpx;
+  background: #ffffff;
+  border: 2rpx solid #e3edf9;
+  border-radius: 22rpx;
+  box-sizing: border-box;
 }
 
 .stat-num {
   display: block;
   font-size: 34rpx;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--ink);
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.5rpx;
 }
 
 .stat-label {
@@ -804,35 +804,45 @@ export default {
   margin-top: 8rpx;
   font-size: 19rpx;
   color: var(--muted);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
-/* ---------- FAQ ---------- */
+/* ---------- FAQ（对齐 H5：每条独立白卡 + 卡间距） ---------- */
+.faq-list {
+  display: block;
+}
+
 .faq-card {
+  margin-bottom: 16rpx;
   background: #ffffff;
-  border: 2rpx solid var(--line);
-  border-radius: 24rpx;
+  border: 2rpx solid #e3edf9;
+  border-radius: 22rpx;
   overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.faq-card:last-child {
+  margin-bottom: 0;
+}
+
+.faq-card.open {
+  border-color: #cfe0f8;
 }
 
 .faq-row {
   display: flex;
   align-items: flex-start;
   padding: 26rpx 24rpx;
-  border-bottom: 2rpx solid #eef3fa;
-}
-
-.faq-row:last-child {
-  border-bottom: 0;
 }
 
 .faq-qn {
   flex-shrink: 0;
-  width: 64rpx;
-  font-size: 22rpx;
+  width: 62rpx;
+  font-size: 23rpx;
   font-weight: 700;
   color: var(--blue);
-  line-height: 1.6;
+  line-height: 1.55;
+  letter-spacing: 0.5rpx;
 }
 
 .faq-main {
@@ -850,10 +860,12 @@ export default {
 
 .faq-a {
   display: block;
-  margin-top: 12rpx;
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 2rpx solid #f0f5fc;
   font-size: 24rpx;
   color: var(--muted);
-  line-height: 1.8;
+  line-height: 1.85;
 }
 
 .faq-plus {
@@ -862,7 +874,7 @@ export default {
   height: 28rpx;
   flex-shrink: 0;
   margin-left: 16rpx;
-  margin-top: 8rpx;
+  margin-top: 10rpx;
 }
 
 .faq-plus::before,
@@ -888,7 +900,7 @@ export default {
   transition: transform 0.2s ease;
 }
 
-.faq-row.open .faq-plus::after {
+.faq-card.open .faq-plus::after {
   transform: scaleY(0);
 }
 
@@ -897,20 +909,21 @@ export default {
   border: 0;
 }
 
-/* ---------- CTA（老版晴空蓝渐变） ---------- */
+/* ---------- CTA（对齐 H5：明亮蓝青渐变 + 白色主按钮 + 描边次按钮） ---------- */
 .cta {
-  padding: 36rpx 32rpx 34rpx;
+  padding: 38rpx 32rpx 34rpx;
   border-radius: 26rpx;
-  background: linear-gradient(135deg, #17335f, #23509a);
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
   color: #ffffff;
   overflow: hidden;
+  box-shadow: 0 16rpx 36rpx -20rpx rgba(47, 111, 232, 0.55);
 }
 
 .cta-en {
   display: block;
   font-size: 19rpx;
   letter-spacing: 3rpx;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .cta-title {
@@ -925,7 +938,7 @@ export default {
   display: block;
   margin-top: 10rpx;
   font-size: 23rpx;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.85);
   line-height: 1.7;
 }
 
@@ -938,17 +951,21 @@ export default {
 .cta-btn-a {
   flex: 1;
   background: #ffffff;
-  color: #1c3f78;
+  color: #2f6fe8;
   border-color: #ffffff;
   height: 84rpx;
+  border-radius: 20rpx;
+  font-weight: 700;
 }
 
 .cta-btn-b {
   flex: 1;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.8);
   height: 84rpx;
+  border-radius: 20rpx;
+  font-weight: 600;
 }
 
 /* ---------- 页脚 ---------- */
