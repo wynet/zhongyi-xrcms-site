@@ -174,6 +174,10 @@ function friendlyError(err) {
     return '内容不存在或已下架';
   }
   if (code === 41001) {
+    if (msg.indexOf('数量已达上限') !== -1) return '地址数量已达上限（最多 20 条），请先删除不用的地址';
+    if (msg.indexOf('地址过长') !== -1) return '地址过长（合计不超过 255 字）';
+    if (msg.indexOf('详细地址') !== -1) return '请填写详细地址（2-150 字）';
+    if (msg.indexOf('地址不完整') !== -1) return '请选择完整的省市区';
     if (msg.indexOf('姓名') !== -1) return '请填写正确的收货人姓名（2-20字）';
     if (msg.indexOf('手机号') !== -1) return '请填写正确的手机号';
     if (msg.indexOf('地址') !== -1) return '请填写完整的收货地址';

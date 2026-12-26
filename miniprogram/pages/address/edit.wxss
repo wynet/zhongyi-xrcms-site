@@ -1,0 +1,121 @@
+.ad-edit {
+  min-height: 100vh;
+  padding-bottom: 80rpx;
+}
+
+.ad-wx {
+  margin: 24rpx 32rpx 0;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18rpx;
+  border: 2rpx dashed #9fc0ff;
+  background: #f5f9ff;
+  color: var(--blue);
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.ad-form {
+  margin: 24rpx 32rpx 0;
+  padding: 8rpx 28rpx 20rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  border: 2rpx solid var(--line);
+}
+
+.ad-field {
+  padding: 24rpx 0 8rpx;
+  border-bottom: 2rpx solid var(--line);
+}
+
+.ad-field:last-child {
+  border-bottom: 0;
+}
+
+.ad-label {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ad-req {
+  margin-left: 6rpx;
+  color: #d4380d;
+}
+
+.ad-input,
+.ad-picker,
+.ad-textarea {
+  margin-top: 14rpx;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 16rpx;
+  border: 2rpx solid #d9e4f5;
+  background: #f8fbff;
+  font-size: 28rpx;
+  color: var(--ink);
+}
+
+.ad-input {
+  height: 84rpx;
+  padding: 0 22rpx;
+}
+
+.ad-picker {
+  height: 84rpx;
+  padding: 0 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ad-picker.empty {
+  color: #a9bad2;
+}
+
+.ad-arrow {
+  width: 14rpx;
+  height: 14rpx;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  border-right: 3rpx solid #8fa3c0;
+  border-bottom: 3rpx solid #8fa3c0;
+  transform: rotate(45deg);
+}
+
+.ad-textarea {
+  height: 160rpx;
+  padding: 18rpx 22rpx;
+  line-height: 1.6;
+}
+
+.ad-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20rpx;
+}
+
+.ad-switch-main {
+  flex: 1;
+  min-width: 0;
+  margin-right: 20rpx;
+}
+
+.ad-hint {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--muted);
+}
+
+.ad-err {
+  margin: 24rpx 32rpx 0;
+}
+
+.ad-save-wrap {
+  margin: 36rpx 32rpx 0;
+}

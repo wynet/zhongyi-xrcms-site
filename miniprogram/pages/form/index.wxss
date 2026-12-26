@@ -158,7 +158,7 @@
 .addr-import {
   flex-shrink: 0;
   height: 88rpx;
-  padding: 0 24rpx;
+  padding: 0 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "编辑地址",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#eef4fc",
+  "usingComponents": {
+    "zy-nav": "/components/zy-nav/index"
+  }
+}

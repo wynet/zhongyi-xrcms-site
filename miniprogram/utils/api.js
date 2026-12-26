@@ -69,6 +69,19 @@ module.exports = {
   memberProfile: function () {
     return request({ action: 'member/profile', method: 'GET', auth: true });
   },
+  // 收货地址簿
+  addressList: function () {
+    return request({ action: 'address/list', method: 'GET', auth: true });
+  },
+  addressSave: function (body) {
+    return request({ action: 'address/save', method: 'POST', data: body || {}, auth: true });
+  },
+  addressSetDefault: function (body) {
+    return request({ action: 'address/set-default', method: 'POST', data: body || {}, auth: true });
+  },
+  addressDelete: function (body) {
+    return request({ action: 'address/delete', method: 'POST', data: body || {}, auth: true });
+  },
   // API-14 行为埋点（P1，fire-and-forget）
   trackEvent: function (body) {
     return request({ action: 'track/event', method: 'POST', data: body || {}, auth: true });

@@ -1,0 +1,51 @@
+<view class="page ad-page">
+  <zy-nav title="收货地址" theme="light" back="{{true}}" />
+
+  <view wx:if="{{loading}}" class="loading"><view class="spin"></view>LOADING</view>
+
+  <view wx:elif="{{needBind}}" class="state">
+    <text class="state-title">尚未绑定会员</text>
+    <view class="state-desc">授权手机号后可保存常用收货地址，寄样和下单时一键带入。</view>
+    <view class="state-btn" bindtap="goProfile" hover-class="pressed">去「我的」授权</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state">
+    <text class="state-title">地址加载失败</text>
+    <view class="state-desc">{{error}}</view>
+    <view class="state-btn" bindtap="retry" hover-class="pressed">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{selectMode && list.length}}" class="ad-tip">点击地址即可带回上一页</view>
+
+    <view
+      wx:for="{{list}}"
+      wx:key="id"
+      class="ad-card {{selectMode ? 'is-select' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onPick"
+      hover-class="pressed"
+    >
+      <view class="ad-top">
+        <text class="ad-name">{{item.name}}</text>
+        <text class="ad-phone mono">{{item.phone}}</text>
+        <text wx:if="{{item.isDefault}}" class="ad-badge">默认</text>
+      </view>
+      <text class="ad-full">{{item.full}}</text>
+      <view class="ad-acts">
+        <view class="ad-act" data-id="{{item.id}}" catchtap="setDefault" hover-class="pressed">{{item.isDefault ? '默认地址' : '设为默认'}}</view>
+        <view class="ad-act" data-id="{{item.id}}" catchtap="edit" hover-class="pressed">编辑</view>
+        <view class="ad-act danger" data-id="{{item.id}}" catchtap="remove" hover-class="pressed">删除</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!list.length}}" class="state ad-empty">
+      <text class="state-title">还没有收货地址</text>
+      <view class="state-desc">添加常用地址后，申请寄样或下单时可以直接选择。</view>
+    </view>
+
+    <view class="ad-bar">
+      <view class="btn btn-pri btn-block" bindtap="add" hover-class="pressed">+ 新增地址</view>
+    </view>
+  </block>
+</view>

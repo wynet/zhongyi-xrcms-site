@@ -21,5 +21,9 @@ export default {
   userPhone: (body) => request({ action: 'user/phone', method: 'POST', data: body || {}, auth: true }),
   orderList: (params) => request({ action: 'order/list', method: 'GET', data: params || {}, auth: true }),
   memberProfile: () => request({ action: 'member/profile', method: 'GET', auth: true }),
+  addressList: () => request({ action: 'address/list', method: 'GET', auth: true }),
+  addressSave: (body) => request({ action: 'address/save', method: 'POST', data: body || {}, auth: true }),
+  addressSetDefault: (body) => request({ action: 'address/set-default', method: 'POST', data: body || {}, auth: true }),
+  addressDelete: (body) => request({ action: 'address/delete', method: 'POST', data: body || {}, auth: true }),
   trackEvent: (body) => request({ action: 'track/event', method: 'POST', data: body || {}, auth: true })
 };

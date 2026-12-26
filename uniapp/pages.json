@@ -55,6 +55,24 @@
         "navigationBarTextStyle": "black",
         "backgroundColor": "#eef4fc"
       }
+    },
+    {
+      "path": "pages/address/list",
+      "style": {
+        "navigationBarTitleText": "收货地址",
+        "navigationBarTextStyle": "black",
+        "enablePullDownRefresh": true,
+        "backgroundColor": "#eef4fc",
+        "backgroundTextStyle": "dark"
+      }
+    },
+    {
+      "path": "pages/address/edit",
+      "style": {
+        "navigationBarTitleText": "编辑地址",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#eef4fc"
+      }
     }
   ],
   "subPackages": [

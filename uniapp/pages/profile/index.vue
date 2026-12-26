@@ -72,24 +72,29 @@
           <text v-if="formTotal > 0" class="m-extra mono">{{ formTotal }} 条</text>
           <view class="m-ar"></view>
         </view>
-        <view class="mrow" hover-class="pressed" @tap="goFaq">
+        <view class="mrow" hover-class="pressed" @tap="goAddresses">
           <text class="m-ic mono">03</text>
+          <text class="m-label">收货地址</text>
+          <view class="m-ar"></view>
+        </view>
+        <view class="mrow" hover-class="pressed" @tap="goFaq">
+          <text class="m-ic mono">04</text>
           <text class="m-label">常见问题 FAQ</text>
           <view class="m-ar"></view>
         </view>
         <view class="mrow" hover-class="pressed" @tap="goDownloads">
-          <text class="m-ic mono">04</text>
+          <text class="m-ic mono">05</text>
           <text class="m-label">资料下载</text>
           <view class="m-ar"></view>
         </view>
         <view class="mrow" hover-class="pressed" @tap="callTel">
-          <text class="m-ic mono">05</text>
+          <text class="m-ic mono">06</text>
           <text class="m-label">联系业务 / 客服</text>
           <text class="m-extra mono">{{ site.tel }}</text>
           <view class="m-ar"></view>
         </view>
         <view class="mrow" hover-class="pressed" @tap="showPrivacy">
-          <text class="m-ic mono">06</text>
+          <text class="m-ic mono">07</text>
           <text class="m-label">隐私政策</text>
           <view class="m-ar"></view>
         </view>
@@ -270,6 +275,10 @@ export default {
 
     goRecords() {
       uni.navigateTo({ url: '/packageForm/pages/records/index' });
+    },
+
+    goAddresses() {
+      uni.navigateTo({ url: '/pages/address/list' });
     },
 
     goFaq() {

@@ -42,6 +42,44 @@ Page({
     this.load();
   },
 
+  onShow: function () {
+    this.consumePickedAddress();
+  },
+
+  openAddressBook: function () {
+    wx.navigateTo({ url: '/pages/address/list?select=1' });
+  },
+
+  consumePickedAddress: function () {
+    let picked = null;
+    try {
+      picked = wx.getStorageSync('zy_pick_address');
+      if (picked) wx.removeStorageSync('zy_pick_address');
+    } catch (e) {}
+    if (!picked || typeof picked !== 'object') return;
+    const region = [picked.province, picked.city, picked.district].filter(Boolean);
+    const full = picked.full || region.join('') + (picked.detail || '');
+    if (!picked.name || !picked.phone || !full) return;
+    const addr = { name: picked.name, phone: picked.phone, full: full };
+    this.setData({
+      address: addr,
+      mName: addr.name,
+      mPhone: addr.phone,
+      mAddr: addr.full,
+      manual: false,
+      autoFilled: false,
+      submitError: ''
+    });
+    contact.saveContact({
+      name: addr.name,
+      phone: addr.phone,
+      region: region,
+      regionText: region.join(' / '),
+      detailAddr: picked.detail || '',
+      full: full
+    });
+  },
+
   checkMember: function () {
     const self = this;
     if (this._memberTask) {

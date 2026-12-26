@@ -166,6 +166,10 @@ Page({
     wx.navigateTo({ url: '/packageForm/pages/records/index' });
   },
 
+  goAddresses: function () {
+    wx.navigateTo({ url: '/pages/address/list' });
+  },
+
   goFaq: function () {
     wx.switchTab({ url: '/pages/faq/list' });
   },

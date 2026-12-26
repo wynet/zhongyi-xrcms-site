@@ -56,6 +56,8 @@
         <view class="addr-ar"></view>
       </view>
       <view class="addr-tools">
+        <text class="addr-tool" @tap="openAddressBook">地址簿</text>
+        <text class="addr-dot">·</text>
         <text class="addr-tool" @tap="chooseAddr">{{ address && !manual ? '更换微信地址' : '微信地址' }}</text>
         <text class="addr-dot">·</text>
         <text class="addr-tool" @tap="toggleManual">{{ manual ? '收起手动填写' : '手动填写' }}</text>
@@ -231,7 +233,43 @@ export default {
     this.load();
   },
 
+  onShow() {
+    this.consumePickedAddress();
+  },
+
   methods: {
+    openAddressBook() {
+      uni.navigateTo({ url: '/pages/address/list?select=1' });
+    },
+
+    consumePickedAddress() {
+      let picked = null;
+      try {
+        picked = uni.getStorageSync('zy_pick_address');
+        if (picked) uni.removeStorageSync('zy_pick_address');
+      } catch (e) {}
+      if (!picked || typeof picked !== 'object') return;
+      const region = [picked.province, picked.city, picked.district].filter(Boolean);
+      const full = picked.full || (region.join('') + (picked.detail || ''));
+      if (!picked.name || !picked.phone || !full) return;
+      const addr = { name: picked.name, phone: picked.phone, full };
+      this.address = addr;
+      this.mName = addr.name;
+      this.mPhone = addr.phone;
+      this.mAddr = addr.full;
+      this.manual = false;
+      this.autoFilled = false;
+      this.submitError = '';
+      saveContact({
+        name: addr.name,
+        phone: addr.phone,
+        region,
+        regionText: region.join(' / '),
+        detailAddr: picked.detail || '',
+        full
+      });
+    },
+
     checkMember() {
       if (this._memberTask) return this._memberTask;
       if (!this.canPhoneAuth) {

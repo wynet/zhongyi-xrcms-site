@@ -1,0 +1,93 @@
+.ad-page {
+  min-height: 100vh;
+  padding-bottom: 200rpx;
+}
+
+.ad-tip {
+  margin: 20rpx 32rpx 0;
+  padding: 18rpx 24rpx;
+  border-radius: 16rpx;
+  background: #e8f1ff;
+  color: var(--blue);
+  font-size: 23rpx;
+}
+
+.ad-card {
+  margin: 24rpx 32rpx 0;
+  padding: 28rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  border: 2rpx solid var(--line);
+  box-shadow: 0 8rpx 24rpx rgba(20, 41, 75, 0.04);
+}
+
+.ad-card.is-select {
+  border-color: #b9d2ff;
+}
+
+.ad-top {
+  display: flex;
+  align-items: center;
+}
+
+.ad-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ad-phone {
+  margin-left: 16rpx;
+  font-size: 26rpx;
+  color: var(--muted);
+}
+
+.ad-badge {
+  margin-left: auto;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: #e8f1ff;
+  color: var(--blue);
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.ad-full {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.ad-acts {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 2rpx solid var(--line);
+}
+
+.ad-act {
+  margin-left: 36rpx;
+  font-size: 24rpx;
+  color: var(--muted);
+}
+
+.ad-act.danger {
+  color: #d4380d;
+}
+
+.ad-empty {
+  padding-top: 120rpx;
+}
+
+.ad-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 2rpx solid var(--line);
+}

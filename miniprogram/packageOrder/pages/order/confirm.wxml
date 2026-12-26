@@ -57,6 +57,8 @@
       <view class="addr-ar"></view>
     </view>
     <view class="addr-tools">
+      <text class="addr-tool" bindtap="openAddressBook">地址簿</text>
+      <text class="addr-dot">·</text>
       <text class="addr-tool" bindtap="chooseAddr">{{address && !manual ? '更换微信地址' : '微信地址'}}</text>
       <text class="addr-dot">·</text>
       <text class="addr-tool" bindtap="toggleManual">{{manual ? '收起手动填写' : '手动填写'}}</text>

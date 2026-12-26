@@ -5,7 +5,9 @@
     "pages/product/detail",
     "pages/faq/list",
     "pages/profile/index",
-    "pages/form/index"
+    "pages/form/index",
+    "pages/address/list",
+    "pages/address/edit"
   ],
   "subPackages": [
     {

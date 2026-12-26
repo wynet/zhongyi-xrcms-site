@@ -132,6 +132,7 @@
                   <view class="field-arrow"></view>
                 </view>
               </picker>
+              <view class="addr-import" hover-class="pressed" @tap="openAddressBook">地址簿</view>
               <view class="addr-import" hover-class="pressed" @tap="importAddress">微信地址</view>
             </view>
           </view>
@@ -235,6 +236,10 @@ export default {
     this.canChooseAddr = typeof uni.chooseAddress === 'function';
     this.restoreContact();
     this.loadProducts(model);
+  },
+
+  onShow() {
+    this.consumePickedAddress();
   },
 
   computed: {
@@ -379,6 +384,28 @@ export default {
 
     onDetailAddrInput(e) {
       this.detailAddr = e.detail.value;
+    },
+
+    openAddressBook() {
+      uni.navigateTo({ url: '/pages/address/list?select=1' });
+    },
+
+    consumePickedAddress() {
+      let picked = null;
+      try {
+        picked = uni.getStorageSync('zy_pick_address');
+        if (picked) uni.removeStorageSync('zy_pick_address');
+      } catch (e) {}
+      if (!picked || typeof picked !== 'object') return;
+      if (picked.name) this.name = picked.name;
+      if (picked.phone) this.phone = picked.phone;
+      const region = [picked.province, picked.city, picked.district].filter(Boolean);
+      if (region.length) {
+        this.region = region;
+        this.regionText = region.join(' / ');
+      }
+      if (picked.detail !== undefined) this.detailAddr = picked.detail || '';
+      this.errorMsg = '';
     },
 
     importAddress() {
@@ -736,7 +763,7 @@ export default {
 .addr-import {
   flex-shrink: 0;
   height: 88rpx;
-  padding: 0 24rpx;
+  padding: 0 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;

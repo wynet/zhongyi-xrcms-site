@@ -127,6 +127,7 @@
                 <view class="field-arrow"></view>
               </view>
             </picker>
+            <view class="addr-import" bindtap="openAddressBook" hover-class="pressed">地址簿</view>
             <view class="addr-import" bindtap="importAddress" hover-class="pressed">微信地址</view>
           </view>
         </view>

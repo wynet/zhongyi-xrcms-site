@@ -62,6 +62,33 @@ Page({
     this.loadProducts(model);
   },
 
+  onShow: function () {
+    this.consumePickedAddress();
+  },
+
+  openAddressBook: function () {
+    wx.navigateTo({ url: '/pages/address/list?select=1' });
+  },
+
+  consumePickedAddress: function () {
+    let picked = null;
+    try {
+      picked = wx.getStorageSync('zy_pick_address');
+      if (picked) wx.removeStorageSync('zy_pick_address');
+    } catch (e) {}
+    if (!picked || typeof picked !== 'object') return;
+    const patch = { errorMsg: '' };
+    if (picked.name) patch.name = picked.name;
+    if (picked.phone) patch.phone = picked.phone;
+    const region = [picked.province, picked.city, picked.district].filter(Boolean);
+    if (region.length) {
+      patch.region = region;
+      patch.regionText = region.join(' / ');
+    }
+    if (picked.detail !== undefined) patch.detailAddr = picked.detail || '';
+    this.setData(patch);
+  },
+
   restoreContact: function () {
     const c = contact.readContact();
     const patch = {};
