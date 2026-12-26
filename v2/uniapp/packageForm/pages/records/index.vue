@@ -336,7 +336,7 @@ export default {
   bottom: -2rpx;
   height: 5rpx;
   border-radius: 3rpx;
-  background: #0f233d;
+  background: #14294b;
 }
 
 .rc-loading {
@@ -381,7 +381,7 @@ export default {
   height: 84rpx;
   line-height: 84rpx;
   border-radius: 16rpx;
-  background: #b2662a;
+  background: #2f6fe8;
   color: #ffffff;
   font-size: 27rpx;
   font-weight: 700;
@@ -424,9 +424,9 @@ export default {
 }
 
 .t-sample {
-  background: #e2f5f8;
-  border: 2rpx solid #bfe5ec;
-  color: #076c80;
+  background: #e8f8fc;
+  border: 2rpx solid #bfe8f2;
+  color: #0b7f99;
 }
 
 .t-quote {
@@ -513,7 +513,7 @@ export default {
   gap: 10rpx;
   margin-top: 20rpx;
   padding-top: 20rpx;
-  border-top: 2rpx solid #e8eff7;
+  border-top: 2rpx solid #eef3fa;
 }
 
 .rec-fee-label {
@@ -592,7 +592,7 @@ export default {
   height: 84rpx;
   line-height: 84rpx;
   border-radius: 16rpx;
-  background: #b2662a;
+  background: #2f6fe8;
   color: #ffffff;
   font-size: 27rpx;
   font-weight: 700;
@@ -600,7 +600,7 @@ export default {
 
 .rc-empty-act.ghost {
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   color: var(--ink);
 }
 

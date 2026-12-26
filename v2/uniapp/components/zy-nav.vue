@@ -17,14 +17,7 @@
             </view>
           </template>
         </view>
-        <view v-if="brand" class="zn-brandbox">
-          <text class="zn-mark mono">TC</text>
-          <view class="zn-brandtx">
-            <text class="zn-brandname">{{ title }}</text>
-            <text class="zn-brandsub mono">ELECTROPLATING CHEMISTRY</text>
-          </view>
-        </view>
-        <text v-else class="zn-title">{{ title }}</text>
+        <text class="zn-title">{{ title }}</text>
       </view>
     </view>
     <!-- 固定导航占位，避免页面内容被遮挡、首屏布局跳动 -->
@@ -43,8 +36,6 @@ export default {
     title: { type: String, default: '' },
     // brand=品牌渐变蓝；light=浅底深字（详情/表单/订单等二级页）；ink=深蓝
     theme: { type: String, default: 'brand' },
-    // 首页品牌标识（TC 方标 + 中英品牌名）
-    brand: { type: Boolean, default: false },
     back: { type: Boolean, default: false },
     // 二级页在返回键旁提供「首页」快捷入口，任意深度一键回首页
     home: { type: Boolean, default: true }
@@ -112,16 +103,16 @@ export default {
   width: 100%;
 }
 .zn-brand {
-  background: #0f233d;
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
   color: #ffffff;
 }
 .zn-light {
   background: #f7faff;
-  color: #0f233d;
-  border-bottom: 2rpx solid #cfdbe9;
+  color: #14294b;
+  border-bottom: 2rpx solid #dbe6f6;
 }
 .zn-ink {
-  background: #0f233d;
+  background: linear-gradient(135deg, #17335f, #23509a);
   color: #ffffff;
 }
 .zn-bar {
@@ -138,9 +129,9 @@ export default {
   padding: 0 4rpx;
   margin-left: -4rpx;
   margin-right: 14rpx;
-  border-radius: 16rpx;
+  border-radius: 32rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #d9e5f6;
   box-sizing: border-box;
   flex-shrink: 0;
 }
@@ -177,13 +168,13 @@ export default {
   font-size: 24rpx;
   font-weight: 700;
   letter-spacing: 1rpx;
-  color: #94501d;
+  color: #2f6fe8;
   line-height: 1;
 }
 .zn-brand .zn-acts,
 .zn-ink .zn-acts {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
 }
 .zn-brand .zn-sep,
 .zn-ink .zn-sep {
@@ -205,46 +196,5 @@ export default {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.zn-brandbox {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.zn-mark {
-  width: 56rpx;
-  height: 56rpx;
-  line-height: 56rpx;
-  text-align: center;
-  border-radius: 14rpx;
-  background: #ffffff;
-  color: #0f233d;
-  font-size: 19rpx;
-  font-weight: 700;
-  letter-spacing: 1rpx;
-  flex-shrink: 0;
-  margin-right: 16rpx;
-}
-.zn-brandtx {
-  min-width: 0;
-}
-.zn-brandname {
-  display: block;
-  font-size: 32rpx;
-  font-weight: 800;
-  letter-spacing: 1rpx;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.zn-brandsub {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 14rpx;
-  letter-spacing: 1rpx;
-  opacity: 0.56;
-  line-height: 1;
-  white-space: nowrap;
 }
 </style>

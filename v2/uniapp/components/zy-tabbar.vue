@@ -53,7 +53,7 @@ export default {
   z-index: 100;
   display: flex;
   background: #fbfdff;
-  border-top: 2rpx solid #cfdbe9;
+  border-top: 2rpx solid #dbe6f6;
   padding: 12rpx 16rpx calc(12rpx + env(safe-area-inset-bottom));
 }
 .zt-item {
@@ -69,9 +69,9 @@ export default {
   justify-content: center;
   height: 72rpx;
   padding: 0 26rpx;
-  border-radius: 16rpx;
-  color: #8ba0b8;
-  font-size: 23rpx;
+  border-radius: 36rpx;
+  color: #8fa3c0;
+  font-size: 22rpx;
   transition: background 0.2s ease, color 0.2s ease;
 }
 .zt-ic {
@@ -84,8 +84,8 @@ export default {
   line-height: 1;
 }
 .zt-on .zt-pill {
-  background: #f8ebdd;
-  color: #94501d;
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+  color: #ffffff;
   font-weight: 700;
 }
 </style>

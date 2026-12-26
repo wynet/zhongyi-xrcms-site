@@ -407,14 +407,14 @@ export default {
 <style>
 .mast {
   padding: 28rpx 32rpx 32rpx;
-  background: #f7faff;
+  background: #f4f9ff;
   border-bottom: 2rpx solid var(--line);
 }
 
 .mast-en {
   display: block;
   font-size: 19rpx;
-  color: var(--copper-deep);
+  color: var(--blue);
   letter-spacing: 2rpx;
 }
 
@@ -456,7 +456,7 @@ export default {
 .seg {
   display: flex;
   padding: 6rpx;
-  background: #e9eff7;
+  background: #e5eefb;
   border-radius: 18rpx;
 }
 
@@ -502,7 +502,7 @@ export default {
   display: flex;
   align-items: flex-start;
   padding: 28rpx 24rpx;
-  border-bottom: 2rpx solid #e8eff7;
+  border-bottom: 2rpx solid #eef3fa;
 }
 
 .faq-row:last-child {
@@ -514,7 +514,7 @@ export default {
   width: 72rpx;
   font-size: 22rpx;
   font-weight: 700;
-  color: #b2662a;
+  color: #2f6fe8;
   line-height: 1.6;
   letter-spacing: 0.5rpx;
 }
@@ -536,7 +536,7 @@ export default {
   display: block;
   margin-top: 14rpx;
   padding-top: 14rpx;
-  border-top: 2rpx dashed #cfdbe9;
+  border-top: 2rpx dashed #dbe6f6;
   font-size: 25rpx;
   color: var(--muted);
   line-height: 1.85;
@@ -589,8 +589,8 @@ export default {
   margin-top: 16rpx;
   padding: 22rpx 24rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
-  border-left: 8rpx solid #0b96b3;
+  border: 2rpx solid #dbe6f6;
+  border-left: 8rpx solid #0fa8cc;
   border-radius: 20rpx;
 }
 
@@ -600,9 +600,9 @@ export default {
   line-height: 72rpx;
   text-align: center;
   border-radius: 16rpx;
-  border: 2rpx solid #bfe5ec;
-  background: #e2f5f8;
-  color: #076c80;
+  border: 2rpx solid #bfe8f2;
+  background: #e8f8fc;
+  color: #0b7f99;
   font-size: 19rpx;
   font-weight: 700;
   flex-shrink: 0;
@@ -636,14 +636,14 @@ export default {
   line-height: 56rpx;
   padding: 0 24rpx;
   border-radius: 14rpx;
-  background: #b2662a;
+  background: #2f6fe8;
   color: #ffffff;
   font-size: 22rpx;
   font-weight: 600;
 }
 
 .dl-act.off {
-  background: #e9eff7;
+  background: #e5eefb;
   color: var(--dim);
   font-weight: 500;
 }

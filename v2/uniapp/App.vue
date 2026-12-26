@@ -19,38 +19,33 @@ export default {
 
 <style>
 /* =========================================================
-   中亿泰昌 · V2.0.0 全局样式（方案 D1「工艺配方台」）
-   基于方案 C「晴空玻璃」：保留蓝白信任感，升级为工艺实验室语言
-   - 墨蓝深色区块负责层次，信号铜只给主行动（寄样/支付）
-   - 卡片=白底 + 发丝描边；不用大模糊阴影 / backdrop-filter / 浮动光斑
+   中亿泰昌 · 微信小程序全局样式（方案C「晴空玻璃」小程序化）
+   设计纪律（沿用 H5 踩坑）：
+   - 不用大模糊阴影 / backdrop-filter / 浮动光斑（GPU banding 高危）
+   - 卡片=白底 + 2rpx 发丝描边；只保留线性渐变作为品牌色带
    - 图标一律 SVG/纯 CSS，不用缺字形的特殊字符与 emoji
    ========================================================= */
 page {
-  --bg: #edf2f8;
+  --bg: #eef4fc;
   --panel: #ffffff;
-  --panel-soft: #f7faff;
-  --line: #cfdbe9;
-  --line-strong: #b2c5dc;
+  --panel-soft: #f8fbff;
+  --line: #dbe6f6;
+  --line-strong: #c5d6ee;
   --blue: #2f6fe8;
-  --blue-deep: #1e4fb6;
-  --cyan: #0b96b3;
-  --cyan-soft: #e2f5f8;
-  --copper: #b2662a;
-  --copper-deep: #94501d;
-  --copper-soft: #f8ebdd;
-  --grad: linear-gradient(120deg, #17335f, #0f233d);
-  --amber: #b2662a;
-  --amber-soft: #f8ebdd;
-  --ink: #0f233d;
-  --muted: #5c728c;
-  --dim: #8ba0b8;
+  --cyan: #0fa8cc;
+  --grad: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+  --amber: #c57a12;
+  --amber-soft: #fff5e6;
+  --ink: #14294b;
+  --muted: #5b7394;
+  --dim: #8fa3c0;
   --green: #07c160;
   --mono: "SF Mono", "Roboto Mono", Menlo, Consolas, ui-monospace, monospace;
-  background: #edf2f8;
-  color: #0f233d;
+  background: #eef4fc;
+  color: #14294b;
   font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
   font-size: 28rpx;
-  line-height: 1.65;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -91,7 +86,7 @@ image {
 .page {
   min-height: 100vh;
   padding-bottom: 48rpx;
-  background: #edf2f8;
+  background: linear-gradient(180deg, #f6faff 0rpx, #edf3fc 520rpx, #f1f6fd 100%);
 }
 
 .has-tabbar {
@@ -120,38 +115,37 @@ image {
 .sec-title {
   display: flex;
   align-items: center;
-  font-size: 34rpx;
-  font-weight: 800;
+  font-size: 32rpx;
+  font-weight: 700;
   color: var(--ink);
-  letter-spacing: -0.5rpx;
+  letter-spacing: 1rpx;
 }
 
 .sec-title::before {
   content: '';
-  width: 6rpx;
-  height: 30rpx;
-  border-radius: 3rpx;
-  background: var(--ink);
-  margin-right: 14rpx;
+  width: 8rpx;
+  height: 28rpx;
+  border-radius: 4rpx;
+  background: linear-gradient(180deg, #2f6fe8, #0fa8cc);
+  margin-right: 16rpx;
   flex-shrink: 0;
 }
 
 .sec-en {
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-size: 20rpx;
-  color: var(--muted);
-  letter-spacing: 0.5rpx;
-  margin-left: 12rpx;
-  text-transform: none;
+  font-family: var(--mono);
+  font-size: 18rpx;
+  color: var(--cyan);
+  letter-spacing: 3rpx;
+  margin-left: 16rpx;
+  text-transform: uppercase;
 }
 
 .sec-more {
   margin-left: auto;
   display: flex;
   align-items: center;
-  font-size: 23rpx;
-  color: var(--copper-deep);
+  font-size: 22rpx;
+  color: var(--blue);
   font-family: var(--mono);
   flex-shrink: 0;
 }
@@ -170,7 +164,7 @@ image {
 .card {
   background: var(--panel);
   border: 2rpx solid var(--line);
-  border-radius: 22rpx;
+  border-radius: 24rpx;
   overflow: hidden;
 }
 
@@ -180,7 +174,7 @@ image {
   justify-content: center;
   height: 88rpx;
   padding: 0 28rpx;
-  border-radius: 18rpx;
+  border-radius: 20rpx;
   border: 2rpx solid transparent;
   font-size: 28rpx;
   font-weight: 600;
@@ -189,9 +183,8 @@ image {
 }
 
 .btn-pri {
-  background: var(--copper);
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
   color: #ffffff;
-  box-shadow: 0 8rpx 18rpx -12rpx rgba(178, 102, 42, 0.8);
 }
 
 .btn-ghost {
@@ -201,9 +194,9 @@ image {
 }
 
 .btn-amber {
-  background: var(--copper-soft);
-  color: var(--copper-deep);
-  border-color: #e3c3a4;
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: #f0cb92;
 }
 
 .btn-wx {
@@ -245,15 +238,15 @@ image {
 }
 
 .flag-pay {
-  background: #e2f5f8;
-  color: #086d82;
-  border: 2rpx solid #bfe5ec;
+  background: #fff3e0;
+  color: #b86e0d;
+  border: 2rpx solid #f2cf9b;
 }
 
 .flag-inq {
-  background: #f8ebdd;
-  color: #94501d;
-  border: 2rpx solid #e8ceb5;
+  background: #eef4ff;
+  color: #2f6fe8;
+  border: 2rpx solid #c9dcff;
 }
 
 .flag-dark {
@@ -292,8 +285,8 @@ image {
   justify-content: center;
   height: 72rpx;
   padding: 0 44rpx;
-  border-radius: 16rpx;
-  background: var(--copper);
+  border-radius: 18rpx;
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
   color: #ffffff;
   font-size: 26rpx;
   font-weight: 600;
@@ -332,7 +325,7 @@ image {
   width: 28rpx;
   height: 28rpx;
   border: 3rpx solid #cfe0f6;
-  border-top-color: #b2662a;
+  border-top-color: #2f6fe8;
   border-radius: 50%;
   margin-right: 14rpx;
   animation: spin 0.8s linear infinite;
@@ -381,8 +374,8 @@ image {
   flex-shrink: 0;
   height: 60rpx;
   padding: 0 26rpx;
-  border-radius: 12rpx;
-  background: var(--copper);
+  border-radius: 30rpx;
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
   color: #ffffff;
   font-size: 23rpx;
   font-weight: 600;
@@ -403,7 +396,7 @@ image {
 .field-label {
   display: flex;
   align-items: center;
-  font-size: 26rpx;
+  font-size: 24rpx;
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 12rpx;
@@ -488,5 +481,27 @@ image {
 .mt16 { margin-top: 16rpx; }
 .mt24 { margin-top: 24rpx; }
 .mt32 { margin-top: 32rpx; }
+
+/* ---------- V2 页面：主按钮与深色块统一回老版晴空蓝青视觉 ---------- */
+.hero-search-btn,
+.cta-pri,
+.sample-paybtn,
+.sample-empty-act,
+.sheet-btn.pri,
+.rc-state-btn,
+.rc-empty-act:not(.ghost),
+.dl-act:not(.off) {
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.head,
+.fee-est,
+.fee-box {
+  background-color: #17335f !important;
+  background-image: linear-gradient(135deg, #17335f, #23509a) !important;
+}
 
 </style>

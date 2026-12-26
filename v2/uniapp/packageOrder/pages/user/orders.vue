@@ -306,7 +306,7 @@ export default {
   bottom: -2rpx;
   height: 5rpx;
   border-radius: 3rpx;
-  background: #0f233d;
+  background: #14294b;
 }
 
 .list {
@@ -366,9 +366,9 @@ export default {
   line-height: 34rpx;
   padding: 0 14rpx;
   border-radius: 10rpx;
-  border: 2rpx solid #e3c3a4;
-  background: #f8ebdd;
-  color: #94501d;
+  border: 2rpx solid #c5d6ee;
+  background: #eaf2ff;
+  color: #23509a;
   font-size: 19rpx;
   font-weight: 600;
 }
@@ -388,7 +388,7 @@ export default {
   align-items: center;
   margin-top: 22rpx;
   padding-top: 20rpx;
-  border-top: 2rpx solid #e8eff7;
+  border-top: 2rpx solid #eef3fa;
 }
 
 .o-amt-label {
@@ -423,7 +423,7 @@ export default {
   height: 68rpx;
   padding: 0 36rpx;
   border-radius: 16rpx;
-  background: #b2662a;
+  background: #2f6fe8;
   color: #ffffff;
   font-size: 24rpx;
   font-weight: 600;

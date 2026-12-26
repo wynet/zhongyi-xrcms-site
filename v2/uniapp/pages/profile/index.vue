@@ -475,7 +475,7 @@ export default {
   margin: 32rpx;
   padding: 64rpx 40rpx 56rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 28rpx;
   text-align: center;
 }
@@ -483,10 +483,10 @@ export default {
 .bind-badge {
   display: inline-block;
   font-size: 19rpx;
-  color: #94501d;
+  color: #23509a;
   letter-spacing: 3rpx;
   padding-bottom: 10rpx;
-  border-bottom: 2rpx solid #e3c3a4;
+  border-bottom: 2rpx solid #c5d6ee;
 }
 
 .bind-title {
@@ -494,14 +494,14 @@ export default {
   margin-top: 24rpx;
   font-size: 36rpx;
   font-weight: 800;
-  color: #0f233d;
+  color: #14294b;
 }
 
 .bind-p {
   display: block;
   margin-top: 16rpx;
   font-size: 25rpx;
-  color: #5c728c;
+  color: #5b7394;
   line-height: 1.8;
 }
 
@@ -513,7 +513,7 @@ export default {
 .bind-link {
   margin-top: 24rpx;
   font-size: 24rpx;
-  color: #94501d;
+  color: #23509a;
 }
 
 /* 会员卡（墨蓝 + 网格） */
@@ -521,7 +521,7 @@ export default {
   margin: 16rpx 32rpx 0;
   padding: 30rpx 28rpx 24rpx;
   border-radius: 30rpx;
-  background-color: #0f233d;
+  background-color: #14294b;
   background-image:
     linear-gradient(rgba(160, 205, 255, 0.07) 2rpx, transparent 2rpx),
     linear-gradient(90deg, rgba(160, 205, 255, 0.07) 2rpx, transparent 2rpx);
@@ -633,7 +633,7 @@ export default {
   border-radius: 14rpx;
   background: rgba(127, 217, 232, 0.16);
   border: 2rpx solid rgba(127, 217, 232, 0.55);
-  color: #a9eef7;
+  color: #c3f1fa;
   font-size: 21rpx;
   font-weight: 600;
   box-sizing: border-box;
@@ -645,14 +645,14 @@ export default {
   margin: 20rpx 32rpx 0;
   padding: 22rpx 0;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 22rpx;
 }
 
 .stat {
   flex: 1;
   text-align: center;
-  border-right: 2rpx solid #e8eff7;
+  border-right: 2rpx solid #eef3fa;
   padding: 0 4rpx;
   min-width: 0;
 }
@@ -665,7 +665,7 @@ export default {
   display: block;
   font-size: 28rpx;
   font-weight: 800;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -674,7 +674,7 @@ export default {
   display: block;
   margin-top: 6rpx;
   font-size: 19rpx;
-  color: #5c728c;
+  color: #5b7394;
 }
 
 /* 状态驾驶舱 */
@@ -689,25 +689,25 @@ export default {
   min-width: 0;
   padding: 18rpx 16rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 22rpx;
   box-sizing: border-box;
 }
 
 .dash-card.hot {
-  border-color: #d9ad83;
-  background: #f8ebdd;
+  border-color: #b9d2ff;
+  background: #eaf2ff;
 }
 
 .dash-k {
   display: block;
   font-size: 19rpx;
-  color: #5c728c;
+  color: #5b7394;
   line-height: 1.4;
 }
 
 .dash-card.hot .dash-k {
-  color: #94501d;
+  color: #23509a;
 }
 
 .dash-v {
@@ -715,7 +715,7 @@ export default {
   margin-top: 8rpx;
   font-size: 34rpx;
   font-weight: 800;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.1;
   letter-spacing: -0.5rpx;
   white-space: nowrap;
@@ -725,12 +725,12 @@ export default {
   display: block;
   margin-top: 8rpx;
   font-size: 17rpx;
-  color: #5c728c;
+  color: #5b7394;
   line-height: 1.35;
 }
 
 .dash-card.hot .dash-em {
-  color: #94501d;
+  color: #23509a;
 }
 
 /* 最近寄样 */
@@ -743,7 +743,7 @@ export default {
   margin: 0 32rpx;
   padding: 22rpx 24rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 22rpx;
 }
 
@@ -756,13 +756,13 @@ export default {
 .sample-code {
   font-size: 20rpx;
   font-weight: 700;
-  color: #94501d;
+  color: #23509a;
   letter-spacing: 0.5rpx;
 }
 
 .sample-date {
   font-size: 19rpx;
-  color: #8ba0b8;
+  color: #8fa3c0;
 }
 
 .sample-models {
@@ -770,7 +770,7 @@ export default {
   margin-top: 8rpx;
   font-size: 25rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.5;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -800,7 +800,7 @@ export default {
   margin: 0 auto 8rpx;
   border-radius: 50%;
   background: #ffffff;
-  border: 4rpx solid #b2c5dc;
+  border: 4rpx solid #c5d6ee;
   box-sizing: border-box;
 }
 
@@ -811,7 +811,7 @@ export default {
   left: calc(50% + 18rpx);
   width: calc(100% - 36rpx);
   height: 2rpx;
-  background: #b2c5dc;
+  background: #c5d6ee;
 }
 
 .p-step:last-child::after {
@@ -820,7 +820,7 @@ export default {
 
 .p-tx {
   font-size: 18rpx;
-  color: #8ba0b8;
+  color: #8fa3c0;
   line-height: 1.4;
 }
 
@@ -829,22 +829,22 @@ export default {
 }
 
 .p-step.done::before {
-  background: #0f233d;
-  border-color: #0f233d;
+  background: #14294b;
+  border-color: #14294b;
 }
 
 .p-step.done::after {
-  background: #0f233d;
+  background: #14294b;
 }
 
 .p-step.now .p-tx {
-  color: #94501d;
+  color: #23509a;
   font-weight: 700;
 }
 
 .p-step.now::before {
-  background: #f8ebdd;
-  border-color: #b2662a;
+  background: #eaf2ff;
+  border-color: #2f6fe8;
 }
 
 .sample-pay {
@@ -853,13 +853,13 @@ export default {
   justify-content: space-between;
   margin-top: 22rpx;
   padding-top: 18rpx;
-  border-top: 2rpx dashed #cfdbe9;
+  border-top: 2rpx dashed #dbe6f6;
 }
 
 .sample-amt {
   font-size: 32rpx;
   font-weight: 800;
-  color: #94501d;
+  color: #23509a;
 }
 
 .sample-paybtn {
@@ -867,7 +867,7 @@ export default {
   line-height: 64rpx;
   padding: 0 28rpx;
   border-radius: 14rpx;
-  background: #b2662a;
+  background: #2f6fe8;
   color: #ffffff;
   font-size: 23rpx;
   font-weight: 700;
@@ -875,12 +875,12 @@ export default {
 
 .sample-paynote {
   font-size: 21rpx;
-  color: #5c728c;
+  color: #5b7394;
 }
 
 .sample-link {
   font-size: 22rpx;
-  color: #94501d;
+  color: #23509a;
   font-weight: 600;
 }
 
@@ -891,7 +891,7 @@ export default {
   margin: 0 32rpx;
   padding: 26rpx 24rpx;
   background: #ffffff;
-  border: 2rpx dashed #b2c5dc;
+  border: 2rpx dashed #c5d6ee;
   border-radius: 22rpx;
 }
 
@@ -899,7 +899,7 @@ export default {
   flex: 1;
   min-width: 0;
   font-size: 22rpx;
-  color: #5c728c;
+  color: #5b7394;
   line-height: 1.5;
 }
 
@@ -907,7 +907,7 @@ export default {
   flex-shrink: 0;
   margin-left: 16rpx;
   font-size: 22rpx;
-  color: #94501d;
+  color: #23509a;
   font-weight: 700;
 }
 
@@ -916,7 +916,7 @@ export default {
   margin: 24rpx 32rpx 0;
   padding: 24rpx 24rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 22rpx;
 }
 
@@ -928,7 +928,7 @@ export default {
 .layer-title {
   font-size: 26rpx;
   font-weight: 800;
-  color: #0f233d;
+  color: #14294b;
 }
 
 .layer-en {
@@ -936,7 +936,7 @@ export default {
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
   font-size: 19rpx;
-  color: #5c728c;
+  color: #5b7394;
 }
 
 .ltags {
@@ -951,23 +951,23 @@ export default {
   line-height: 44rpx;
   padding: 0 18rpx;
   border-radius: 10rpx;
-  background: #eaf2fc;
-  border: 2rpx solid #d3e2f5;
+  background: #eef4ff;
+  border: 2rpx solid #c9dcff;
   color: #2c4566;
   font-size: 21rpx;
   box-sizing: border-box;
 }
 
 .ltag.hot {
-  background: #f8ebdd;
-  color: #94501d;
-  border-color: #e3c3a4;
+  background: #eaf2ff;
+  color: #23509a;
+  border-color: #c5d6ee;
   font-weight: 700;
 }
 
 .ltag-empty {
   font-size: 22rpx;
-  color: #8ba0b8;
+  color: #8fa3c0;
   line-height: 1.7;
 }
 
@@ -975,9 +975,9 @@ export default {
   display: block;
   margin-top: 18rpx;
   padding-top: 16rpx;
-  border-top: 2rpx solid #e8eff7;
+  border-top: 2rpx solid #eef3fa;
   font-size: 20rpx;
-  color: #8ba0b8;
+  color: #8fa3c0;
   line-height: 1.7;
 }
 
@@ -985,7 +985,7 @@ export default {
 .menu {
   margin: 24rpx 32rpx 0;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 22rpx;
   overflow: hidden;
 }
@@ -995,7 +995,7 @@ export default {
   align-items: center;
   height: 100rpx;
   padding: 0 24rpx;
-  border-bottom: 2rpx solid #e8eff7;
+  border-bottom: 2rpx solid #eef3fa;
 }
 
 .mrow:last-child {
@@ -1010,8 +1010,8 @@ export default {
   flex-shrink: 0;
   margin-right: 20rpx;
   border-radius: 12rpx;
-  background: #edf3fa;
-  border: 2rpx solid #dbe7f4;
+  background: #f1f7ff;
+  border: 2rpx solid #dbe6f6;
   font-size: 21rpx;
   font-weight: 700;
   color: #2c4566;
@@ -1023,20 +1023,20 @@ export default {
   min-width: 0;
   font-size: 27rpx;
   font-weight: 600;
-  color: #0f233d;
+  color: #14294b;
 }
 
 .m-extra {
   margin-right: 14rpx;
   font-size: 21rpx;
-  color: #5c728c;
+  color: #5b7394;
 }
 
 .m-ar {
   width: 14rpx;
   height: 14rpx;
-  border-top: 2rpx solid #b2c5dc;
-  border-right: 2rpx solid #b2c5dc;
+  border-top: 2rpx solid #c5d6ee;
+  border-right: 2rpx solid #c5d6ee;
   transform: rotate(45deg);
   flex-shrink: 0;
 }
@@ -1050,12 +1050,12 @@ export default {
 .foot-line {
   display: block;
   font-size: 22rpx;
-  color: #5c728c;
+  color: #5b7394;
   line-height: 1.9;
 }
 
 .foot-tel {
-  color: #94501d;
+  color: #23509a;
   font-weight: 700;
 }
 </style>

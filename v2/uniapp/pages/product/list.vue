@@ -11,7 +11,7 @@
           :value="kwInput"
           placeholder="搜索型号 / 产品名称 / 工艺问题"
           placeholder-class="ph"
-          placeholder-style="color:#8ba0b8"
+          placeholder-style="color:#8fa3c0"
           confirm-type="search"
           @input="onKeywordInput"
           @confirm="onSearch"
@@ -398,7 +398,7 @@ export default {
   flex-shrink: 0;
   padding: 0 16rpx;
   font-size: 22rpx;
-  color: #5c728c;
+  color: #5b7394;
 }
 
 /* ---------- 筛选盒 ---------- */
@@ -421,7 +421,7 @@ export default {
   flex-shrink: 0;
   padding-top: 12rpx;
   font-size: 21rpx;
-  color: #5c728c;
+  color: #5b7394;
   letter-spacing: 0.5rpx;
   line-height: 1.3;
 }
@@ -439,7 +439,7 @@ export default {
   line-height: 48rpx;
   padding: 0 20rpx;
   border-radius: 10rpx;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   background: #ffffff;
   font-size: 22rpx;
   color: #2c4566;
@@ -447,16 +447,16 @@ export default {
 }
 
 .pill.on {
-  background: #0f233d;
-  border-color: #0f233d;
+  background: #14294b;
+  border-color: #14294b;
   color: #ffffff;
   font-weight: 700;
 }
 
 .pill-warn-on {
-  background: #f8ebdd;
-  border-color: #d9ad83;
-  color: #94501d;
+  background: #eaf2ff;
+  border-color: #b9d2ff;
+  color: #23509a;
   font-weight: 700;
 }
 
@@ -467,12 +467,12 @@ export default {
   justify-content: space-between;
   padding: 22rpx 32rpx 16rpx;
   font-size: 20rpx;
-  color: #5c728c;
+  color: #5b7394;
   letter-spacing: 0.5rpx;
 }
 
 .result-reset {
-  color: #94501d;
+  color: #23509a;
 }
 
 /* ---------- 样本卡 ---------- */
@@ -486,7 +486,7 @@ export default {
   margin-bottom: 18rpx;
   padding: 18rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 24rpx;
 }
 
@@ -499,7 +499,7 @@ export default {
   justify-content: center;
   padding: 10rpx;
   border-radius: 16rpx;
-  background: #edf2f8;
+  background: #eef4fc;
   box-sizing: border-box;
 }
 
@@ -525,7 +525,7 @@ export default {
 .s-code {
   font-size: 30rpx;
   font-weight: 800;
-  color: #0f233d;
+  color: #14294b;
   letter-spacing: -0.5rpx;
   line-height: 1.2;
 }
@@ -542,15 +542,15 @@ export default {
 }
 
 .s-badge-buy {
-  background: #e2f5f8;
-  color: #086d82;
-  border: 2rpx solid #bfe5ec;
+  background: #e8f8fc;
+  color: #0b7f99;
+  border: 2rpx solid #bfe8f2;
 }
 
 .s-badge-ask {
-  background: #f8ebdd;
-  color: #94501d;
-  border: 2rpx solid #e8ceb5;
+  background: #eaf2ff;
+  color: #23509a;
+  border: 2rpx solid #c9dcff;
 }
 
 .s-name {
@@ -558,7 +558,7 @@ export default {
   margin-top: 8rpx;
   font-size: 27rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -577,8 +577,8 @@ export default {
 .s-tag {
   font-size: 18rpx;
   color: #2c4566;
-  background: #f0f5fb;
-  border: 2rpx solid #dee8f3;
+  background: #f1f7ff;
+  border: 2rpx solid #d5e5fa;
   padding: 0 10rpx;
   height: 34rpx;
   line-height: 30rpx;
@@ -592,24 +592,24 @@ export default {
   justify-content: space-between;
   margin-top: auto;
   padding-top: 12rpx;
-  border-top: 2rpx dashed #cfdbe9;
+  border-top: 2rpx dashed #dbe6f6;
 }
 
 .s-price {
   font-size: 23rpx;
   font-weight: 700;
-  color: #b2662a;
+  color: #2f6fe8;
 }
 
 .s-price-dim {
-  color: #8ba0b8;
+  color: #8fa3c0;
   font-weight: 500;
 }
 
 .s-act {
   font-size: 22rpx;
   font-weight: 700;
-  color: #94501d;
+  color: #23509a;
 }
 
 .empty-act {
@@ -620,7 +620,7 @@ export default {
   height: 68rpx;
   padding: 0 36rpx;
   border-radius: 16rpx;
-  background: #b2662a;
+  background: #2f6fe8;
   color: #ffffff;
   font-size: 24rpx;
   font-weight: 600;

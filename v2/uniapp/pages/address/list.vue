@@ -200,9 +200,9 @@ export default {
   margin: 20rpx 32rpx 0;
   padding: 18rpx 24rpx;
   border-radius: 16rpx;
-  background: #e2f5f8;
-  border: 2rpx solid #bfe5ec;
-  color: #076c80;
+  background: #e8f8fc;
+  border: 2rpx solid #bfe8f2;
+  color: #0b7f99;
   font-size: 23rpx;
 }
 
@@ -215,7 +215,7 @@ export default {
 }
 
 .ad-card.is-select {
-  border-color: #b2662a;
+  border-color: #2f6fe8;
 }
 
 .ad-top {
@@ -239,9 +239,9 @@ export default {
   margin-left: auto;
   padding: 4rpx 14rpx;
   border-radius: 10rpx;
-  background: #f8ebdd;
-  border: 2rpx solid #e3c3a4;
-  color: #94501d;
+  background: #eaf2ff;
+  border: 2rpx solid #c5d6ee;
+  color: #23509a;
   font-size: 20rpx;
   font-weight: 600;
 }
@@ -282,7 +282,7 @@ export default {
   right: 0;
   bottom: 0;
   padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
-  background: #fbfdff;
+  background: #ffffff;
   border-top: 2rpx solid var(--line);
 }
 </style>

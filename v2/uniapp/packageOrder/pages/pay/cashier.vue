@@ -202,7 +202,7 @@ export default {
   align-items: center;
   justify-content: space-between;
   padding: 28rpx 26rpx;
-  border-bottom: 2rpx solid #e8eff7;
+  border-bottom: 2rpx solid #eef3fa;
 }
 
 .cash-row:last-child {

@@ -1,35 +1,70 @@
 <template>
   <view class="page has-tabbar">
-    <zy-nav title="中亿泰昌" theme="ink" :brand="true" />
+    <zy-nav title="中亿泰昌" theme="brand" />
 
-    <!-- ① 墨蓝工艺 Hero：任务入口 + 产品实拍 -->
-    <view class="wrap hero-wrap">
-      <view class="hero">
-        <view class="hero-copy">
-          <text class="hero-kicker mono">SINCE 2013 · 电镀耗材与精细化学品</text>
-          <text class="hero-h1">选对药水，</text>
-          <text class="hero-h1">镀层才稳定。</text>
-          <text class="hero-p">前处理 · 电镀添加剂 · 后处理保护</text>
-        </view>
-        <view class="hero-fig">
-          <image class="hero-img" src="/static/img/p05.jpg" mode="aspectFit" />
-        </view>
-        <view class="hero-search">
-          <image class="hero-search-ic" src="/static/icons/search.svg" mode="aspectFit" />
-          <input
-            class="hero-search-input"
-            :value="keyword"
-            :focus="searchFocus"
-            placeholder="输入型号 / 工艺问题，如 TC-1601"
-            placeholder-class="ph"
-            placeholder-style="color:#8ba0b8"
-            confirm-type="search"
-            @input="onKeywordInput"
-            @confirm="onSearch"
-            @blur="onSearchBlur"
-          />
-          <view class="hero-search-btn" hover-class="pressed" @tap="onSearch">查找</view>
-        </view>
+    <!-- ① Hero：实拍图 + 浮层信息卡（三帧轮播，恢复老版幻灯） -->
+    <view class="hero">
+      <swiper
+        class="hero-swiper"
+        :autoplay="true"
+        :interval="5200"
+        :duration="600"
+        :circular="true"
+        @change="onHeroChange"
+      >
+        <swiper-item v-for="(item, index) in heroSlides" :key="item.key">
+          <view class="hero-slide">
+            <view class="hero-fig">
+              <image class="hero-img" :src="item.img" mode="aspectFill" />
+              <view class="hero-idx mono">0{{ index + 1 }} / 03</view>
+            </view>
+            <view class="hero-panel">
+              <text class="hero-kicker">{{ item.kicker }}</text>
+              <view class="hero-h1">
+                <text class="hero-h1-a">{{ item.h1a }}</text>
+                <text class="hero-h1-em">{{ item.h1b }}</text>
+              </view>
+              <text class="hero-p">{{ item.p }}</text>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+      <view class="hero-dots">
+        <view
+          v-for="(item, index) in heroSlides"
+          :key="item.key"
+          class="dot"
+          :class="{ on: heroIndex === index }"
+        ></view>
+      </view>
+    </view>
+
+    <!-- 搜索与快捷标签 -->
+    <view class="wrap hero-search">
+      <view class="search">
+        <image class="search-ic" src="/static/icons/search.svg" mode="aspectFit" />
+        <input
+          class="search-input"
+          :value="keyword"
+          :focus="searchFocus"
+          placeholder="搜索型号或场景，如 TC-101 除蜡水"
+          placeholder-class="ph"
+          placeholder-style="color:#a9bad2"
+          confirm-type="search"
+          @input="onKeywordInput"
+          @confirm="onSearch"
+          @blur="onSearchBlur"
+        />
+        <view class="search-btn" @tap="onSearch" hover-class="pressed">搜索</view>
+      </view>
+      <view class="tags">
+        <text
+          v-for="(tag, ti) in tags"
+          :key="ti"
+          class="tag"
+          hover-class="pressed"
+          @tap="goTag(tag)"
+        >{{ tag }}</text>
       </view>
 
       <!-- 三条任务路径 -->
@@ -40,24 +75,11 @@
       </view>
     </view>
 
-    <!-- 快捷搜索标签 -->
-    <view class="wrap tags-wrap">
-      <view class="tags">
-        <text
-          v-for="(tag, ti) in tags"
-          :key="ti"
-          class="tag"
-          hover-class="pressed"
-          @tap="goTag(tag)"
-        >{{ tag }}</text>
-      </view>
-    </view>
-
-    <!-- ② 工艺链三阶段（配置就绪且有数据才展示） -->
+    <!-- ② 工艺链三阶段 -->
     <view v-if="configReady && lines.length" id="process-chain" class="sec">
       <view class="sec-head">
         <text class="sec-title">工艺链</text>
-        <text class="sec-en">Process</text>
+        <text class="sec-en">PROCESS</text>
         <text class="sec-meta mono">{{ lines.length }} 个阶段</text>
       </view>
       <view class="chain">
@@ -82,8 +104,8 @@
     <view class="sec">
       <view class="sec-head">
         <text class="sec-title">热门样品</text>
-        <text class="sec-en">Popular</text>
-        <view class="sec-more" @tap="goAllProducts">查看全部</view>
+        <text class="sec-en">POPULAR</text>
+        <view class="sec-more" @tap="goAllProducts">全部</view>
       </view>
       <view v-if="popularLoading" class="loading"><view class="spin"></view>LOADING</view>
       <view v-else-if="popularError" class="state">
@@ -151,15 +173,15 @@
       </view>
     </view>
 
-    <!-- ⑥ CTA -->
+    <!-- ⑥ CTA（老版晴空蓝渐变） -->
     <view class="sec">
       <view class="cta">
         <text class="cta-en mono">SAMPLE / QUOTE</text>
         <text class="cta-title">需要产品报价或寄样试用？</text>
         <text class="cta-p">提交需求后，业务专员将尽快与您联系</text>
         <view class="cta-btns">
-          <view class="btn cta-btn-a" hover-class="pressed" @tap="goSample">申请寄样</view>
-          <view class="btn cta-btn-b" hover-class="pressed" @tap="goQuote">申请报价</view>
+          <view class="btn cta-btn-a" hover-class="pressed" @tap="goQuote">申请报价</view>
+          <view class="btn cta-btn-b" hover-class="pressed" @tap="goSample">申请寄样</view>
         </view>
       </view>
     </view>
@@ -193,6 +215,33 @@ export default {
   data() {
     return {
       configReady: false,
+      heroSlides: [
+        {
+          key: 's1',
+          img: '/static/img/p03.jpg',
+          kicker: '表面处理化学品 · 一站式供应商',
+          h1a: '特调定制',
+          h1b: '极速出样',
+          p: '由美国 Brady 化学博士主持研发，2013 年创立于深圳；三大系列 300+ 涂镀添加剂，环保添加剂一站式供应。'
+        },
+        {
+          key: 's2',
+          img: '/static/img/p05.jpg',
+          kicker: '三大系列 · 300+ 型号常备现货',
+          h1a: '前处理 / 添加剂 / 后防护',
+          h1b: '涂镀全流程一站备齐',
+          p: '除蜡水、除油粉、代铬添加剂、枪色添加剂、银保护剂等常备库存，参数可比对、配方可定制，全国速发。'
+        },
+        {
+          key: 's3',
+          img: '/static/img/p11.jpg',
+          kicker: '免费寄样 · 到付可抵扣',
+          h1a: '先寄样验证',
+          h1b: '参数达标再合作',
+          p: '提供贴近您产线的样品试用，技术工程师一对一跟进调校；批量采购享梯度价格，长期供应稳定可靠。'
+        }
+      ],
+      heroIndex: 0,
       tags: ['除蜡水', '除油粉', '代铬添加剂', '枪色添加剂', '银保护剂'],
       lines: [],
       stats: [],
@@ -234,6 +283,10 @@ export default {
   },
 
   methods: {
+    onHeroChange(e) {
+      this.heroIndex = e.detail.current || 0;
+    },
+
     syncAppConfig(force) {
       return appConfig.loadConfig({ force: !!force }).then((ac) => {
         this.lines = ac.lines;
@@ -370,73 +423,27 @@ export default {
 </script>
 
 <style>
-/* ---------- Hero ---------- */
-.hero-wrap {
-  padding-top: 12rpx;
-}
-
+/* ---------- Hero（老版晴空玻璃三帧轮播） ---------- */
 .hero {
-  position: relative;
-  padding: 32rpx 30rpx 26rpx;
-  background-color: #0f233d;
-  background-image:
-    linear-gradient(rgba(160, 205, 255, 0.07) 2rpx, transparent 2rpx),
-    linear-gradient(90deg, rgba(160, 205, 255, 0.07) 2rpx, transparent 2rpx);
-  background-size: 40rpx 40rpx;
-  border-radius: 32rpx;
-  overflow: hidden;
-  color: #f2f7ff;
+  padding-top: 16rpx;
 }
 
-.hero-copy {
-  position: relative;
-  z-index: 2;
-  width: 70%;
+.hero-swiper {
+  height: 608rpx;
 }
 
-.hero-kicker {
-  display: block;
-  font-size: 18rpx;
-  letter-spacing: 1.5rpx;
-  color: #7fd9e8;
-  line-height: 1.5;
-}
-
-.hero-h1 {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 46rpx;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.5rpx;
-  color: #ffffff;
-}
-
-.hero-h1:first-of-type {
-  margin-top: 16rpx;
-}
-
-.hero-p {
-  display: block;
-  margin-top: 14rpx;
-  font-size: 20rpx;
-  color: #b7cde8;
-  letter-spacing: 0.5rpx;
-  line-height: 1.5;
+.hero-slide {
+  height: 608rpx;
+  padding: 0 32rpx;
 }
 
 .hero-fig {
-  position: absolute;
-  right: 22rpx;
-  top: 30rpx;
-  width: 188rpx;
-  height: 224rpx;
-  padding: 14rpx;
-  background: #e9eef5;
-  border-radius: 22rpx;
-  transform: rotate(2.5deg);
-  box-shadow: 0 16rpx 34rpx rgba(0, 0, 0, 0.25);
-  z-index: 1;
+  position: relative;
+  height: 300rpx;
+  border-radius: 24rpx;
+  overflow: hidden;
+  border: 2rpx solid var(--line);
+  background: #e7eef8;
 }
 
 .hero-img {
@@ -444,48 +451,109 @@ export default {
   height: 100%;
 }
 
-.hero-search {
+.hero-idx {
+  position: absolute;
+  right: 18rpx;
+  top: 18rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  padding: 0 16rpx;
+  border-radius: 20rpx;
+  background: rgba(20, 41, 75, 0.78);
+  color: #ffffff;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+}
+
+.hero-panel {
   position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  height: 84rpx;
-  margin-top: 28rpx;
-  padding: 0 10rpx 0 22rpx;
+  margin: -48rpx 20rpx 0;
+  padding: 24rpx 26rpx 26rpx;
   background: #ffffff;
+  border: 2rpx solid var(--line);
   border-radius: 22rpx;
 }
 
-.hero-search-ic {
-  width: 30rpx;
-  height: 30rpx;
-  flex-shrink: 0;
-  margin-right: 14rpx;
+.hero-kicker {
+  display: inline-block;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: var(--blue);
+  letter-spacing: 1rpx;
+  padding-bottom: 8rpx;
+  border-bottom: 2rpx solid #dfeafb;
 }
 
-.hero-search-input {
-  flex: 1;
-  min-width: 0;
-  height: 80rpx;
-  font-size: 24rpx;
-  color: #0f233d;
+.hero-h1 {
+  margin-top: 12rpx;
+  font-size: 36rpx;
+  font-weight: 800;
+  line-height: 1.42;
+  color: var(--ink);
+  letter-spacing: 1rpx;
 }
 
-.hero-search-btn {
-  flex-shrink: 0;
-  height: 64rpx;
-  padding: 0 26rpx;
+.hero-h1-a {
+  display: block;
+}
+
+.hero-h1-em {
+  display: block;
+  color: var(--blue);
+}
+
+.hero-p {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.hero-dots {
   display: flex;
-  align-items: center;
   justify-content: center;
-  border-radius: 16rpx;
-  background: #b2662a;
-  color: #ffffff;
-  font-size: 24rpx;
-  font-weight: 700;
+  align-items: center;
+  height: 40rpx;
 }
 
-/* ---------- 任务入口 ---------- */
+.dot {
+  width: 14rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #c6d7ee;
+  margin: 0 6rpx;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.dot.on {
+  width: 40rpx;
+  background: linear-gradient(120deg, #2f6fe8, #0fa8cc);
+}
+
+/* ---------- 搜索 / 标签 / 任务入口 ---------- */
+.hero-search {
+  margin-top: 8rpx;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.tag {
+  height: 48rpx;
+  line-height: 44rpx;
+  padding: 0 22rpx;
+  border-radius: 24rpx;
+  border: 2rpx solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 21rpx;
+  color: var(--muted);
+}
+
 .tasks {
   display: flex;
   gap: 14rpx;
@@ -499,7 +567,7 @@ export default {
   align-items: center;
   justify-content: center;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid var(--line);
   border-radius: 16rpx;
   font-size: 23rpx;
   color: #2c4566;
@@ -507,39 +575,19 @@ export default {
 }
 
 .task-hot {
-  color: #94501d;
-  border-color: #e3c3a4;
-  background: #f8ebdd;
+  color: var(--blue);
+  border-color: #c5d6ee;
+  background: #eaf2ff;
   font-weight: 700;
-}
-
-.tags-wrap {
-  margin-top: 20rpx;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12rpx;
-}
-
-.tag {
-  height: 48rpx;
-  line-height: 44rpx;
-  padding: 0 20rpx;
-  border-radius: 10rpx;
-  border: 2rpx solid #cfdbe9;
-  background: #ffffff;
-  font-size: 21rpx;
-  color: #5c728c;
 }
 
 /* ---------- 工艺链 ---------- */
 .sec-meta {
   margin-left: auto;
   font-size: 20rpx;
-  color: #8ba0b8;
+  color: var(--dim);
   letter-spacing: 1rpx;
+  font-family: var(--mono);
 }
 
 .chain {
@@ -552,7 +600,7 @@ export default {
   min-width: 0;
   padding: 12rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid var(--line);
   border-radius: 22rpx;
 }
 
@@ -561,7 +609,7 @@ export default {
   height: 132rpx;
   border-radius: 14rpx;
   overflow: hidden;
-  background: #edf2f8;
+  background: #eef4fc;
 }
 
 .chain-img {
@@ -577,7 +625,7 @@ export default {
   line-height: 34rpx;
   padding: 0 10rpx;
   border-radius: 8rpx;
-  background: rgba(15, 35, 61, 0.84);
+  background: rgba(20, 41, 75, 0.82);
   color: #ffffff;
   font-size: 18rpx;
   letter-spacing: 1rpx;
@@ -587,8 +635,8 @@ export default {
   display: block;
   margin-top: 12rpx;
   font-size: 23rpx;
-  font-weight: 800;
-  color: #0f233d;
+  font-weight: 700;
+  color: var(--ink);
   line-height: 1.35;
 }
 
@@ -596,7 +644,7 @@ export default {
   display: block;
   margin-top: 4rpx;
   font-size: 19rpx;
-  color: #5c728c;
+  color: var(--muted);
   line-height: 1.4;
 }
 
@@ -614,7 +662,7 @@ export default {
   gap: 16rpx;
   padding: 16rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid var(--line);
   border-radius: 22rpx;
   box-sizing: border-box;
 }
@@ -624,8 +672,8 @@ export default {
   height: 96rpx;
   flex-shrink: 0;
   border-radius: 12rpx;
-  background: #edf2f8;
-  border: 2rpx solid #e2eaf4;
+  background: #eef4fc;
+  border: 2rpx solid #e3ecfa;
 }
 
 .pop-body {
@@ -637,7 +685,7 @@ export default {
   display: block;
   font-size: 19rpx;
   font-weight: 700;
-  color: #94501d;
+  color: var(--blue);
   letter-spacing: 0.5rpx;
   line-height: 1.4;
 }
@@ -647,7 +695,7 @@ export default {
   margin-top: 4rpx;
   font-size: 24rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: var(--ink);
   line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -661,14 +709,14 @@ export default {
   margin-top: 6rpx;
   font-size: 19rpx;
   font-weight: 700;
-  color: #b2662a;
+  color: var(--blue);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .pop-sub-dim {
-  color: #8ba0b8;
+  color: var(--dim);
   font-weight: 500;
 }
 
@@ -680,7 +728,7 @@ export default {
 .stats {
   display: flex;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid var(--line);
   border-radius: 24rpx;
   padding: 28rpx 0;
 }
@@ -688,7 +736,7 @@ export default {
 .stat {
   flex: 1;
   text-align: center;
-  border-right: 2rpx solid #e8eff7;
+  border-right: 2rpx solid #eef3fa;
   padding: 0 6rpx;
 }
 
@@ -700,7 +748,7 @@ export default {
   display: block;
   font-size: 34rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: var(--ink);
   line-height: 1.2;
 }
 
@@ -708,14 +756,14 @@ export default {
   display: block;
   margin-top: 8rpx;
   font-size: 19rpx;
-  color: #5c728c;
+  color: var(--muted);
   line-height: 1.45;
 }
 
 /* ---------- FAQ ---------- */
 .faq-card {
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid var(--line);
   border-radius: 24rpx;
   overflow: hidden;
 }
@@ -724,7 +772,7 @@ export default {
   display: flex;
   align-items: flex-start;
   padding: 26rpx 24rpx;
-  border-bottom: 2rpx solid #e8eff7;
+  border-bottom: 2rpx solid #eef3fa;
 }
 
 .faq-row:last-child {
@@ -736,7 +784,7 @@ export default {
   width: 64rpx;
   font-size: 22rpx;
   font-weight: 700;
-  color: #b2662a;
+  color: var(--blue);
   line-height: 1.6;
 }
 
@@ -749,7 +797,7 @@ export default {
   display: block;
   font-size: 27rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: var(--ink);
   line-height: 1.55;
 }
 
@@ -757,7 +805,7 @@ export default {
   display: block;
   margin-top: 12rpx;
   font-size: 24rpx;
-  color: #5c728c;
+  color: var(--muted);
   line-height: 1.8;
 }
 
@@ -774,7 +822,7 @@ export default {
 .faq-plus::after {
   content: '';
   position: absolute;
-  background: #8ba0b8;
+  background: #8fa3c0;
   border-radius: 2rpx;
 }
 
@@ -802,15 +850,11 @@ export default {
   border: 0;
 }
 
-/* ---------- CTA ---------- */
+/* ---------- CTA（老版晴空蓝渐变） ---------- */
 .cta {
   padding: 36rpx 32rpx 34rpx;
-  border-radius: 28rpx;
-  background-color: #0f233d;
-  background-image:
-    linear-gradient(rgba(160, 205, 255, 0.07) 2rpx, transparent 2rpx),
-    linear-gradient(90deg, rgba(160, 205, 255, 0.07) 2rpx, transparent 2rpx);
-  background-size: 40rpx 40rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(135deg, #17335f, #23509a);
   color: #ffffff;
   overflow: hidden;
 }
@@ -819,7 +863,7 @@ export default {
   display: block;
   font-size: 19rpx;
   letter-spacing: 3rpx;
-  color: #7fd9e8;
+  color: rgba(255, 255, 255, 0.62);
 }
 
 .cta-title {
@@ -846,18 +890,18 @@ export default {
 
 .cta-btn-a {
   flex: 1;
+  background: #ffffff;
+  color: #1c3f78;
+  border-color: #ffffff;
   height: 84rpx;
-  background: #b2662a;
-  border-color: #b2662a;
-  color: #ffffff;
 }
 
 .cta-btn-b {
   flex: 1;
-  height: 84rpx;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
   border-color: rgba(255, 255, 255, 0.55);
+  height: 84rpx;
 }
 
 /* ---------- 页脚 ---------- */
@@ -869,12 +913,12 @@ export default {
 .foot-line {
   display: block;
   font-size: 22rpx;
-  color: #5c728c;
+  color: var(--muted);
   line-height: 1.9;
 }
 
 .foot-tel {
-  color: #94501d;
+  color: var(--blue);
   font-weight: 700;
 }
 
@@ -882,7 +926,7 @@ export default {
   display: block;
   margin-top: 12rpx;
   font-size: 19rpx;
-  color: #8ba0b8;
+  color: var(--dim);
   letter-spacing: 1rpx;
 }
 </style>

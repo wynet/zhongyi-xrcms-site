@@ -602,7 +602,7 @@ export default {
   gap: 20rpx;
   margin-top: 28rpx;
   padding: 20rpx;
-  background: #f7faff;
+  background: #f4f9ff;
   border: 2rpx solid var(--line);
   border-radius: 20rpx;
 }
@@ -611,7 +611,7 @@ export default {
   width: 120rpx;
   height: 120rpx;
   border-radius: 16rpx;
-  background: #edf2f8;
+  background: #eef4fc;
   flex-shrink: 0;
 }
 
@@ -664,9 +664,9 @@ export default {
   line-height: 72rpx;
   text-align: center;
   border-radius: 16rpx;
-  background: #f8ebdd;
-  border: 2rpx solid #e3c3a4;
-  color: #94501d;
+  background: #eaf2ff;
+  border: 2rpx solid #c5d6ee;
+  color: #23509a;
   font-size: 19rpx;
   font-weight: 700;
   letter-spacing: 1rpx;
@@ -793,7 +793,7 @@ export default {
   width: 140rpx;
   height: 140rpx;
   border-radius: 18rpx;
-  background: #edf2f8;
+  background: #eef4fc;
   flex-shrink: 0;
 }
 
@@ -831,7 +831,7 @@ export default {
   align-items: center;
   margin-top: 24rpx;
   padding-top: 22rpx;
-  border-top: 2rpx solid #e8eff7;
+  border-top: 2rpx solid #eef3fa;
 }
 
 .qty-label {
@@ -856,7 +856,7 @@ export default {
   justify-content: center;
   font-size: 34rpx;
   color: var(--ink);
-  background: #f7faff;
+  background: #f4f9ff;
 }
 
 .qty-btn.off {
@@ -898,7 +898,7 @@ export default {
   justify-content: space-between;
   margin-top: 22rpx;
   padding-top: 20rpx;
-  border-top: 2rpx solid #e8eff7;
+  border-top: 2rpx solid #eef3fa;
 }
 
 .sum-total-label {
@@ -944,8 +944,8 @@ export default {
   align-items: center;
   margin: 20rpx 32rpx 0;
   padding: 20rpx 22rpx;
-  background: #e2f5f8;
-  border: 2rpx solid #bfe5ec;
+  background: #e8f8fc;
+  border: 2rpx solid #bfe8f2;
   border-radius: 18rpx;
 }
 

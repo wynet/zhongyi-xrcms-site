@@ -66,7 +66,7 @@
             <text class="ad-label">设为默认地址</text>
             <text class="ad-hint">下单与寄样时优先带入该地址</text>
           </view>
-          <switch :checked="isDefault" color="#b2662a" @change="onDefaultChange" />
+          <switch :checked="isDefault" color="#2f6fe8" @change="onDefaultChange" />
         </view>
       </view>
 
@@ -319,8 +319,8 @@ export default {
   width: 100%;
   box-sizing: border-box;
   border-radius: 16rpx;
-  border: 2rpx solid #cfdbe9;
-  background: #f7faff;
+  border: 2rpx solid #dbe6f6;
+  background: #f4f9ff;
   font-size: 28rpx;
   color: var(--ink);
 }

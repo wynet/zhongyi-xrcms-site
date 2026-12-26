@@ -377,7 +377,7 @@ export default {
   justify-content: center;
   padding: 20rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 24rpx;
   box-sizing: border-box;
 }
@@ -388,7 +388,7 @@ export default {
   top: 10rpx;
   font-size: 16rpx;
   letter-spacing: 1rpx;
-  color: #b2662a;
+  color: #2f6fe8;
   line-height: 1.4;
 }
 
@@ -408,7 +408,7 @@ export default {
 .crumb {
   font-size: 19rpx;
   letter-spacing: 1rpx;
-  color: #5c728c;
+  color: #5b7394;
   line-height: 1.5;
 }
 
@@ -418,7 +418,7 @@ export default {
   font-weight: 800;
   letter-spacing: -1rpx;
   line-height: 1.05;
-  color: #0f233d;
+  color: #14294b;
 }
 
 .spec-name {
@@ -426,7 +426,7 @@ export default {
   margin-top: 10rpx;
   font-size: 29rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.4;
 }
 
@@ -441,8 +441,8 @@ export default {
   height: 38rpx;
   line-height: 34rpx;
   padding: 0 12rpx;
-  background: #eaf2fc;
-  border: 2rpx solid #d3e2f5;
+  background: #eef4ff;
+  border: 2rpx solid #c9dcff;
   color: #2c4566;
   border-radius: 8rpx;
   font-size: 18rpx;
@@ -454,7 +454,7 @@ export default {
   margin-top: 12rpx;
   font-size: 21rpx;
   line-height: 1.65;
-  color: #5c728c;
+  color: #5b7394;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -470,8 +470,8 @@ export default {
   gap: 16rpx;
   margin: 20rpx 32rpx 0;
   padding: 20rpx 24rpx;
-  background: #f8ebdd;
-  border: 2rpx solid #e7c9aa;
+  background: #eaf2ff;
+  border: 2rpx solid #cfe0f8;
   border-radius: 20rpx;
 }
 
@@ -482,7 +482,7 @@ export default {
 .strip-small {
   display: block;
   font-size: 19rpx;
-  color: #94501d;
+  color: #23509a;
   line-height: 1.4;
 }
 
@@ -491,7 +491,7 @@ export default {
   margin-top: 4rpx;
   font-size: 28rpx;
   font-weight: 800;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.3;
 }
 
@@ -499,7 +499,7 @@ export default {
   display: inline-block;
   margin-top: 4rpx;
   font-size: 19rpx;
-  color: #94501d;
+  color: #23509a;
   letter-spacing: 0.5rpx;
 }
 
@@ -510,7 +510,7 @@ export default {
   font-size: 19rpx;
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
-  color: #94501d;
+  color: #23509a;
   line-height: 1.5;
 }
 
@@ -521,7 +521,7 @@ export default {
   margin: 20rpx 32rpx 0;
   padding: 16rpx 20rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 18rpx;
 }
 
@@ -529,14 +529,14 @@ export default {
   flex-shrink: 0;
   padding: 6rpx 14rpx;
   border-radius: 8rpx;
-  background: #e9eff7;
+  background: #e5eefb;
   font-size: 19rpx;
-  color: #5c728c;
+  color: #5b7394;
   line-height: 1.4;
 }
 
 .route-node.on {
-  background: #0f233d;
+  background: #14294b;
   color: #ffffff;
   font-weight: 700;
 }
@@ -544,7 +544,7 @@ export default {
 .route-link {
   flex: 1;
   height: 2rpx;
-  background: #b2c5dc;
+  background: #c5d6ee;
   margin: 0 10rpx;
 }
 
@@ -552,7 +552,7 @@ export default {
 .block-box {
   margin: 20rpx 32rpx 0;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 24rpx;
   overflow: hidden;
 }
@@ -562,21 +562,21 @@ export default {
   align-items: baseline;
   justify-content: space-between;
   padding: 18rpx 22rpx;
-  background: #f7faff;
-  border-bottom: 2rpx solid #cfdbe9;
+  background: #f4f9ff;
+  border-bottom: 2rpx solid #dbe6f6;
 }
 
 .block-title {
   font-size: 25rpx;
   font-weight: 800;
-  color: #0f233d;
+  color: #14294b;
 }
 
 .block-en {
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
   font-size: 19rpx;
-  color: #5c728c;
+  color: #5b7394;
 }
 
 .params {
@@ -588,8 +588,8 @@ export default {
   width: 50%;
   padding: 18rpx 22rpx;
   box-sizing: border-box;
-  border-right: 2rpx solid #e8eff7;
-  border-bottom: 2rpx solid #e8eff7;
+  border-right: 2rpx solid #eef3fa;
+  border-bottom: 2rpx solid #eef3fa;
 }
 
 .param:nth-child(2n) {
@@ -599,7 +599,7 @@ export default {
 .param-k {
   display: block;
   font-size: 19rpx;
-  color: #5c728c;
+  color: #5b7394;
   line-height: 1.4;
 }
 
@@ -608,7 +608,7 @@ export default {
   margin-top: 4rpx;
   font-size: 24rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.45;
   word-break: break-all;
 }
@@ -622,15 +622,15 @@ export default {
 
 .params-toggle-tx {
   font-size: 21rpx;
-  color: #94501d;
+  color: #23509a;
   font-weight: 600;
 }
 
 .chev {
   width: 12rpx;
   height: 12rpx;
-  border-right: 2rpx solid #94501d;
-  border-bottom: 2rpx solid #94501d;
+  border-right: 2rpx solid #23509a;
+  border-bottom: 2rpx solid #23509a;
   transform: rotate(45deg) translateY(-2rpx);
   margin-left: 12rpx;
 }
@@ -655,7 +655,7 @@ export default {
   display: block;
   font-size: 25rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.4;
 }
 
@@ -663,7 +663,7 @@ export default {
   display: block;
   margin-top: 2rpx;
   font-size: 19rpx;
-  color: #5c728c;
+  color: #5b7394;
   line-height: 1.5;
 }
 
@@ -673,9 +673,9 @@ export default {
   line-height: 48rpx;
   padding: 0 20rpx;
   border-radius: 12rpx;
-  background: #f8ebdd;
-  border: 2rpx solid #e7c9aa;
-  color: #94501d;
+  background: #eaf2ff;
+  border: 2rpx solid #cfe0f8;
+  color: #23509a;
   font-size: 20rpx;
   box-sizing: border-box;
 }
@@ -689,7 +689,7 @@ export default {
 .content rich-text {
   display: block;
   font-size: 25rpx;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.8;
 }
 
@@ -715,7 +715,7 @@ export default {
   width: 252rpx;
   margin-right: 18rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 22rpx;
   overflow: hidden;
 }
@@ -728,7 +728,7 @@ export default {
   position: relative;
   height: 176rpx;
   padding: 14rpx;
-  background: #edf2f8;
+  background: #eef4fc;
   box-sizing: border-box;
 }
 
@@ -748,7 +748,7 @@ export default {
   background: rgba(255, 255, 255, 0.94);
   font-size: 17rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: #14294b;
 }
 
 .rel-body {
@@ -759,7 +759,7 @@ export default {
   display: block;
   font-size: 19rpx;
   font-weight: 700;
-  color: #94501d;
+  color: #23509a;
   line-height: 1.4;
 }
 
@@ -768,7 +768,7 @@ export default {
   margin-top: 4rpx;
   font-size: 23rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -784,24 +784,24 @@ export default {
   justify-content: space-between;
   margin-top: 10rpx;
   padding-top: 10rpx;
-  border-top: 2rpx dashed #cfdbe9;
+  border-top: 2rpx dashed #dbe6f6;
 }
 
 .rel-price {
   font-size: 22rpx;
   font-weight: 700;
-  color: #b2662a;
+  color: #2f6fe8;
 }
 
 .rel-price-dim {
-  color: #8ba0b8;
+  color: #8fa3c0;
   font-weight: 500;
   font-size: 20rpx;
 }
 
 .rel-act {
   font-size: 19rpx;
-  color: #94501d;
+  color: #23509a;
   font-weight: 600;
 }
 
@@ -814,8 +814,8 @@ export default {
   z-index: 99;
   display: flex;
   gap: 16rpx;
-  background: #fbfdff;
-  border-top: 2rpx solid #cfdbe9;
+  background: #ffffff;
+  border-top: 2rpx solid #dbe6f6;
   padding: 16rpx 28rpx calc(16rpx + env(safe-area-inset-bottom));
 }
 
@@ -834,13 +834,13 @@ export default {
 .cta-ghost {
   flex: 0.86;
   background: #ffffff;
-  border: 2rpx solid #0f233d;
-  color: #0f233d;
+  border: 2rpx solid #14294b;
+  color: #14294b;
 }
 
 .cta-pri {
-  background: #b2662a;
-  border: 2rpx solid #b2662a;
+  background: #2f6fe8;
+  border: 2rpx solid #2f6fe8;
   color: #ffffff;
   box-shadow: 0 10rpx 24rpx -14rpx rgba(178, 102, 42, 0.85);
 }

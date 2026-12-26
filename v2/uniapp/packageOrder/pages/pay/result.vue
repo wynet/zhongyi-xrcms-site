@@ -221,8 +221,8 @@ export default {
 }
 
 .ring-blue {
-  background: #e2f5f8;
-  border: 2rpx solid #bfe5ec;
+  background: #e8f8fc;
+  border: 2rpx solid #bfe8f2;
 }
 
 .ring-green {
@@ -334,7 +334,7 @@ export default {
   align-items: flex-start;
   justify-content: space-between;
   padding: 22rpx 0;
-  border-bottom: 2rpx solid #e8eff7;
+  border-bottom: 2rpx solid #eef3fa;
   gap: 24rpx;
 }
 

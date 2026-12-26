@@ -81,7 +81,7 @@
           maxlength="60"
           placeholder="请输入其他产品型号 / 名称"
           placeholder-class="ph"
-          placeholder-style="color:#8ba0b8"
+          placeholder-style="color:#8fa3c0"
           @input="onModelInput"
         />
         <view v-if="isSample && estimateCount > 0" class="fee-est">
@@ -749,7 +749,7 @@ export default {
 .form-en {
   display: block;
   font-size: 19rpx;
-  color: var(--copper-deep);
+  color: var(--blue);
   letter-spacing: 2rpx;
 }
 
@@ -785,13 +785,13 @@ export default {
   height: 54rpx;
   line-height: 54rpx;
   border-radius: 12rpx;
-  background: #e9eff7;
+  background: #e5eefb;
   font-size: 21rpx;
-  color: #5c728c;
+  color: #5b7394;
 }
 
 .step.on {
-  background: #0f233d;
+  background: #14294b;
   color: #ffffff;
   font-weight: 700;
 }
@@ -799,7 +799,7 @@ export default {
 .step-arrow {
   flex-shrink: 0;
   font-size: 22rpx;
-  color: #b2c5dc;
+  color: #c5d6ee;
 }
 
 /* 已选产品清单 */
@@ -817,17 +817,17 @@ export default {
 .chosen-title {
   font-size: 25rpx;
   font-weight: 800;
-  color: #0f233d;
+  color: #14294b;
 }
 
 .chosen-sub {
   font-size: 19rpx;
-  color: #5c728c;
+  color: #5b7394;
 }
 
 .chosen {
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 20rpx;
   overflow: hidden;
 }
@@ -836,7 +836,7 @@ export default {
   display: flex;
   align-items: center;
   padding: 14rpx 18rpx;
-  border-bottom: 2rpx solid #e8eff7;
+  border-bottom: 2rpx solid #eef3fa;
 }
 
 .chosen-item:last-child {
@@ -849,8 +849,8 @@ export default {
   flex-shrink: 0;
   margin-right: 16rpx;
   border-radius: 12rpx;
-  background: #edf2f8;
-  border: 2rpx solid #e2eaf4;
+  background: #eef4fc;
+  border: 2rpx solid #e3ecfa;
 }
 
 .chosen-tx {
@@ -862,7 +862,7 @@ export default {
   display: block;
   font-size: 19rpx;
   font-weight: 700;
-  color: #94501d;
+  color: #23509a;
   line-height: 1.4;
 }
 
@@ -871,7 +871,7 @@ export default {
   margin-top: 2rpx;
   font-size: 25rpx;
   font-weight: 700;
-  color: #0f233d;
+  color: #14294b;
   line-height: 1.4;
   word-break: break-all;
 }
@@ -881,7 +881,7 @@ export default {
   padding: 0 10rpx 0 16rpx;
   font-size: 34rpx;
   line-height: 1;
-  color: #8ba0b8;
+  color: #8fa3c0;
 }
 
 .add-more {
@@ -892,7 +892,7 @@ export default {
   border: 2rpx dashed #d9b592;
   border-radius: 16rpx;
   background: rgba(248, 235, 221, 0.42);
-  color: #94501d;
+  color: #23509a;
   font-size: 23rpx;
   font-weight: 600;
   box-sizing: border-box;
@@ -907,7 +907,7 @@ export default {
   gap: 18rpx;
   margin-top: 18rpx;
   padding: 22rpx 24rpx;
-  background: #0f233d;
+  background: #14294b;
   border-radius: 20rpx;
   overflow: hidden;
 }
@@ -943,7 +943,7 @@ export default {
   font-size: 44rpx;
   font-weight: 800;
   line-height: 1.1;
-  color: #ffd9b3;
+  color: #9fe8f6;
 }
 
 .fee-est-side {
@@ -964,7 +964,7 @@ export default {
   margin: 0 32rpx;
   padding: 30rpx 28rpx 34rpx;
   background: #ffffff;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 24rpx;
 }
 
@@ -973,8 +973,8 @@ export default {
   align-items: center;
   margin-bottom: 28rpx;
   padding: 18rpx 22rpx;
-  background: #f7faff;
-  border: 2rpx solid #cfdbe9;
+  background: #f4f9ff;
+  border: 2rpx solid #dbe6f6;
   border-radius: 16rpx;
 }
 
@@ -999,8 +999,8 @@ export default {
   align-items: center;
   margin-bottom: 28rpx;
   padding: 20rpx 22rpx;
-  background: #e2f5f8;
-  border: 2rpx solid #bfe5ec;
+  background: #e8f8fc;
+  border: 2rpx solid #bfe8f2;
   border-radius: 18rpx;
 }
 
@@ -1011,8 +1011,8 @@ export default {
   text-align: center;
   border-radius: 14rpx;
   background: #ffffff;
-  border: 2rpx solid #bfe5ec;
-  color: #076c80;
+  border: 2rpx solid #bfe8f2;
+  color: #0b7f99;
   font-size: 20rpx;
   font-weight: 700;
   flex-shrink: 0;
@@ -1076,9 +1076,9 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 18rpx;
-  border: 2rpx solid #e3c3a4;
-  background: #f8ebdd;
-  color: #94501d;
+  border: 2rpx solid #c5d6ee;
+  background: #eaf2ff;
+  color: #23509a;
   font-size: 23rpx;
   font-weight: 600;
 }
@@ -1149,8 +1149,8 @@ export default {
   margin-top: 18rpx;
   padding: 6rpx 20rpx;
   border-radius: 20rpx;
-  background: #f7faff;
-  border: 2rpx solid #cfdbe9;
+  background: #f4f9ff;
+  border: 2rpx solid #dbe6f6;
   font-size: 21rpx;
   color: var(--muted);
 }
@@ -1168,8 +1168,8 @@ export default {
 .fee-box {
   margin-top: 30rpx;
   padding: 24rpx 24rpx 26rpx;
-  background: #0f233d;
-  border: 2rpx solid #0f233d;
+  background: #14294b;
+  border: 2rpx solid #14294b;
   border-radius: 20rpx;
   text-align: left;
 }
@@ -1189,7 +1189,7 @@ export default {
 .fee-amt {
   font-size: 44rpx;
   font-weight: 800;
-  color: #ffd9b3;
+  color: #9fe8f6;
   line-height: 1.1;
 }
 
@@ -1226,7 +1226,7 @@ export default {
 .done-tel {
   margin-top: 28rpx;
   font-size: 23rpx;
-  color: #94501d;
+  color: #23509a;
   font-weight: 600;
 }
 
@@ -1284,11 +1284,11 @@ export default {
   height: 76rpx;
   padding: 0 22rpx;
   box-sizing: border-box;
-  background: #f7faff;
-  border: 2rpx solid #cfdbe9;
+  background: #f4f9ff;
+  border: 2rpx solid #dbe6f6;
   border-radius: 14rpx;
   font-size: 26rpx;
-  color: #0f233d;
+  color: #14294b;
 }
 
 .sheet-body {
@@ -1302,7 +1302,7 @@ export default {
   align-items: center;
   gap: 18rpx;
   padding: 22rpx 6rpx;
-  border-bottom: 2rpx solid #e8eff7;
+  border-bottom: 2rpx solid #eef3fa;
 }
 
 .opt-img {
@@ -1310,21 +1310,21 @@ export default {
   height: 88rpx;
   flex-shrink: 0;
   border-radius: 14rpx;
-  background: #edf2f8;
-  border: 2rpx solid #e2eaf4;
+  background: #eef4fc;
+  border: 2rpx solid #e3ecfa;
 }
 
 .opt-manual {
   margin-top: 16rpx;
   padding: 20rpx 16rpx;
-  border: 2rpx solid #cfdbe9;
+  border: 2rpx solid #dbe6f6;
   border-radius: 16rpx;
-  background: #f7faff;
+  background: #f4f9ff;
 }
 
 .opt-manual.on {
-  border-color: #e3c3a4;
-  background: #f8ebdd;
+  border-color: #c5d6ee;
+  background: #eaf2ff;
 }
 
 .opt-check {
@@ -1332,7 +1332,7 @@ export default {
   height: 36rpx;
   flex-shrink: 0;
   border-radius: 50%;
-  border: 3rpx solid #b2c5dc;
+  border: 3rpx solid #c5d6ee;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1343,8 +1343,8 @@ export default {
 }
 
 .opt.on .opt-check {
-  background: #b2662a;
-  border-color: #b2662a;
+  background: #2f6fe8;
+  border-color: #2f6fe8;
 }
 
 .opt-text {
@@ -1382,13 +1382,13 @@ export default {
 }
 
 .sheet-btn.ghost {
-  background: #f7faff;
-  color: #5c728c;
-  border: 2rpx solid #cfdbe9;
+  background: #f4f9ff;
+  color: #5b7394;
+  border: 2rpx solid #dbe6f6;
 }
 
 .sheet-btn.pri {
-  background: #b2662a;
+  background: #2f6fe8;
   color: #ffffff;
 }
 
