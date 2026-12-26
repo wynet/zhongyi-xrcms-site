@@ -59,7 +59,7 @@ class Admin_member_ext extends \Phpcmf\Common {
     }
 
     /** O-02：带筛选的查询构建（COUNT 与取数各建一次，避免复用同一 builder 状态被污染） */
-    private function _build_query($layer, $keyword) {
+    private function _build_query($layer, $keyword, $source = '') {
         $b = \Phpcmf\Service::M('member_ext', 'zybiz')->db->table('zy_member_ext');
         if ($layer !== '') {
             $this->_layer_where($b, $layer, SYS_TIME - 86400 * 90);
@@ -70,13 +70,16 @@ class Admin_member_ext extends \Phpcmf\Common {
                 ->orLike('name', $keyword)
                 ->groupEnd();
         }
+        if ($source !== '') {
+            $b->where('source', $source);
+        }
         return $b;
     }
 
     /** O-02：四个分层计数一条 SQL（SUM 布尔表达式），口径同 _layer_where + calc_layer */
-    private function _layer_counts($keyword) {
+    private function _layer_counts($keyword, $source = '') {
         $t90 = SYS_TIME - 86400 * 90;
-        $b = $this->_build_query('', $keyword);
+        $b = $this->_build_query('', $keyword, $source);
         $r = $b->select('
             SUM(order_count > 0 AND last_order_time >= '.$t90.') a,
             SUM(order_count > 0 AND last_order_time < '.$t90.') b,
@@ -91,23 +94,27 @@ class Admin_member_ext extends \Phpcmf\Common {
         ];
     }
 
-    /** 客户档案列表（O-02：SQL 分页） */
+    /** 客户档案列表（O-02：SQL 分页；支持渠道来源筛选 mp/h5/pc） */
     public function index() {
 
         $input = \Phpcmf\Service::L('input');
         $layer = (string)$input->get('layer');
         $keyword = trim((string)$input->get('keyword'));
+        $source = (string)$input->get('source');
         // 分层参数白名单，非法值按全部处理
         if ($layer !== '' && !in_array($layer, $this->layers(), true)) {
             $layer = '';
+        }
+        if (!in_array($source, ['mp', 'h5', 'pc'], true)) {
+            $source = '';
         }
 
         $M = \Phpcmf\Service::M('member_ext', 'zybiz');
         $page = max(1, (int)$input->get('page'));
         $size = 20;
 
-        $total = $this->_build_query($layer, $keyword)->countAllResults();
-        $list = $this->_build_query($layer, $keyword)
+        $total = $this->_build_query($layer, $keyword, $source)->countAllResults();
+        $list = $this->_build_query($layer, $keyword, $source)
             ->orderBy('updatetime', 'desc')
             ->limit($size, ($page - 1) * $size)
             ->get()->getResultArray();
@@ -122,15 +129,16 @@ class Admin_member_ext extends \Phpcmf\Common {
             'list' => $list,
             'total' => $total,
             'mypages' => \Phpcmf\Service::L('input')->table_page(
-                dr_url('zybiz/admin_member_ext/index', ['layer' => $layer, 'keyword' => $keyword]),
+                dr_url('zybiz/admin_member_ext/index', ['layer' => $layer, 'keyword' => $keyword, 'source' => $source]),
                 $total,
                 ['curpage' => $page, 'pagesize' => $size],
                 $size
             ),
             'layer' => $layer,
             'keyword' => $keyword,
+            'source' => $source,
             'layers' => $this->layers(),
-            'layerCount' => $this->_layer_counts($keyword),
+            'layerCount' => $this->_layer_counts($keyword, $source),
         ]);
         \Phpcmf\Service::V()->display('member_list.html');
     }

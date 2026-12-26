@@ -29,8 +29,16 @@
             <input type="text" class="form-control" placeholder="手机号 / 姓名" value="{php echo htmlspecialchars((string)$keyword, ENT_QUOTES, 'UTF-8');}" name="keyword" />
         </div>
         <div class="col-md-2">
+            <select name="source" class="form-control btn-sm" style="height:34px">
+                <option value="">全部来源</option>
+                <option value="mp" {if $source == 'mp'}selected{/if}>小程序</option>
+                <option value="h5" {if $source == 'h5'}selected{/if}>H5官网</option>
+                <option value="pc" {if $source == 'pc'}selected{/if}>PC官网</option>
+            </select>
+        </div>
+        <div class="col-md-2">
             <button type="submit" class="btn blue btn-sm onloading"><i class="fa fa-search"></i> 搜索</button>
-            <a href="{dr_url('zybiz/admin_member_ext/export', ['layer' => $layer, 'keyword' => $keyword])}" class="btn green btn-sm"><i class="fa fa-download"></i> 导出名单</a>
+            <a href="{dr_url('zybiz/admin_member_ext/export', ['layer' => $layer, 'keyword' => $keyword, 'source' => $source])}" class="btn green btn-sm"><i class="fa fa-download"></i> 导出名单</a>
         </div>
     </form>
 
@@ -40,6 +48,7 @@
             <tr class="heading">
                 <th width="100">姓名</th>
                 <th width="120">手机号</th>
+                <th width="80" style="text-align:center">来源</th>
                 <th width="90" style="text-align:center">分层</th>
                 <th width="70" style="text-align:center">订单数</th>
                 <th width="90" style="text-align:right">累计金额</th>
@@ -54,6 +63,12 @@
             <tr>
                 <td>{php echo htmlspecialchars((string)dr_strcut($t['name'], 8), ENT_QUOTES, 'UTF-8');}</td>
                 <td><b>{php echo htmlspecialchars((string)$t['phone'], ENT_QUOTES, 'UTF-8');}</b></td>
+                <td style="text-align:center">
+                    {if $t.source == 'mp'}<span class="badge badge-success">小程序</span>
+                    {elseif $t.source == 'h5'}<span class="badge badge-info">H5官网</span>
+                    {elseif $t.source == 'pc'}<span class="badge badge-primary">PC官网</span>
+                    {else}<span class="badge badge-default">未知</span>{/if}
+                </td>
                 <td style="text-align:center">
                     {if $t.rfm_layer == '活跃成交'}<span class="badge badge-success">活跃成交</span>
                     {elseif $t.rfm_layer == '沉睡客户'}<span class="badge badge-warning">沉睡客户</span>
@@ -71,7 +86,7 @@
             </tr>
             {/loop}
             {if !$list}
-            <tr><td colspan="9" style="text-align:center;padding:30px;color:#999">暂无客户档案</td></tr>
+            <tr><td colspan="10" style="text-align:center;padding:30px;color:#999">暂无客户档案</td></tr>
             {/if}
             </tbody>
         </table>

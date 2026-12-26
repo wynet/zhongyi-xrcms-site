@@ -24,11 +24,14 @@ class Member_ext extends \Phpcmf\Model {
      * member_id 归并优先级：手机号验证过的 uid > member 表 phone 匹配 > 0（游客待归并）
      * @return array 档案行
      */
-    public function find_or_create_by_phone($phone, $uid = 0, $name = '') {
+    public function find_or_create_by_phone($phone, $uid = 0, $name = '', $source = null) {
 
         $phone = dr_safe_replace((string)$phone);
         if ($phone === '') {
             return [];
+        }
+        if ($source === null) {
+            $source = $this->detect_source();
         }
 
         $row = $this->tb()->where('phone', $phone)->get()->getRowArray();
@@ -44,6 +47,13 @@ class Member_ext extends \Phpcmf\Model {
             }
             if ($name !== '' && (string)$row['name'] === '') {
                 $upd['name'] = dr_safe_replace($name);
+            }
+            // 来源标识：已有档案 source 为空时补记首次已知来源，非空不覆盖
+            if ($source === null) {
+                $source = $this->detect_source();
+            }
+            if ($source !== '' && (string)$row['source'] === '') {
+                $upd['source'] = $source;
             }
             if ($upd) {
                 $upd['updatetime'] = SYS_TIME;
@@ -69,6 +79,7 @@ class Member_ext extends \Phpcmf\Model {
                 'rfm_layer' => '',
                 'labels' => json_encode([], JSON_UNESCAPED_UNICODE),
                 'device_id' => '',
+                'source' => $source,
                 'inputtime' => SYS_TIME,
                 'updatetime' => SYS_TIME,
             ]);
@@ -77,6 +88,22 @@ class Member_ext extends \Phpcmf\Model {
             // 唯一索引冲突 → 并发建档，回读
             return $this->tb()->where('phone', $phone)->get()->getRowArray() ?: [];
         }
+    }
+
+    /** 渠道来源自动探测：mp=小程序 / h5=移动官网 / pc=PC官网 / ''=非HTTP上下文（支付回调等，不打标） */
+    public function detect_source() {
+        $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+        if ($ua === '') {
+            return '';
+        }
+        // 微信小程序 wx.request 的 UA 固定含 miniProgram（不区分大小写）
+        if (stripos($ua, 'miniProgram') !== false) {
+            return 'mp';
+        }
+        if (preg_match('/Mobile|Android|iPhone|iPad/i', $ua)) {
+            return 'h5';
+        }
+        return 'pc';
     }
 
     /** V-08 复核：member_id 绑定须经手机号验证——uid 仅在其会员表 phone 与档案 phone 一致时采用；否则按手机号匹配会员 */
