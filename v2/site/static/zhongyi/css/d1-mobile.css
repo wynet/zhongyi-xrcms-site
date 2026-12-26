@@ -1,0 +1,375 @@
+/* =========================================================
+   中亿泰昌 · 官网 H5 V2.0.0 主题覆盖层（方案 D1「工艺配方台」）
+   加载顺序：必须在 mobile.css 之后（template/mobile/zhongyi/home/header.html）
+   与 uni-app V2.0.0 共用同一套设计语言：
+   - 墨蓝 #0f233d 深色区块 / 雾蓝 #edf2f8 页面底
+   - 白卡 #fbfdff + 发丝边框 #cfdbe9
+   - 信号铜 #b2662a 只给主行动（寄样 / 支付 / 购买），深铜 #94501d，浅铜 #f8ebdd
+   版本号：改动本文件请同步升 header.html 的 ?v=
+   ========================================================= */
+
+:root{
+  --mbg:#edf2f8;
+  --mline:#cfdbe9;
+  --mblue:#0f233d;
+  --mcyan:#0b96b3;
+  --mgrad:linear-gradient(120deg,#17335f,#0f233d);
+  --mamber:#b2662a;
+  --mtext:#0f233d;
+  --mmuted:#5c728c;
+  --mdim:#8ba0b8;
+  --mglow:0 8px 18px -12px rgba(15,35,61,.35);
+  --mmono:'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace;
+}
+
+html,
+body{
+  background:#edf2f8;
+}
+body{
+  background-image:none;
+  color:#0f233d;
+}
+a{ color:#0f233d; }
+
+/* ===== 顶栏 / 搜索 / 横滑导航 ===== */
+.m-topbar{
+  background:#fbfdff;
+  border-bottom:1px solid #cfdbe9;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  box-shadow:none;
+}
+.m-logo b{ color:#0f233d; }
+.m-logo span{ color:#8ba0b8; }
+.m-logo::before{
+  background:#0f233d;
+  box-shadow:none;
+}
+.m-hotline{
+  background:#f8ebdd;
+  color:#94501d;
+  border:1px solid #e3c3a4;
+  border-radius:10px;
+  box-shadow:none;
+}
+.m-searchbar form{
+  background:#fff;
+  border-color:#cfdbe9;
+  border-radius:10px;
+}
+.m-searchbar button{
+  background:#b2662a;
+  border-radius:8px;
+}
+.m-nav a{
+  background:#fff;
+  border-color:#cfdbe9;
+  color:#5c728c;
+  border-radius:8px;
+  box-shadow:none;
+}
+.m-nav a.on{
+  background:#0f233d;
+  color:#fff;
+  border-color:#0f233d;
+}
+.m-crumb{ color:#8ba0b8; }
+.m-crumb a{ color:#8ba0b8; }
+
+/* ===== 首页 Hero：墨蓝工艺入口 ===== */
+.m-hero{
+  text-align:left;
+  padding:16px 14px 18px;
+  background-color:#0f233d;
+  background-image:
+    linear-gradient(rgba(160,205,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160,205,255,.07) 1px, transparent 1px);
+  background-size:24px 24px;
+  border-bottom:0;
+  border-radius:0 0 20px 20px;
+  color:#f2f7ff;
+}
+.m-hero .swiper-slide{ text-align:left; }
+.m-hero .m-kick{
+  color:#7fd9e8;
+  background:rgba(127,217,232,.12);
+  border-radius:6px;
+  letter-spacing:.5px;
+}
+.m-hero h1,
+.m-hero .m-slide-h1{
+  color:#fff;
+  font-weight:800;
+  letter-spacing:-.2px;
+}
+.m-hero h1 span,
+.m-hero .m-slide-h1 span{
+  background:none;
+  -webkit-background-clip:border-box;
+  background-clip:border-box;
+  -webkit-text-fill-color:#7fd9e8;
+  color:#7fd9e8;
+}
+.m-hero p,
+.m-hero .swiper-slide p{
+  color:#b7cde8;
+}
+.m-hero-fig{
+  margin:0 0 12px;
+  padding:6px;
+  background:#e9eef5;
+  border:0;
+  border-radius:12px;
+  box-shadow:0 14px 28px rgba(0,0,0,.22);
+  transform:rotate(1.2deg);
+}
+.m-hero-fig img{
+  height:136px;
+  object-fit:contain;
+  border-radius:8px;
+  background:#e9eef5;
+}
+.m-hero-search{
+  margin:14px 0 0;
+  background:#fff;
+  border:0;
+  border-radius:12px;
+  padding:5px 6px 5px 12px;
+  box-shadow:none;
+  color:#8ba0b8;
+}
+.m-hero-search input{ color:#0f233d; }
+.m-hero-search button{
+  background:#b2662a;
+  border-radius:8px;
+  padding:7px 14px;
+}
+.m-hero .tags{
+  justify-content:flex-start;
+  gap:6px;
+}
+.m-hero .tags a,
+.m-hero .tags span{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.22);
+  color:#eaf3ff;
+  border-radius:6px;
+}
+.m-hero .swiper-pagination-bullet{
+  background:#7fa0c4;
+  opacity:.5;
+}
+.m-hero .swiper-pagination-bullet-active{
+  background:#ffd9b3;
+  opacity:1;
+}
+
+/* ===== 栏目标题 ===== */
+.m-sec h3{ color:#0f233d; }
+.m-sec h3::before{ background:#0f233d; }
+.m-sec h3 .en{
+  font-family:Georgia,'Times New Roman',serif;
+  font-style:italic;
+  font-size:10px;
+  letter-spacing:0;
+  text-transform:none;
+  color:#5c728c;
+}
+.m-sec h3 a{ color:#94501d; }
+
+/* ===== 工艺链滑轨卡 ===== */
+.rail-card{
+  background:#fbfdff;
+  border-color:#cfdbe9;
+  border-radius:12px;
+}
+.rail-card .rn{ color:#94501d; font-weight:700; }
+.rail-card b{ color:#0f233d; }
+.rail-card small{ color:#5c728c; }
+.rail-card .rimg{
+  background:#edf2f8;
+  border-radius:8px;
+}
+
+/* ===== 热门产品横滑卡 / 列表大卡 ===== */
+.sw-card{
+  background:#fbfdff;
+  border-color:#cfdbe9;
+  border-radius:12px;
+}
+.sw-thumb,
+.big-thumb,
+.d-banner{
+  background:#edf2f8;
+}
+.sw-model,
+.big-model,
+.d-float .dmodel{
+  color:#94501d;
+  font-weight:700;
+}
+.sw-body h5,
+.big-body h5,
+.big-body h5 a{ color:#0f233d; }
+.sw-price,
+.big-price,
+.m-price{ color:#94501d; }
+.sw-act{
+  background:#b2662a;
+  border-radius:8px;
+  padding:4px 10px;
+}
+.flag{
+  border-radius:6px;
+  font-weight:700;
+}
+.flag.fp{
+  background:#f8ebdd;
+  color:#94501d;
+  border:1px solid #e8ceb5;
+}
+
+/* ===== 列表 / 按钮 ===== */
+.big-card{
+  background:#fbfdff;
+  border-color:#cfdbe9;
+  border-radius:14px;
+}
+.big-foot{ border-top:1px dashed #cfdbe9; }
+.b-buy,
+.m-btn-main,
+.m-submit{
+  background:#b2662a;
+  border-radius:12px;
+  box-shadow:none;
+}
+.b-inq,
+.m-btn-ghost{
+  background:#f8ebdd;
+  color:#94501d;
+  border:1px solid #e3c3a4;
+  border-radius:10px;
+}
+.big-act .b-inq{ border-radius:8px; }
+.big-act .b-buy{ border-radius:8px; }
+
+/* ===== 内页头部：墨蓝工艺档案头 ===== */
+.m-page-hero{
+  background-color:#0f233d;
+  background-image:
+    linear-gradient(rgba(160,205,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160,205,255,.07) 1px, transparent 1px);
+  background-size:24px 24px;
+  border-bottom:0;
+  border-radius:0 0 20px 20px;
+  padding:20px 16px 18px;
+  color:#f2f7ff;
+}
+.m-page-hero h2{ color:#fff; }
+.m-page-hero .en{
+  color:#7fd9e8;
+  font-family:Georgia,'Times New Roman',serif;
+  font-style:italic;
+  letter-spacing:.5px;
+  text-transform:none;
+}
+.m-page-hero p{ color:#b7cde8; }
+.m-page-hero .chip{
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.26);
+  color:#eaf3ff;
+  border-radius:6px;
+}
+
+/* ===== 卡片 / 表格 / 表单 ===== */
+.m-card{
+  background:#fbfdff;
+  border-color:#cfdbe9;
+  border-radius:12px;
+  box-shadow:none;
+}
+.m-card h4,
+.m-card h4 a{ color:#0f233d; }
+.m-tag{
+  background:#f0f5fb;
+  border-color:#dee8f3;
+  color:#2c4566;
+  border-radius:6px;
+}
+.m-table{
+  background:#fbfdff;
+  border-color:#cfdbe9;
+  border-radius:12px;
+}
+.m-table th{
+  background:#f7faff;
+  color:#5c728c;
+}
+.m-table th,
+.m-table td{ border-bottom-color:#e8eff7; }
+.m-tabs{
+  background:#fbfdff;
+  border-bottom-color:#cfdbe9;
+}
+.m-tabs a.on{
+  color:#0f233d;
+  border-bottom-color:#0f233d;
+}
+.m-field label{ color:#5c728c; }
+.m-field input,
+.m-field textarea,
+.m-field select{
+  background:#fff;
+  border-color:#cfdbe9;
+  border-radius:10px;
+  color:#0f233d;
+}
+.m-field input:focus,
+.m-field textarea:focus,
+.m-field select:focus{
+  border-color:#0f233d;
+  outline:none;
+}
+.m-form{
+  background:#fbfdff;
+  border-color:#cfdbe9;
+  border-radius:14px;
+}
+.m-price{ color:#94501d; }
+
+/* ===== 详情页浮层 / 价格条 ===== */
+.d-float{
+  background:#fbfdff;
+  border-color:#cfdbe9;
+}
+.d-price-row{
+  background:#f8ebdd;
+  border:1px solid #e7c9aa;
+  border-radius:10px;
+}
+.d-price-row .lg-price{ color:#94501d; }
+.d-price-row .d-note{ color:#94501d; }
+.d-float .dmeta{ color:#5c728c; }
+.d-float .dmeta b{ color:#0f233d; }
+
+/* ===== 底部 Tabbar ===== */
+.m-tabbar{
+  background:#fbfdff;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  border-top:1px solid #cfdbe9;
+  box-shadow:none;
+}
+.m-tab{ color:#8ba0b8; }
+.m-tab.on{ color:#94501d; }
+.m-tab.on .tb{
+  background:#f8ebdd;
+  box-shadow:none;
+}
+
+/* 页脚 */
+.m-foot{
+  color:#5c728c;
+}
+.m-foot a{ color:#5c728c; }

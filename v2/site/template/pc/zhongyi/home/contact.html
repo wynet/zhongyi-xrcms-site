@@ -1,0 +1,102 @@
+<!-- 联系我们单页 (PG-PC-10):联系信息 + 地图占位 + 3 行留言表单
+     由 page.html 路由引入({$zy_pg == 'contact'}),依赖 header 全站 $zy_* 变量 -->
+<div class="zy-wrap">
+    <div class="zy-page-hero cyan">
+        <span class="zy-orb zy-ph-orb2"></span>
+        <h2>联系我们</h2>
+        <span class="en">CONTACT US</span>
+        <p>留言或来电即有专人对接：选型建议、寄样验证、工艺排障均可直接提出，业务员 1 个工作日内回复。</p>
+        <span class="chip zy-glass">⏱ 1 个工作日内回复</span>
+    </div>
+    <div class="zy-contact-grid">
+        <div>
+            <div class="zy-contact-info zy-glass">
+                <div class="row"><b>服务热线</b>{$zy_tel}（工作时间 {$zy_time}）</div>
+                <div class="row"><b>公司地址</b>{$zy_addr}</div>
+                {if $zy_email}<div class="row"><b>联系邮箱</b>{$zy_email}</div>{/if}
+                <div class="row"><b>寄样说明</b>快递费由客户承担（到付）；后续下单可协商抵扣该笔运费</div>
+            </div>
+            <div class="zy-map-box zy-glass">
+                <span class="zy-orb zy-map-orb1"></span>
+                <span class="zy-orb zy-map-orb2"></span>
+                <span class="pin">📍</span>
+                <span>地图组件占位（开发时接入高德/百度地图 API）</span>
+            </div>
+        </div>
+        <div>
+            <div class="zy-notice" style="margin-bottom:20px">⚠ 留言表单仅 3 个字段，提交后业务员 1 个工作日内联系您。</div>
+            <div id="zy-c-msg" class="zy-msg"></div>
+            <div class="zy-f-row">
+                <label>联系方式 <b>*</b></label>
+                <div class="zy-f-row2">
+                    <input type="text" id="zy-c-name" class="zy-input" maxlength="20" placeholder="您的姓名 *" />
+                    <input type="tel" id="zy-c-phone" class="zy-input" maxlength="11" placeholder="手机号 *" />
+                </div>
+            </div>
+            <div class="zy-f-row">
+                <label>需求产品</label>
+                <input type="text" id="zy-c-model" class="zy-input" maxlength="60" placeholder="型号 / 场景，如：六价铬替代方案" />
+            </div>
+            <div class="zy-f-row">
+                <label>备注</label>
+                <textarea id="zy-c-note" class="zy-input" rows="4" placeholder="基材 / 工艺现状 / 期望效果"></textarea>
+            </div>
+            <button id="zy-c-submit" class="zy-f-submit" type="button">提交留言</button>
+            <div class="zy-f-tip">提交即代表同意《隐私政策》· 信息仅用于业务跟进 · 30秒内不可重复提交</div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var btn = document.getElementById('zy-c-submit');
+    var msg = document.getElementById('zy-c-msg');
+    var lastSubmit = 0;
+    function show(ok, text) {
+        msg.textContent = text;
+        msg.style.display = 'block';
+        msg.className = ok ? 'zy-msg ok' : 'zy-msg err';
+    }
+    btn.addEventListener('click', function () {
+        var name = document.getElementById('zy-c-name').value.trim();
+        var phone = document.getElementById('zy-c-phone').value.trim();
+        msg.style.display = 'none';
+        // 30 秒防重复提交
+        if (lastSubmit && Date.now() - lastSubmit < 30000) { show(false, '30秒内不可重复提交，请稍后再试'); return; }
+        if (!name) { show(false, '请填写姓名'); return; }
+        // 迅睿模板会吃掉 JS 正则的 {n} 量词，禁用花括号写法
+        if (!/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(phone)) { show(false, '请填写正确的手机号'); return; }
+        btn.disabled = true;
+        btn.textContent = '提交中…';
+        lastSubmit = Date.now();
+        var body = new URLSearchParams({
+            type: 'quote',
+            name: name,
+            phone: phone,
+            product_model: document.getElementById('zy-c-model').value.trim(),
+            note: document.getElementById('zy-c-note').value.trim(),
+            ship_address: '',
+            source_page: location.href
+        });
+        body.append('{csrf_token()}', '{csrf_hash()}');
+        fetch('index.php?s=zybiz&c=lead&m=submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+        }).then(function (r) { return r.json(); }).then(function (j) {
+            if (j.code == 1) {
+                show(true, j.msg || '留言提交成功，业务员将在 1 个工作日内与您联系');
+                btn.textContent = '已提交 ✓';
+            } else {
+                show(false, j.msg || '提交失败');
+                btn.disabled = false;
+                btn.textContent = '重新提交';
+            }
+        }).catch(function () {
+            show(false, '网络异常，请稍后重试');
+            btn.disabled = false;
+            btn.textContent = '重新提交';
+        });
+    });
+})();
+</script>

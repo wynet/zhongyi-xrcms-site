@@ -1,0 +1,50 @@
+{template "header.html"}
+
+<div class="zy-crumb">
+    <div class="zy-wrap">
+        <a href="/">首页</a>
+        {dr_catpos($catid, '', true, ' <span>/</span> <a href="[url]">[name]</a>')}
+    </div>
+</div>
+
+{php $zy_pg = (isset($cat['dirname']) ? $cat['dirname'] : (isset($cat['filename']) ? $cat['filename'] : '')); $zy_faq_url = ''; $zy_fdl_url = ''; $zy_about_intro = ''; $zy_cert_url = '';}
+{category module=share pid=0 return=pg0}
+{if $pg0.id == 214}{php $zy_faq_url = $pg0['url'];}{/if}
+{if $pg0.id == 215}{php $zy_fdl_url = $pg0['url'];}{/if}
+{if $pg0.id == 212}{php $zy_about_intro = dr_strcut(dr_clearhtml($pg0['content']), 160);}{/if}
+{/category}
+{category module=share pid=212 return=zcert}
+{if $zcert.id == 221}{php $zy_cert_url = $zcert['url'];}{/if}
+{/category}
+
+<!-- 单页路由器:特殊单页分支独立成文件,通用单页走下方默认分支
+     新增特殊单页 = 在此加一行分支 + 新建对应 html 文件 -->
+{if $zy_pg == 'about'}
+{template "about.html"}
+
+{elseif $zy_pg == 'contact'}
+{template "contact.html"}
+
+{else}
+<!-- 通用单页(保留原结构) -->
+<div class="zy-wrap zy-show-layout">
+    <div class="zy-show-main">
+        <div class="zy-article-panel zy-glass">
+            <h1 class="zy-show-title">{$name}</h1>
+            <div class="zy-show-content">{$content}</div>
+        </div>
+    </div>
+    <div class="zy-show-side">
+        <div class="zy-side-card zy-glass">
+            <div class="zy-side-head">栏目导航</div>
+            <ul>
+                {category module=share pid=$cat.pid return=lc}
+                <li class="{if $catid==$lc.id}is-active{/if}"><a href="{$lc.url}">{$lc.name}</a></li>
+                {/category}
+            </ul>
+        </div>
+    </div>
+</div>
+{/if}
+
+{template "footer.html"}

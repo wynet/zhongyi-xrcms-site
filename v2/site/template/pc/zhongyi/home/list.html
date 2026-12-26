@@ -1,0 +1,220 @@
+{template "header.html"}
+
+{if MOD_DIR == 'product'}
+<!-- 产品列表 PG-PC-02:悬浮筛选 + 双列大卡(设计稿版式,无侧栏) -->
+{module module=product catid=$catid num=500 return=zyall}{/module}
+<div class="zy-wrap zy-list-page">
+    <div class="zy-float-filter" id="zy-lf">
+        <span class="chip lf on" data-f="all">全部</span>
+        <span class="chip lf" data-f="pay">可直购</span>
+        <span class="chip lf" data-f="no">仅询价</span>
+        <span class="chip lf" data-f="液体">液体</span>
+        <span class="chip lf" data-f="粉体">粉体</span>
+        <span class="cnt">{$cat.name} · 共 <b>{$count_zyall}</b> 个型号{if $cat.content} · {dr_strcut(dr_clearhtml($cat.content), 46)}{/if}</span>
+    </div>
+    <div class="zy-grid2" id="zy-lgrid">
+        {module catid=$catid order=updatetime page=1}
+        {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $t['title']) : $t['title']; $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+        <div class="zy-prod-card wide zy-rise" data-pay="{if $t.payable}1{else}0{/if}" data-form="{$t.form}">
+            <a class="zy-prod-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+            <div class="zy-prod-body">
+                <div class="zy-body-tags">
+                    {if $t.payable}<span class="zy-prod-flag flag-pay">可直购</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
+                </div>
+                <h4><a href="{$t.url}">{$t.title}</a></h4>
+                <div class="zy-scene">{if $t.description}{dr_strcut($t.description, 76)}{else}{dr_strcut($t.tech_params, 60)}{/if}</div>
+                <div class="zy-prod-foot">
+                    {if $t.payable}
+                    <span class="zy-price">¥{floatval($t.price)}<small> 起</small></span>
+                    <span class="zy-list-btns"><a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a><a class="zy-btn-mini sm" href="{$t.url}">购买 ⟶</a></span>
+                    {else}
+                    <span class="zy-noprice-sm">热线询价</span>
+                    <span class="zy-list-btns"><a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a><a class="zy-btn-mini sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($t.title)}&from={urlencode($t.url)}">申请寄样 ⟶</a></span>
+                    {/if}
+                </div>
+            </div>
+        </div>
+        {/module}
+    </div>
+    <div id="zy-lf-empty" class="zy-empty" style="display:none">没有符合筛选条件的产品，可联系业务定制或拨打 0755-84067419 咨询。</div>
+    {if !$pages}
+    <div class="zy-empty">该栏目暂无产品，如需了解相关产品请联系我们。</div>
+    {/if}
+    <div class="zy-pagination">{$pages}</div>
+</div>
+<script>
+(function () {
+    var bar = document.getElementById('zy-lf');
+    var grid = document.getElementById('zy-lgrid');
+    var empty = document.getElementById('zy-lf-empty');
+    if (!bar || !grid) { return; }
+    var cards = grid.querySelectorAll('.zy-prod-card');
+    var chips = bar.querySelectorAll('.chip.lf');
+    var payChips = { pay: '1', no: '0' };
+    chips.forEach(function (ch) {
+        ch.addEventListener('click', function () {
+            chips.forEach(function (c) { c.classList.remove('on'); });
+            ch.classList.add('on');
+            var f = ch.getAttribute('data-f');
+            var shown = 0;
+            cards.forEach(function (card) {
+                var ok = true;
+                if (payChips[f] !== undefined) { ok = card.getAttribute('data-pay') === payChips[f]; }
+                else if (f !== 'all') { ok = (card.getAttribute('data-form') || '') === f; }
+                card.style.display = ok ? '' : 'none';
+                if (ok) { shown++; }
+            });
+            empty.style.display = shown ? 'none' : 'block';
+            grid.style.display = shown ? '' : 'none';
+        });
+    });
+})();
+</script>
+
+{elseif $catid == 214}
+<!-- 常见问题 FAQ:手风琴行(设计稿 PG-PC-05) -->
+{module catid=$catid order=updatetime page=1 return=fq}{/module}
+<div class="zy-wrap" style="max-width:960px">
+    <div class="zy-page-hero">
+        <span class="zy-orb zy-ph-orb1"></span>
+        <h2>常见问题</h2>
+        <span class="en">FAQ</span>
+        <p>选型、工艺、寄样与售后常见疑问，点开即看；未覆盖的问题请直接留言或来电。</p>
+        <span class="chip zy-glass">共 {$count_fq} 条 · 持续更新</span>
+    </div>
+    <div class="zy-faq-acc zy-glass">
+        {module catid=$catid order=updatetime page=1}
+        <div class="zy-faq-row"><span class="qn">Q{php echo intval($key) + 1;}</span><div class="zy-faq-c"><div class="qt"><a href="{$t.url}">{$t.title}</a></div><div class="qa">{if $t.description}{$t.description}{else}{dr_strcut(dr_clearhtml($t.content), 120)}{/if} <b style="color:var(--zy-primary)">查看全文 ⟶</b></div></div><span class="ar"></span></div>
+        {/module}
+    </div>
+    {if !$pages}
+    <div class="zy-empty">该栏目暂无内容。</div>
+    {/if}
+    <div class="zy-pagination">{$pages}</div>
+</div>
+
+{elseif $catid == 215}
+<!-- 资料下载中心:PDF/TDS 行式列表(设计稿 PG-PC-07) -->
+{module catid=$catid order=updatetime page=1 return=fd}{/module}
+<div class="zy-wrap" style="max-width:960px">
+    <div class="zy-page-hero cyan">
+        <span class="zy-orb zy-ph-orb2"></span>
+        <h2>资料下载中心</h2>
+        <span class="en">DOWNLOADS</span>
+        <p>TDS/SDS 工艺资料点击即下，不注册、不留资。</p>
+        <span class="chip zy-glass">共 {$count_fd} 份 · 点击即下不留资</span>
+    </div>
+    {module catid=$catid order=updatetime page=1}
+    <div class="zy-dl-row zy-glass">
+        <span class="ic">{php echo strtoupper(pathinfo(trim($t['sds_file']), PATHINFO_EXTENSION) ?: 'PDF');}</span>
+        <div class="info">
+            <h5><a href="{$t.url}">{$t.title}</a></h5>
+            <p>{if $t.description}{dr_strcut($t.description, 60)} · {/if}{$t.updatetime}</p>
+        </div>
+        <a class="dl-btn" href="{dr_get_file($t.sds_file)}" target="_blank" rel="noopener">点击即下 ⟶</a>
+    </div>
+    {/module}
+    {if !$pages}
+    <div class="zy-empty">该栏目暂无资料。</div>
+    {/if}
+    <div class="zy-pagination">{$pages}</div>
+</div>
+
+{elseif $catid == 221}
+<!-- 资质证书(关于我们子栏目 221) -->
+<div class="zy-wrap">
+    <div class="zy-page-hero">
+        <span class="zy-orb zy-ph-orb1"></span>
+        <h2>资质与证书</h2>
+        <span class="en">CERTIFICATES & QUALIFICATIONS</span>
+        <p>管理体系认证、第三方检测报告与知识产权资质展示。</p>
+        <span class="chip zy-glass">⚠ 当前为测试数据，正式上线前请替换真实证书</span>
+    </div>
+    <div class="zy-cert-grid">
+        {module catid=$catid order=updatetime page=1}
+        <a class="zy-cert-card zy-glass" href="{$t.url}">
+            <span class="zy-cert-seal">✓</span>
+            <span class="zy-cert-tag">测试数据</span>
+            <h3>{$t.title}</h3>
+            <p>{dr_strcut($t.description, 72)}</p>
+            <div class="zy-cert-foot"><span>{$t.updatetime}</span><span>查看证书详情 →</span></div>
+        </a>
+        {/module}
+    </div>
+    {if !$pages}
+    <div class="zy-empty">该栏目暂无证书内容。</div>
+    {/if}
+    <div class="zy-pagination">{$pages}</div>
+</div>
+
+{elseif $catid == 220}
+<!-- 行业新闻:页头 + 文章卡列表 -->
+{module catid=$catid order=updatetime page=1 return=zn}{/module}
+<div class="zy-wrap" style="max-width:960px">
+    <div class="zy-page-hero cyan">
+        <span class="zy-orb zy-ph-orb2"></span>
+        <h2>{$cat.name}</h2>
+        <span class="en">INDUSTRY NEWS</span>
+        <p>表面处理行业环保法规、工艺趋势与市场动态,持续更新。</p>
+        <span class="chip zy-glass">共 {$count_zn} 篇 · 持续更新</span>
+    </div>
+    {module catid=$catid order=updatetime page=1}
+    <div class="zy-article-item zy-glass">
+        {if $t.thumb}<a class="zy-thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 320, 200)}" alt="{$t.title}" /></a>{/if}
+        <div class="zy-article-txt">
+            <h3><a href="{$t.url}">{$t.title}</a></h3>
+            <div class="zy-desc">{if $t.description}{dr_strcut($t.description, 90)}{else}{dr_strcut(dr_clearhtml($t['content']), 90)}{/if}</div>
+            <div class="zy-meta"><span>{$t.updatetime}</span></div>
+        </div>
+    </div>
+    {/module}
+    {if !$pages}
+    <div class="zy-empty">该栏目暂无文章。</div>
+    {/if}
+    <div class="zy-pagination">{$pages}</div>
+</div>
+
+{else}
+<!-- 文章列表（news：资讯等） -->
+<div class="zy-wrap zy-list-layout">
+    <div class="zy-list-main">
+        {module catid=$catid order=updatetime page=1}
+        <div class="zy-article-item zy-glass">
+            {if $t.thumb}<a class="zy-thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 160, 100)}" alt="{$t.title}" /></a>{/if}
+            <div class="zy-article-txt">
+                <h3><a href="{$t.url}">{$t.title}</a></h3>
+                <div class="zy-desc">{dr_strcut($t.description, 80)}</div>
+                <div class="zy-meta">
+                    <span><i class="fa fa-calendar"></i> {$t.updatetime}</span>
+                    <span><i class="fa fa-eye"></i> {intval($t.hits)} 浏览</span>
+                </div>
+            </div>
+        </div>
+        {/module}
+        {if !$pages}
+        <div class="zy-empty">该栏目暂无内容。</div>
+        {/if}
+        <div class="zy-pagination">{$pages}</div>
+    </div>
+    <div class="zy-list-side">
+        <div class="zy-side-card zy-glass">
+            <div class="zy-side-head">栏目导航</div>
+            <ul>
+                {category module=share pid=$cat.pid return=lc}
+                <li class="{if $catid==$lc.id}is-active{/if}"><a href="{$lc.url}">{$lc.name}</a></li>
+                {/category}
+            </ul>
+        </div>
+        <div class="zy-side-card zy-glass">
+            <div class="zy-side-head">热门内容</div>
+            <ul>
+                {module catid=$catid order=hits num=5 return=hp}
+                <li><a href="{$hp.url}" title="{$hp.title}">{dr_strcut($hp.title, 16)}</a></li>
+                {/module}
+            </ul>
+        </div>
+    </div>
+</div>
+{/if}
+
+{template "footer.html"}

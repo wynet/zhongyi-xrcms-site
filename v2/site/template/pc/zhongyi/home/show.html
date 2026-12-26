@@ -1,0 +1,360 @@
+{template "header.html"}
+
+<div class="zy-crumb">
+    <div class="zy-wrap">
+        <a href="/">首页</a>
+        {dr_catpos($catid, '', true, ' <span>/</span> <a href="[url]">[name]</a>')}
+    </div>
+</div>
+
+{if MOD_DIR == 'product'}
+<!-- 产品详情 (PG-PC-03):宽幅横幅 + 悬浮玻璃参数签 + 悬浮信息卡 + CTA 悬浮条 -->
+{php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $title, $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $title) : $title; $zy_bimg = $thumb ? dr_thumb($thumb, 0, 600) : HOME_THEME_PATH . 'img/p05.jpg'; }
+<div class="zy-show-page">
+    <div class="zy-wrap">
+        <div class="zy-d-hero">
+        <div class="zy-d-banner">
+        <span class="zy-orb zy-d-orb1"></span>
+        <span class="zy-orb zy-d-orb2"></span>
+        {if $tech_params}<span class="zy-d-float f1">{dr_strcut($tech_params, 18)}</span>{/if}
+        {if $scene}<span class="zy-d-float f2">✓ 适用：{$scene}</span>{/if}
+        <span class="zy-prod-flag flag-pay zy-d-flag">支持特调定制</span>
+        <img src="{$zy_bimg}" alt="{$title}" />
+        </div>
+        <div class="zy-d-info zy-glass">
+            <div class="row1">
+                {if $zy_model}<span class="zy-d-model">{$zy_model}</span>{/if}
+                <h1>{$zy_ntitle}</h1>
+            </div>
+            <div class="zy-d-tags">
+                {if $cat.name}<span>{$cat.name}</span>{/if}
+                {if $form}<span>形态：{$form}</span>{/if}
+                {if $scene}<span>适用场景：{$scene}</span>{/if}
+                <span>环保型配方 · 特调定制</span>
+            </div>
+            <div class="zy-d-price-row">
+                {if $payable}
+                <span class="zy-price xl"><small>¥</small>{floatval($price)}<small> 起（以规格价为准）</small></span>
+                {else}
+                <span class="zy-noprice xl">热线询价<small>{$zy_tel}</small></span>
+                {/if}
+                <span class="zy-d-hint">支持特调定制 · 免费寄样验证 · 大批量联系业务报价</span>
+                <span class="zy-d-btns">
+                    {if $payable}
+                    <a class="zy-btn-amber zy-d-buy" href="javascript:;">购买 ⟶</a>
+                    {else}
+                    <a class="zy-btn-quote sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">要报价</a>
+                    {/if}
+                    <a class="zy-btn-ghost2 sm" href="tel:{$zy_tel}">联系业务</a>
+                    <a class="zy-btn-sample sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($title)}&from={urlencode($url)}">申请寄样</a>
+                </span>
+            </div>
+            <div class="zy-d-meta-inline">
+                {if $form}形态：<b>{$form}</b> · {/if}{if $scene}适用行业：<b>{$scene}</b> · {/if}服务：<b>特调定制 · 极速出样</b>
+            </div>
+            {if $sds_file}
+            <a class="zy-sds-line" href="{dr_get_file($sds_file)}" target="_blank" rel="noopener"><span class="ic">SDS</span>安全数据表（SDS）点击直接下载，无需留资</a>
+            {/if}
+        </div>
+        </div>
+
+        {php $zy_skus = dr_string2array($sku_specs);}
+        {php $zy_sku_rows = \Phpcmf\Service::M('product_sku', 'product')->get_by_product($id);}
+        {if $zy_sku_rows || $zy_skus}
+        <div class="zy-show-block">
+            <h3>规格与售价</h3>
+            <table class="zy-spec-table">
+                <tr><th>规格</th><th>售价</th><th>操作</th></tr>
+                {if $zy_sku_rows}
+                <!-- B-08：可购产品规格以子表 zy_product_sku 为准（与购买面板同源） -->
+                {loop $zy_sku_rows $sku}
+                <tr>
+                    <td>{htmlspecialchars($sku['spec'])}</td>
+                    <td>{if $payable}¥{floatval($sku['price'])}{else}询价{/if}</td>
+                    <td>
+                        {if $payable}
+                        <a class="zy-btn-mini sm zy-buy-spec" href="javascript:;" data-spec="{htmlspecialchars($sku['spec'])}">购买</a>
+                        {else}
+                        <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">询价</a>
+                        {/if}
+                    </td>
+                </tr>
+                {/loop}
+                {else}
+                <!-- B-08：子表无数据时回退主表 JSON（历史未同步产品），仅展示 -->
+                {loop $zy_skus $row}
+                <tr>
+                    <td>{htmlspecialchars($row['1'])}</td>
+                    <td>{if $payable}¥{floatval($row['2'])}{else}询价{/if}</td>
+                    <td>
+                        {if $payable}
+                        <a class="zy-btn-mini sm zy-buy-spec" href="javascript:;" data-spec="{htmlspecialchars($row['1'])}">购买</a>
+                        {else}
+                        <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">询价</a>
+                        {/if}
+                    </td>
+                </tr>
+                {/loop}
+                {/if}
+            </table>
+        </div>
+        {/if}
+
+        {if $payable}
+        <!-- 在线购买面板（T2-08）：提交后跳官方收银台；payable=0 不渲染此块（FR-PAY-04） -->
+        <div class="zy-show-block" id="zy-buy-panel">
+            <h3>在线购买</h3>
+            <div class="zy-buy-box">
+                <div class="zy-buy-row">
+                    <div class="zy-buy-col">
+                        <label class="zy-buy-label">选择规格</label>
+                        <div id="zy-sku-list">
+                            {if $zy_sku_rows}
+                            {loop $zy_sku_rows $i $sku}
+                            <label class="zy-sku-item"><input type="radio" name="zy_sku" value="{$sku['id']}" data-price="{$sku['price']}" data-spec="{htmlspecialchars($sku['spec'])}" {if $i == 0}checked{/if} />{htmlspecialchars($sku['spec'])}（¥{$sku['price']}）</label>
+                            {/loop}
+                            {else}
+                            <label class="zy-sku-item"><input type="radio" name="zy_sku" value="0" data-price="{$price}" data-spec="标准规格" checked>标准规格（¥{floatval($price)}）</label>
+                            {/if}
+                        </div>
+                    </div>
+                </div>
+                <div class="zy-buy-row">
+                    <div class="zy-buy-col">
+                        <label class="zy-buy-label">购买数量</label>
+                        <input type="number" id="zy-num" class="zy-buy-input w90" value="1" min="1" />
+                    </div>
+                    <div class="zy-buy-col">
+                        <label class="zy-buy-label">联系人</label>
+                        <input type="text" id="zy-name" class="zy-buy-input w140" maxlength="20" placeholder="您的姓名" />
+                    </div>
+                    <div class="zy-buy-col">
+                        <label class="zy-buy-label">手机号</label>
+                        <input type="tel" id="zy-phone" class="zy-buy-input w160" maxlength="11" placeholder="用于订单通知" />
+                    </div>
+                </div>
+                <div class="zy-buy-row">
+                    <div class="zy-buy-col full">
+                        <label class="zy-buy-label">收货地区 <span class="req">*</span></label>
+                        <div class="zy-area-row">
+                            <select id="zy-p" class="zy-buy-input"><option>加载中…</option></select>
+                            <select id="zy-c" class="zy-buy-input" disabled></select>
+                            <select id="zy-a" class="zy-buy-input" disabled></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="zy-buy-row">
+                    <div class="zy-buy-col full">
+                        <label class="zy-buy-label">详细地址 <span class="req">*</span></label>
+                        <input type="text" id="zy-addr" class="zy-buy-input" maxlength="120" placeholder="街道/乡镇、门牌号" />
+                    </div>
+                </div>
+                <div class="zy-buy-foot">
+                    <button id="zy-buy-submit" type="button">立即购买</button>
+                    <span class="zy-amount-tip">应付金额：<strong id="zy-amount">¥0.00</strong>（提交后进入支付收银台）</span>
+                </div>
+                <p id="zy-buy-msg" class="zy-buy-msg"></p>
+            </div>
+        </div>
+        {/if}
+
+        <div class="zy-show-block">
+            <h3>技术参数</h3>
+            <table class="zy-param-table">
+                <tr><th>技术指标</th><td>{$tech_params}</td></tr>
+                {if $form}<tr><th>产品形态</th><td>{$form}</td></tr>{/if}
+                {if $scene}<tr><th>适用场景</th><td>{$scene}</td></tr>{/if}
+            </table>
+        </div>
+
+        {if $content}
+        <div class="zy-show-block">
+            <h3>产品详情</h3>
+            <div class="zy-show-content">{$content}</div>
+        </div>
+        {/if}
+
+        <div class="zy-show-block">
+            <h3>相关产品</h3>
+            <div class="zy-prod-grid">
+                {related module=product catid=$catid num=4}
+                {php $zy_rimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+                <div class="zy-prod-card zy-rise">
+                    <a class="zy-prod-thumb" href="{$t.url}"><img src="{$zy_rimg}" alt="{$t.title}" /></a>
+                    <div class="zy-prod-body">
+                        <h4><a href="{$t.url}">{$t.title}</a></h4>
+                        <div class="zy-prod-foot">
+                            {if $t.payable}
+                            <span class="zy-price">¥{floatval($t.price)}<small> 起</small></span>
+                            {else}
+                            <span class="zy-noprice-sm">热线询价</span>
+                            {/if}
+                            <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                        </div>
+                    </div>
+                </div>
+                {/related}
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部 CTA 悬浮条:毛玻璃吸底 position:sticky(避开与 CMS 弹层 fixed 冲突) -->
+    <div class="zy-cta-bar">
+        <div class="zy-wrap zy-cta-bar-in">
+            <span class="hint">全国服务热线 <b>{$zy_tel}</b> · 特调定制 · 极速出样<br />可直购型号点击「购买」直接进入下单面板</span>
+            {if $payable}
+            <a class="zy-btn-amber sm zy-d-buy" href="javascript:;">购买 ⟶</a>
+            {else}
+            <a class="zy-btn-quote sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">要报价</a>
+            {/if}
+            <a class="zy-btn-ghost2 sm" href="tel:{$zy_tel}">联系业务</a>
+            <a class="zy-btn-sample sm" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($title)}&from={urlencode($url)}">申请寄样</a>
+        </div>
+    </div>
+</div>
+
+{else}
+<!-- 文章详情（news：FAQ / 资料下载 / 资讯） -->
+<div class="zy-wrap zy-show-layout">
+    <div class="zy-show-main">
+        <div class="zy-article-panel zy-glass">
+            <h1 class="zy-show-title">{$title}</h1>
+            <div class="zy-show-meta">
+                <span><i class="fa fa-calendar"></i> {$updatetime}</span>
+                <span><i class="fa fa-eye"></i> {dr_show_hits($id)} 次浏览</span>
+            </div>
+            <div class="zy-show-content">{$content}</div>
+            <div class="zy-show-prevnext">
+                <p><strong>上一篇：</strong>{if $prev_page}<a href="{$prev_page.url}">{$prev_page.title}</a>{else}没有了{/if}</p>
+                <p><strong>下一篇：</strong>{if $next_page}<a href="{$next_page.url}">{$next_page.title}</a>{else}没有了{/if}</p>
+            </div>
+        </div>
+    </div>
+    <div class="zy-show-side">
+        <div class="zy-side-card zy-glass">
+            <div class="zy-side-head">热门内容</div>
+            <ul>
+                {module catid=$catid order=hits num=5 return=hp}
+                <li><a href="{$hp.url}" title="{$hp.title}">{dr_strcut($hp.title, 16)}</a></li>
+                {/module}
+            </ul>
+        </div>
+    </div>
+</div>
+{/if}
+
+{if MOD_DIR == 'product' && $payable}
+<script src="{SITE_URL}static/assets/js/zy-area.js?v=20261223a"></script>
+<script>
+(function () {
+    // 页面级幂等键：固定一次，网络重试/双击不会重复建单
+    var pageRequestId = 'pc-' + '{intval($id)}-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    var radios = document.querySelectorAll('input[name="zy_sku"]');
+    var numEl = document.getElementById('zy-num');
+    var amountEl = document.getElementById('zy-amount');
+    var submitBtn = document.getElementById('zy-buy-submit');
+    var msgEl = document.getElementById('zy-buy-msg');
+
+    function currentSku() {
+        for (var i = 0; i < radios.length; i++) {
+            if (radios[i].checked) return radios[i];
+        }
+        return radios[0];
+    }
+    function refreshAmount() {
+        var sku = currentSku();
+        var num = Math.max(1, parseInt(numEl.value || '1', 10));
+        var price = parseFloat(sku.getAttribute('data-price')) || 0;
+        amountEl.textContent = '¥' + (price * num).toFixed(2);
+    }
+    radios.forEach(function (r) { r.addEventListener('change', refreshAmount); });
+    numEl.addEventListener('input', refreshAmount);
+    refreshAmount();
+
+    // 规格表「购买」按钮 → 选中规格并滚动到购买面板
+    document.querySelectorAll('.zy-buy-spec').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var spec = btn.getAttribute('data-spec');
+            radios.forEach(function (r) {
+                if (r.getAttribute('data-spec') === spec) { r.checked = true; }
+            });
+            refreshAmount();
+            document.getElementById('zy-buy-panel').scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+
+    // 顶部信息卡/底部悬浮条「购买」按钮 → 滚动到购买面板
+    document.querySelectorAll('.zy-d-buy').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('zy-buy-panel').scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+
+    submitBtn.addEventListener('click', function () {
+        var sku = currentSku();
+        var num = Math.max(1, parseInt(numEl.value || '1', 10));
+        var name = document.getElementById('zy-name').value.trim();
+        var phone = document.getElementById('zy-phone').value.trim();
+        var addr = zyAreaValue('zy', 'zy-addr');
+        msgEl.style.display = 'none';
+
+        // 注意：迅睿模板会吃掉 JS 里的 {n} 量词，正则禁用花括号写法
+        if (!/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(phone)) {
+            msgEl.textContent = '请填写正确的手机号';
+            msgEl.style.display = 'block';
+            return;
+        }
+        if (!addr) {
+            msgEl.textContent = '请选择收货地区并填写详细地址';
+            msgEl.style.display = 'block';
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = '正在创建订单…';
+
+        var body = new URLSearchParams({
+            type: 'product',
+            product_id: '{intval($id)}',
+            sku_id: sku.value,
+            num: num,
+            contact_name: name,
+            contact_phone: phone,
+            ship_address: addr,
+            client_request_id: pageRequestId
+        });
+        body.append('{csrf_token()}', '{csrf_hash()}');
+        fetch('{SITE_URL}index.php?s=zybiz&c=order&m=create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+        }).then(function (res) { return res.json(); }).then(function (data) {
+            if (data.code === 1) {
+                try {
+                    if (data.data.order_sn && data.data.cancel_token) {
+                        sessionStorage.setItem('zytok_' + data.data.order_sn, data.data.cancel_token);
+                    }
+                } catch (e) {}
+                zyAreaSave('zy', 'zy-addr');
+                window.location.href = data.data.pay_url;
+            } else {
+                msgEl.textContent = data.msg || '下单失败，请稍后重试';
+                msgEl.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = '立即购买';
+            }
+        }).catch(function () {
+            msgEl.textContent = '网络异常，请稍后重试';
+            msgEl.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.textContent = '立即购买';
+        });
+    });
+
+    // 省市联动初始化放最后并兜底:加载失败不影响购买按钮滚动与下单
+    try { zyAreaInit('zy', 'zy-addr'); } catch (e) {}
+})();
+</script>
+{/if}
+
+{template "footer.html"}

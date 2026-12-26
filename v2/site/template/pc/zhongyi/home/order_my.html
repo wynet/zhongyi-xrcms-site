@@ -1,0 +1,76 @@
+{template "header.html", "/"}
+
+<!-- 我的订单（PC，F-7 会员订单中心） -->
+<div class="zy-my-page">
+    <div class="zy-wrap">
+        <div class="zy-my-head">
+            <h1>我的订单 <small>共 {$total} 笔</small></h1>
+        </div>
+
+        {if $list}
+        <div class="zy-my-table-wrap zy-glass">
+            <table class="zy-otable">
+                <tr>
+                    <th>订单号</th>
+                    <th>内容</th>
+                    <th>金额</th>
+                    <th>状态</th>
+                    <th>下单时间</th>
+                    <th>物流</th>
+                    <th>操作</th>
+                </tr>
+                {loop $list $t}
+                <tr>
+                    <td class="mono">{$t.order_sn}</td>
+                    <td>{$t.title}</td>
+                    <td class="zy-q-amount">¥{$t.amount}</td>
+                    <td><span class="zy-status-badge">{$t.status_name}</span></td>
+                    <td>{$t.inputtime_txt}</td>
+                    <td>
+                        {if $t.ship_no}{$t.ship_company} {$t.ship_no}
+                        {else}-{/if}
+                    </td>
+                    <td>
+                        <a class="zy-link" href="{dr_url('zybiz/order/result', ['sn' => $t.order_sn])}">详情</a>
+                        {if $t.can_pay}
+                        <a href="javascript:;" class="zy-pay-again zy-link warn" data-sn="{$t.order_sn}">继续支付</a>
+                        {/if}
+                    </td>
+                </tr>
+                {/loop}
+            </table>
+        </div>
+
+        {if $pages > 1}
+        <div class="zy-pagination">第 {$page_html} 页（{$page}/{$pages}）</div>
+        {/if}
+        {else}
+        <div class="zy-empty">暂无订单。<a class="zy-link" href="/">去逛逛</a></div>
+        {/if}
+    </div>
+</div>
+
+<script>
+// F-7 继续支付：调 repay（POST），返回 pay_url 后跳转；no_pay=1 时指向结果页
+document.querySelectorAll('.zy-pay-again').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    var sn = btn.getAttribute('data-sn');
+    fetch('{dr_url("zybiz/order/repay")}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+      body: 'order_sn=' + encodeURIComponent(sn) + '&{csrf_token()}={csrf_hash()}'
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.code == 1 && j.data && j.data.pay_url) {
+        location.href = j.data.pay_url;
+      } else {
+        alert(j.msg || '操作失败');
+        btn.disabled = false;
+      }
+    }).catch(function () { alert('网络异常'); btn.disabled = false; });
+  });
+});
+</script>
+
+{template "footer.html", "/"}

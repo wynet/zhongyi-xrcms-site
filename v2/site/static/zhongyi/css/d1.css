@@ -1,0 +1,578 @@
+/* =========================================================
+   中亿泰昌 · 官网 PC V2.0.0 主题覆盖层（方案 D1「工艺配方台」）
+   加载顺序：必须在 style.css 之后（header.html 中引用）
+   ---------------------------------------------------------
+   设计语言：
+   - 墨蓝 #0f233d 深色区块 + 工艺链；雾蓝 #edf2f8 页面底
+   - 白卡 #fbfdff + 发丝边框 #cfdbe9；晴空蓝 #2f6fe8；工艺青 #0b96b3
+   - 信号铜 #b2662a 只给主行动（寄样 / 支付 / 报价）；深铜 #94501d；浅铜 #f8ebdd
+   - 不用大模糊阴影 / backdrop-filter / 浮动光斑
+   版本号：改动本文件请同步升 header.html 的 ?v=
+   ========================================================= */
+
+/* ===== 0. 令牌收敛：覆盖 style.css 的方案C令牌 ===== */
+:root{
+  --zy-bg:#edf2f8;
+  --zy-surface:#fbfdff;
+  --zy-card:#fbfdff;
+  --zy-ink:#0f233d;
+  --zy-primary:#0f233d;
+  --zy-primary-deep:#0b1a2e;
+  --zy-cyan:#0b96b3;
+  --zy-grad:linear-gradient(120deg,#17335f,#0f233d);
+  --zy-amber:#b2662a;
+  --zy-text:#0f233d;
+  --zy-muted:#5c728c;
+  --zy-line:#cfdbe9;
+  --zy-radius:12px;
+  --zy-radius-lg:16px;
+  --zy-shadow:0 1px 0 rgba(15,35,61,.03);
+  --zy-shadow-lg:0 14px 34px rgba(15,35,61,.12);
+  --zy-glow-b:0 10px 24px -16px rgba(15,35,61,.45);
+  --zy-glow-c:0 10px 24px -16px rgba(178,102,42,.7);
+  --zy-blur:blur(1px);
+  --zy-mono:'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace;
+  --d1-ink:#0f233d;
+  --d1-copper:#b2662a;
+  --d1-copper-deep:#94501d;
+  --d1-copper-soft:#f8ebdd;
+  --d1-cyan:#0b96b3;
+  --d1-cyan-soft:#e2f5f8;
+  --d1-line:#cfdbe9;
+  --d1-line-strong:#b2c5dc;
+  --d1-panel:#fbfdff;
+  --d1-soft:#f0f5fb;
+}
+
+body{
+  background:#edf2f8;
+  color:#0f233d;
+  font-size:14px;
+  line-height:1.65;
+}
+
+/* 玻璃语言 → 发丝边框样本卡 */
+.zy-glass,
+.zy-prod-card,
+.zy-news-card,
+.zy-feat-card,
+.zy-about-panel,
+.zy-faq-acc{
+  background:#fbfdff;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+
+/* 深色区块统一网格底纹 */
+.zy-hero,
+.zy-page-hero,
+.zy-page-hero.cyan{
+  background-color:#0f233d;
+  background-image:
+    linear-gradient(rgba(160,205,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160,205,255,.07) 1px, transparent 1px);
+  background-size:36px 36px;
+}
+
+/* ===== 1. 顶条 / 主导航 ===== */
+.zy-topbar{
+  background:#0f233d;
+  color:#a9c7e7;
+  border-bottom:0;
+}
+.zy-topbar b{ color:#ffd9b3; }
+.zy-header{
+  background:#fbfdff;
+  border-bottom:1px solid #cfdbe9;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.zy-logo-name{ color:#0f233d; }
+.zy-logo-name small{ color:#5c728c; }
+.zy-nav li a{
+  color:#5c728c;
+  border-radius:8px;
+}
+.zy-nav li a:hover{
+  color:#0f233d;
+  background:#edf2f8;
+}
+.zy-nav li.is-active a{
+  background:#0f233d;
+  color:#fff;
+  box-shadow:none;
+}
+.zy-nav li ul{
+  border-radius:12px;
+  border-color:#cfdbe9;
+  box-shadow:0 14px 34px rgba(15,35,61,.12);
+}
+.zy-nav li ul a:hover{
+  background:#edf2f8;
+  color:#0f233d;
+}
+.zy-hotline{ color:#5c728c; }
+.zy-hotline b{ color:#94501d; }
+.zy-hotline .zy-ic{
+  background:#f8ebdd;
+  border-color:#e3c3a4;
+  color:#94501d;
+}
+.zy-head-search{
+  background:#fff;
+  border-color:#cfdbe9;
+  border-radius:10px;
+}
+.zy-head-search input{ color:#0f233d; }
+.zy-head-search button{
+  color:#94501d;
+  font-weight:700;
+}
+.zy-crumb{ color:#5c728c; }
+.zy-crumb a{ color:#5c728c; }
+.zy-crumb a:hover{ color:#94501d; }
+
+/* ===== 2. 首页 Hero：墨蓝工艺入口 ===== */
+.zy-hero{
+  padding:64px 0 56px;
+  border-radius:0 0 28px 28px;
+  color:#f2f7ff;
+}
+.zy-hero::before{ display:none; }
+.zy-hero h1{
+  color:#fff;
+  font-size:44px;
+  letter-spacing:0;
+  line-height:1.22;
+  font-weight:800;
+}
+.zy-hero h1 span,
+.zy-hero .zy-slide-h1 span{
+  background:none;
+  -webkit-background-clip:border-box;
+  background-clip:border-box;
+  -webkit-text-fill-color:#7fd9e8;
+  color:#7fd9e8;
+}
+.zy-hero .zy-slide-h1{
+  color:#fff;
+  font-weight:800;
+}
+.zy-hero p{
+  color:#b7cde8;
+  max-width:560px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.zy-kicker,
+.zy-hero .swiper-slide .zy-kicker{
+  color:#7fd9e8;
+  border-color:rgba(127,217,232,.42);
+  background:rgba(127,217,232,.10);
+  border-radius:8px;
+  letter-spacing:1.5px;
+}
+.zy-hero-fig{
+  background:#e9eef5;
+  border:0;
+  border-radius:16px;
+  padding:10px;
+  margin:0;
+  flex:0 0 36%;
+  min-width:260px;
+  transform:rotate(2deg);
+  box-shadow:0 18px 38px rgba(0,0,0,.25);
+  overflow:hidden;
+}
+.zy-hero-fig img{
+  height:250px;
+  object-fit:contain;
+  border-radius:10px;
+  background:#e9eef5;
+}
+.zy-hero-fig::after{ display:none; }
+.zy-hero-search{
+  background:#fff;
+  border:0;
+  border-radius:14px;
+  padding:6px;
+  box-shadow:0 14px 30px -18px rgba(0,0,0,.55);
+}
+.zy-hero-search input{ color:#0f233d; }
+.zy-hero-search input::placeholder{ color:#8ba0b8; }
+.zy-hero-search button{
+  background:#b2662a;
+  border-radius:10px;
+  padding:0 30px;
+  font-weight:700;
+}
+.zy-hero-search button:hover{ background:#94501d; }
+.zy-cta-pills{ margin-top:24px; }
+.zy-pill{
+  background:#fff;
+  border-color:#cfdbe9;
+  border-radius:12px;
+  color:#0f233d;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  font-weight:600;
+}
+.zy-pill:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 22px -14px rgba(0,0,0,.5);
+  border-color:#0f233d;
+}
+.zy-pill .n{
+  background:#0f233d;
+  border-radius:8px;
+  width:24px;
+  height:24px;
+  font-size:11px;
+}
+.zy-pill.hot{
+  background:#b2662a;
+  border-color:#b2662a;
+  color:#fff;
+}
+.zy-pill.hot .n{
+  background:rgba(255,255,255,.2);
+  color:#fff;
+}
+.zy-pill.hot:hover{ box-shadow:0 12px 24px -14px rgba(0,0,0,.55); }
+.zy-pill i{ color:#8ba0b8; }
+.zy-pill.hot i{ color:rgba(255,255,255,.8); }
+.zy-hero-tags{
+  color:#a9c7e7;
+  margin-top:18px;
+}
+.zy-hero-tags span{
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.24);
+  color:#eaf3ff;
+  border-radius:8px;
+}
+.zy-hero-tags span:hover{
+  color:#fff;
+  border-color:#7fd9e8;
+}
+
+/* ===== 3. 内页页头：墨蓝工艺档案头 ===== */
+.zy-page-hero{
+  margin-top:20px;
+  margin-bottom:24px;
+  padding:32px 36px;
+  border:0;
+  border-radius:22px;
+  color:#f2f7ff;
+}
+.zy-page-hero h2{ color:#fff; }
+.zy-page-hero .en{
+  color:#7fd9e8;
+  font-family:Georgia,'Times New Roman',serif;
+  font-style:italic;
+  letter-spacing:.5px;
+  text-transform:none;
+}
+.zy-page-hero p{ color:#b7cde8; }
+.zy-page-hero .chip{
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.26);
+  color:#eaf3ff;
+  box-shadow:none;
+  border-radius:8px;
+}
+
+/* ===== 4. 栏目标题 ===== */
+.zy-sec-head h2{
+  color:#0f233d;
+  font-weight:800;
+  letter-spacing:-.2px;
+}
+.zy-sec-head h2::before{
+  background:#0f233d;
+  width:5px;
+  height:22px;
+  border-radius:3px;
+}
+.zy-sec-head .en{
+  font-family:Georgia,'Times New Roman',serif;
+  font-style:italic;
+  font-size:13px;
+  letter-spacing:0;
+  text-transform:none;
+  color:#5c728c;
+}
+.zy-sec-head .more{
+  color:#94501d;
+  font-weight:600;
+}
+.zy-sec-head .more:hover{ color:#b2662a; }
+
+/* ===== 5. 三大类 / 工艺链 ===== */
+.zy-lines{
+  border-color:#cfdbe9;
+  border-radius:16px;
+  background:#fff;
+}
+.zy-line-col{ border-right-color:#cfdbe9; }
+.zy-line-col:hover{ background:#f7faff; }
+.zy-line-col .ln{
+  color:#94501d;
+  letter-spacing:1px;
+  font-weight:700;
+}
+.zy-line-col h3{ color:#0f233d; }
+.zy-line-col p{ color:#5c728c; }
+.zy-line-col .cnt{ color:#94501d; }
+.zy-line-col .cnt:hover{ color:#b2662a; }
+
+/* ===== 6. 产品卡 / 样本卡 ===== */
+.zy-feat-card{
+  border:1px solid #b2c5dc;
+  border-radius:16px;
+  box-shadow:none;
+}
+.zy-feat-card::before{ background:#0f233d; height:4px; }
+.zy-feat-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 16px 36px -24px rgba(15,35,61,.55);
+  border-color:#0f233d;
+}
+.zy-prod-card{
+  border:1px solid #cfdbe9;
+  border-radius:14px;
+  background:#fbfdff;
+  box-shadow:none;
+}
+.zy-prod-card:hover{
+  border-color:#0f233d;
+  transform:translateY(-2px);
+  box-shadow:0 14px 30px -22px rgba(15,35,61,.55);
+}
+.zy-prod-thumb{ background:#edf2f8; }
+.zy-model{
+  font-family:var(--zy-mono);
+  color:#94501d;
+  background:#f8ebdd;
+  border:1px solid #e3c3a4;
+  border-radius:6px;
+  letter-spacing:.2px;
+}
+.zy-prod-flag{
+  border-radius:6px;
+  font-weight:700;
+}
+.zy-prod-flag.flag-pay{
+  background:#e2f5f8;
+  color:#076c80;
+  border:1px solid #bfe5ec;
+}
+.zy-prod-flag.flag-no{
+  background:#f8ebdd;
+  color:#94501d;
+  border:1px solid #e8ceb5;
+}
+.zy-price{ color:#94501d; }
+.zy-noprice{ color:#8ba0b8; }
+.zy-noprice small{ color:#8ba0b8; }
+.zy-noprice-sm{ color:#8ba0b8; }
+.zy-inq{
+  color:#076c80;
+  background:#e2f5f8;
+  border:1px solid #bfe5ec;
+  border-radius:8px;
+  font-weight:600;
+}
+.zy-inq:hover{ background:#d3eff3; }
+.zy-btn-mini{
+  background:#b2662a;
+  border-radius:10px;
+  font-weight:700;
+}
+.zy-btn-mini:hover{ background:#94501d; filter:none; }
+.zy-prod-foot{
+  border-top:1px dashed #cfdbe9;
+}
+
+/* ===== 7. 按钮体系：主行动收敛为信号铜 ===== */
+.zy-btn{ border-radius:10px; }
+.zy-btn-sample,
+.zy-btn-grad,
+.zy-btn-amber,
+.zy-q-row .zy-btn-grad{
+  background:#b2662a;
+  color:#fff;
+  box-shadow:0 10px 22px -16px rgba(178,102,42,.9);
+  border-radius:12px;
+  font-weight:700;
+}
+.zy-btn-sample:hover,
+.zy-btn-grad:hover{
+  background:#94501d;
+  filter:none;
+  box-shadow:0 12px 24px -16px rgba(178,102,42,.9);
+}
+.zy-btn-amber:hover{ background:#94501d; }
+.zy-btn-quote{
+  background:#f8ebdd;
+  color:#94501d;
+  border:1px solid #e3c3a4;
+  border-radius:12px;
+  font-weight:700;
+}
+.zy-btn-quote:hover{
+  background:#f3e0cb;
+  box-shadow:none;
+}
+.zy-btn-ghost{
+  background:#fff;
+  color:#0f233d;
+  border-color:#b2c5dc;
+  border-radius:12px;
+}
+.zy-btn-ghost2{
+  background:#fff;
+  color:#0f233d;
+  border:1px solid #b2c5dc;
+  border-radius:12px;
+}
+.zy-btn-ghost2:hover{
+  border-color:#0f233d;
+  color:#0f233d;
+}
+.zy-d-btns .zy-btn-amber,
+.zy-cta-bar .zy-btn-amber{
+  background:#b2662a;
+  color:#fff;
+  border-radius:12px;
+}
+.zy-cta-bar{
+  background:#fbfdff;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  border-top:1px solid #cfdbe9;
+}
+.zy-cta-bar .hint{ color:#8ba0b8; }
+
+/* ===== 8. 数据 / 关于 / 流程 / 资讯 / FAQ ===== */
+.zy-stats{ gap:16px; }
+.zy-stat-pill{
+  border:1px solid #cfdbe9;
+  border-radius:14px;
+  background:#fbfdff;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.zy-stat-pill b{ color:#0f233d; }
+.zy-stat-pill p{ color:#5c728c; }
+.zy-about-panel{
+  border:1px solid #cfdbe9;
+  border-radius:16px;
+}
+.zy-about-panel h3{ color:#0f233d; }
+.zy-about-panel p{ color:#5c728c; }
+.zy-about-feats div{ color:#5c728c; }
+.zy-about-feats b{ color:#0f233d; }
+.zy-flow-step small{ color:#94501d; }
+.zy-flow-step:not(:last-child)::after{ color:#b2c5dc; }
+.zy-cert-chips span{
+  color:#2c4566;
+  border-color:#cfdbe9;
+  background:#fff;
+  border-radius:6px;
+}
+.zy-cert-chips span::before{ color:#0b96b3; }
+.zy-news-card{
+  border:1px solid #cfdbe9;
+  border-radius:14px;
+  background:#fbfdff;
+}
+.zy-news-card:hover{
+  transform:translateY(-2px);
+  border-color:#0f233d;
+  box-shadow:0 14px 30px -22px rgba(15,35,61,.55);
+}
+.zy-faq-acc{
+  border:1px solid #cfdbe9;
+  border-radius:14px;
+}
+.zy-faq-row{ border-bottom-color:#e8eff7; }
+.zy-faq-row:hover{ background:#f7faff; }
+.zy-faq-row .qn{ color:#b2662a; }
+.zy-faq-row .qt{ color:#0f233d; }
+.zy-faq-row .qa{ color:#5c728c; }
+.zy-faq-row .ar::before,
+.zy-faq-row .ar::after{ background:#8ba0b8; }
+
+/* ===== 9. 表单 / 列表 / 详情通用 ===== */
+.zy-form-head{
+  border-bottom-color:#cfdbe9;
+}
+.zy-form-head h2{ color:#0f233d; }
+.zy-form-head .sub{ color:#5c728c; }
+.zy-form-wrap input,
+.zy-form-wrap textarea,
+.zy-form-wrap select,
+.zy-input{
+  background:#fff;
+  border:1px solid #cfdbe9;
+  border-radius:10px;
+  color:#0f233d;
+}
+.zy-form-wrap input:focus,
+.zy-form-wrap textarea:focus,
+.zy-form-wrap select:focus,
+.zy-input:focus{
+  border-color:#0f233d;
+  outline:none;
+  box-shadow:0 0 0 2px rgba(15,35,61,.08);
+}
+.zy-form-flow{
+  background:#e9eff7;
+  border-radius:12px;
+}
+.zy-form-model,
+.zy-form-carry{
+  background:#f7faff;
+  border:1px solid #cfdbe9;
+  border-radius:10px;
+}
+.zy-form-model b{ color:#94501d; }
+
+/* 内页列表 / 详情的通用卡片与标题补丁 */
+.zy-sec{ padding-top:52px; }
+.zy-sec-tight{ padding-top:32px; }
+.zy-show-content{ color:#0f233d; }
+.zy-show-content h3,
+.zy-show-content h4{ color:#0f233d; }
+.zy-show-content p{ color:#3b5372; }
+
+/* 悬浮工具条 */
+.zy-floatbar{
+  background:#fbfdff;
+  border:1px solid #cfdbe9;
+  border-radius:12px;
+  box-shadow:0 12px 28px -20px rgba(15,35,61,.55);
+}
+.zy-floatbar a{ color:#0f233d; }
+.zy-floatbar a:hover{ color:#94501d; }
+
+/* 页脚（保持墨蓝，弱化链接对比） */
+.zy-footer{
+  background:#0f233d;
+  color:rgba(255,255,255,.68);
+}
+.zy-footer a{ color:rgba(255,255,255,.78); }
+.zy-footer a:hover{ color:#7fd9e8; }
+
+/* 表格与富文本下载行等内页细节 */
+.zy-form-wrap table th,
+.zy-form-wrap table td{ border-color:#cfdbe9; }
+
+@media (max-width:1100px){
+  .zy-hero h1{ font-size:36px; }
+  .zy-hero-fig{ min-width:220px; }
+  .zy-hero-fig img{ height:200px; }
+}

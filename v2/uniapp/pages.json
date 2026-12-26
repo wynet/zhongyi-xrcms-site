@@ -1,0 +1,141 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "中亿泰昌",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true,
+        "backgroundColor": "#edf2f8",
+        "backgroundTextStyle": "dark"
+      }
+    },
+    {
+      "path": "pages/product/list",
+      "style": {
+        "navigationBarTitleText": "产品中心",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true,
+        "backgroundColor": "#edf2f8",
+        "backgroundTextStyle": "dark"
+      }
+    },
+    {
+      "path": "pages/product/detail",
+      "style": {
+        "navigationBarTitleText": "产品详情",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#edf2f8"
+      }
+    },
+    {
+      "path": "pages/faq/list",
+      "style": {
+        "navigationBarTitleText": "常见问题",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true,
+        "backgroundColor": "#edf2f8",
+        "backgroundTextStyle": "dark"
+      }
+    },
+    {
+      "path": "pages/profile/index",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationBarTextStyle": "white",
+        "enablePullDownRefresh": true,
+        "backgroundColor": "#edf2f8",
+        "backgroundTextStyle": "dark"
+      }
+    },
+    {
+      "path": "pages/form/index",
+      "style": {
+        "navigationBarTitleText": "申请报价",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#edf2f8"
+      }
+    },
+    {
+      "path": "pages/address/list",
+      "style": {
+        "navigationBarTitleText": "收货地址",
+        "navigationBarTextStyle": "black",
+        "enablePullDownRefresh": true,
+        "backgroundColor": "#edf2f8",
+        "backgroundTextStyle": "dark"
+      }
+    },
+    {
+      "path": "pages/address/edit",
+      "style": {
+        "navigationBarTitleText": "编辑地址",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#edf2f8"
+      }
+    }
+  ],
+  "subPackages": [
+    {
+      "root": "packageOrder",
+      "pages": [
+        {
+          "path": "pages/order/confirm",
+          "style": {
+            "navigationBarTitleText": "确认订单",
+            "navigationBarTextStyle": "black",
+            "backgroundColor": "#edf2f8"
+          }
+        },
+        {
+          "path": "pages/pay/cashier",
+          "style": {
+            "navigationBarTitleText": "收银台",
+            "navigationBarTextStyle": "black",
+            "backgroundColor": "#edf2f8"
+          }
+        },
+        {
+          "path": "pages/pay/result",
+          "style": {
+            "navigationBarTitleText": "支付结果",
+            "navigationBarTextStyle": "black",
+            "backgroundColor": "#edf2f8"
+          }
+        },
+        {
+          "path": "pages/user/orders",
+          "style": {
+            "navigationBarTitleText": "我的订单",
+            "navigationBarTextStyle": "black",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#edf2f8",
+            "backgroundTextStyle": "dark"
+          }
+        }
+      ]
+    },
+    {
+      "root": "packageForm",
+      "pages": [
+        {
+          "path": "pages/records/index",
+          "style": {
+            "navigationBarTitleText": "寄样与报价记录",
+            "navigationBarTextStyle": "black",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#edf2f8",
+            "backgroundTextStyle": "dark"
+          }
+        }
+      ]
+    }
+  ],
+  "globalStyle": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "中亿泰昌",
+    "backgroundColor": "#edf2f8",
+    "backgroundTextStyle": "dark"
+  }
+}

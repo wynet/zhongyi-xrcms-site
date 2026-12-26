@@ -1,0 +1,31 @@
+<!-- 右侧悬浮服务条:询价/寄样/微信/小程序/回顶(全站组件,依赖 header.html 的 $zy_* 变量) -->
+<div class="zy-floatbar" id="zy-floatbar">
+    <a class="zy-fb-item" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote">
+        <span class="zy-fb-ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+        <span class="zy-fb-tx">询价</span>
+    </a>
+    <a class="zy-fb-item" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample">
+        <span class="zy-fb-ic"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>
+        <span class="zy-fb-tx">寄样</span>
+    </a>
+    <div class="zy-fb-item has-pop" id="zy-fb-qr-wx">
+        <span class="zy-fb-ic"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 9 3 9 7s-4 7-9 7c-1 0-2-.1-3-.4L4 19l1.2-3.4C4 14.4 3 13 3 11c0-4 4-7 9-7z"/></svg></span>
+        <span class="zy-fb-tx">微信</span>
+        <div class="zy-fb-pop">
+            {if $zy_qr_wx}<img class="zy-fb-img" src="{$zy_qr_wx}" alt="微信二维码" />{else}<svg viewBox="0 0 84 84" width="120" height="120" role="img" aria-label="微信二维码占位"><rect width="84" height="84" fill="#fff"/><g fill="#123a6d"><path d="M10 10h22v22H10zM16 16h10v10H16z" fill-rule="evenodd"/><path d="M52 10h22v22H52zM58 16h10v10H58z" fill-rule="evenodd"/><path d="M10 52h22v22H10zM16 58h10v10H16z" fill-rule="evenodd"/><rect x="40" y="6" width="6" height="6"/><rect x="46" y="16" width="6" height="6"/><rect x="36" y="30" width="6" height="6"/><rect x="40" y="40" width="6" height="6"/><rect x="52" y="40" width="6" height="6"/><rect x="64" y="40" width="6" height="6"/><rect x="40" y="52" width="6" height="6"/><rect x="52" y="52" width="6" height="6"/><rect x="64" y="52" width="6" height="6"/><rect x="46" y="62" width="6" height="6"/><rect x="58" y="62" width="6" height="6"/><rect x="40" y="72" width="6" height="6"/><rect x="64" y="72" width="6" height="6"/></g></svg>{/if}
+            <p>{if $zy_qr_wx}微信扫码 · 添加客服{else}微信二维码 · 待替换{/if}</p>
+        </div>
+    </div>
+    <div class="zy-fb-item has-pop" id="zy-fb-qr-mp">
+        <span class="zy-fb-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <span class="zy-fb-tx">小程序</span>
+        <div class="zy-fb-pop">
+            {if $zy_qr_mp}<img class="zy-fb-img" src="{$zy_qr_mp}" alt="小程序码" />{else}<svg viewBox="0 0 84 84" width="120" height="120" role="img" aria-label="小程序码占位"><rect width="84" height="84" fill="#fff"/><g fill="#123a6d"><circle cx="42" cy="42" r="26"/><circle cx="42" cy="42" r="20" fill="#fff"/><circle cx="42" cy="42" r="12"/><circle cx="42" cy="42" r="7" fill="#fff"/><circle cx="42" cy="42" r="3"/><path d="M10 42c0-6 2-11 5-15l5 4c-3 3-4 7-4 11s1 8 4 11l-5 4c-3-4-5-9-5-15zM74 42c0 6-2 11-5 15l-5-4c3-3 4-7 4-11s-1-8-4-11l5-4c3 4 5 9 5 15z"/></g></svg>{/if}
+            <p>{if $zy_qr_mp}小程序码 · 扫码进入{else}小程序码 · 待替换(小程序开发中){/if}</p>
+        </div>
+    </div>
+    <div class="zy-fb-item zy-fb-top" id="zy-fb-top">
+        <span class="zy-fb-ic"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+        <span class="zy-fb-tx">回顶</span>
+    </div>
+</div>

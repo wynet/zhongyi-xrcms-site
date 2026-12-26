@@ -1,0 +1,180 @@
+{template "header.html"}
+
+<!-- 寄样/报价表单（移动端，逻辑与 PC 版一致） -->
+<div class="m-crumb"><a href="{WEB_DIR}">首页</a><span class="sep">/</span><b>{if $form_type == 'sample'}申请寄样{else}申请报价{/if}</b></div>
+
+<div class="m-form" style="margin-top:4px;">
+    <h2 style="font-size:17px;color:var(--mtext);margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--mline);">
+        {if $form_type == 'sample'}申请寄样{else}申请报价{/if}
+    </h2>
+
+    {if $form_paid}
+    <div class="m-ok" style="margin:0 0 12px;">
+        <i class="fa fa-check-circle"></i> 邮费支付成功，我们已收到您的寄样申请，将尽快安排寄出并与您联系。
+    </div>
+    {/if}
+
+    {if $form_type == 'sample'}
+    <div class="notice">
+        <i class="fa fa-info-circle"></i> 快递费由客户承担(到付) ¥{number_format($form_fee, 2)}；<b>后续下单可协商抵扣</b>该笔运费。
+    </div>
+    {else}
+    <div class="notice" style="border-color:var(--mline);background:rgba(255,255,255,.8);color:var(--mmuted);">
+        <i class="fa fa-info-circle"></i> 提交后业务人员将尽快为您提供正式报价。
+    </div>
+    {/if}
+
+    {if $form_model}
+    <div style="font-size:13px;color:var(--mcyan);margin:0 0 12px;">
+        ✓ 已从详情页自动带入型号:<b>{htmlspecialchars($form_model)}</b>
+    </div>
+    {/if}
+
+    <div id="zy-form-msg" class="m-msg"></div>
+
+    <div class="m-frow">
+        <label>联系人 <b>*</b></label>
+        <input type="text" id="zy-f-name" maxlength="20" placeholder="姓名 + 手机号,如:王工 138****">
+    </div>
+    <div class="m-frow">
+        <label>手机号 <b>*</b></label>
+        <input type="tel" id="zy-f-phone" maxlength="11" placeholder="用于业务联系">
+    </div>
+    <div class="m-frow">
+        <label>需求产品 <b>*</b></label>
+        <select id="zy-f-model-sel">
+            <option value="">请选择需求产品…</option>
+            {category module=product pid=213 return=sc}
+            <optgroup label="{$sc.name}">
+                {module module=product catid=$sc.id order=updatetime num=100 return=sp}
+                <option value="{$sp.title}"{if $form_model == $sp.title} selected{/if}>{$sp.title}</option>
+                {/module}
+            </optgroup>
+            {/category}
+            <option value="__other__">其他 / 手动填写</option>
+        </select>
+        <input type="text" id="zy-f-model" maxlength="60" placeholder="请输入产品型号/名称" style="display:none;margin-top:8px;" value="{htmlspecialchars($form_model)}">
+    </div>
+    <div class="m-frow">
+        <label>备注</label>
+        <textarea id="zy-f-note" rows="3" maxlength="500" placeholder="基材 / 工艺现状 / 期望膜色"></textarea>
+    </div>
+    {if $form_type == 'sample'}
+    <div class="m-frow">
+        <label>收货地区 <b>*</b></label>
+        <div style="display:flex;gap:6px;">
+            <select id="zyf-p" style="flex:1;min-width:0;"><option>省份</option></select>
+            <select id="zyf-c" style="flex:1;min-width:0;" disabled></select>
+            <select id="zyf-a" style="flex:1;min-width:0;" disabled></select>
+        </div>
+    </div>
+    <div class="m-frow">
+        <label>详细地址 <b>*</b></label>
+        <input type="text" id="zy-f-addr" maxlength="120" placeholder="街道/乡镇、门牌号（样品寄送地址，必填）">
+    </div>
+    {/if}
+
+    <button id="zy-f-submit" type="button" class="m-submit">
+        提交{if $form_type == 'sample'}寄样申请{else}报价申请{/if}
+    </button>
+
+    <div class="m-tip">
+        提交即同意《隐私政策》· 信息仅用于业务跟进<br>30秒内不可重复提交
+    </div>
+</div>
+
+<script src="{SITE_URL}static/assets/js/zy-area.js"></script>
+<script>
+    (function () {
+        var btn = document.getElementById('zy-f-submit');
+        var msg = document.getElementById('zy-form-msg');
+        {if $form_type == 'sample'}zyAreaInit('zyf', 'zy-f-addr');{/if}
+
+        // 需求产品:下拉直选,"其他"才显示手填框;详情页带入未命中选项时自动切手填
+        var sel = document.getElementById('zy-f-model-sel');
+        var txt = document.getElementById('zy-f-model');
+        function syncModelInput() {
+            txt.style.display = sel.value === '__other__' ? 'block' : 'none';
+            if (sel.value === '__other__') { txt.focus(); }
+        }
+        sel.addEventListener('change', syncModelInput);
+        if (txt.value && !sel.value) { sel.value = '__other__'; syncModelInput(); }
+
+        function getModel() {
+            return sel.value === '__other__' ? txt.value.trim() : sel.value;
+        }
+
+        function show(ok, text) {
+            msg.textContent = text;
+            msg.style.display = 'block';
+            msg.style.background = ok ? '#e8f5e9' : '#fdecea';
+            msg.style.border = '1px solid ' + (ok ? '#a5d6a7' : '#f5c6cb');
+            msg.style.color = ok ? '#2e7d32' : '#c0392b';
+        }
+
+        btn.addEventListener('click', function () {
+            var name = document.getElementById('zy-f-name').value.trim();
+            var phone = document.getElementById('zy-f-phone').value.trim();
+            msg.style.display = 'none';
+
+            if (!name) { show(false, '请填写姓名'); return; }
+            // 迅睿模板会吃掉 JS 正则的 {n} 量词，禁用花括号写法
+            if (!/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(phone)) {
+                show(false, '请填写正确的手机号'); return;
+            }
+            // 寄样必填收货地区+详细地址（报价表单无地址框，zyAreaValue 返回空不拦）
+            {if $form_type == 'sample'}
+            if (!zyAreaValue('zyf', 'zy-f-addr')) { show(false, '请选择收货地区并填写详细地址'); return; }
+            {/if}
+
+            btn.disabled = true;
+            btn.textContent = '提交中…';
+
+            var body = new URLSearchParams({
+                type: '{htmlspecialchars($form_type)}',
+                name: name,
+                phone: phone,
+                product_model: getModel(),
+                note: document.getElementById('zy-f-note').value.trim(),
+                ship_address: zyAreaValue('zyf', 'zy-f-addr'),
+                source_page: '{htmlspecialchars($form_source)}' || location.href
+            });
+            body.append('{csrf_token()}', '{csrf_hash()}');
+
+            fetch('{SITE_URL}index.php?s=zybiz&c=lead&m=submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString()
+            }).then(function (r) { return r.json(); }).then(function (j) {
+                if (j.code == 1) {
+                    var payUrl = (j.data && j.data.pay_url) || '';
+                    // N-3/B-04：收银台拉起失败 → 恢复按钮提示重试，而非停留在"已提交 ✓"
+                    if (j.data && j.data.pay_failed) {
+                        show(false, j.msg || '收银台拉起失败，请重试');
+                        btn.disabled = false;
+                        btn.textContent = '重新拉起支付';
+                        return;
+                    }
+                    show(true, j.msg);
+                    zyAreaSave('zyf', 'zy-f-addr');
+                    btn.textContent = '已提交 ✓';
+                    // 寄样：拉起收银台支付邮费
+                    if (payUrl) {
+                        btn.textContent = '跳转支付…';
+                        setTimeout(function () { location.href = payUrl; }, 800);
+                    }
+                } else {
+                    show(false, j.msg || '提交失败');
+                    btn.disabled = false;
+                    btn.textContent = '重新提交';
+                }
+            }).catch(function () {
+                show(false, '网络异常，请稍后重试');
+                btn.disabled = false;
+                btn.textContent = '重新提交';
+            });
+        });
+    })();
+</script>
+
+{template "footer.html"}

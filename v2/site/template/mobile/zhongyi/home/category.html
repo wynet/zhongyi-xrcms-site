@@ -1,0 +1,112 @@
+{template "header.html"}
+
+<div class="m-crumb"><a href="{WEB_DIR}">首页</a>{if isset($cat) && $cat && $cat.pid}{category module=share pid=0 return=bc}{if $bc.id == $cat.pid}<span class="sep">/</span><a href="{$bc.url}">{$bc.name}</a>{/if}{/category}{/if}{if isset($cat) && $cat}<span class="sep">/</span><b>{$cat.name}</b>{/if}</div>
+
+{if MOD_DIR == 'product'}
+<!-- 产品中心频道封面(参考 PC category.html):系列 chips 过滤 + 每类最新 6 张大卡 + 系列完整列表 -->
+{php $zy_total = 0; $zy_cnts = [];}
+{category module=share pid=$catid return=c}
+{module module=product catid=$c.id num=500 return=sc}{/module}
+{php $zy_cnts[$c['id']] = $count_sc; $zy_total += $count_sc;}
+{/category}
+<div class="float-filter" id="zy-cf" style="margin-top:12px;">
+    <span class="chip on" data-c="all">全部系列</span>
+    {category module=share pid=$catid return=c}
+    <span class="chip" data-c="{$c.id}">{$c.name}<small style="color:var(--mcyan);font-family:var(--mmono);"> {$zy_cnts[$c['id']]}</small></span>
+    {/category}
+    <span class="cnt">共 <b>{$zy_total}</b> 个型号</span>
+</div>
+<div id="zy-cgrid" style="padding-top:2px;">
+    {category module=share pid=$catid return=c}
+    {module module=product catid=$c.id order=updatetime num=6 return=sp}
+    {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $sp['title'], $zy_m) ? $zy_m[1] : ''; $zy_pimg = $sp['thumb'] ? dr_thumb($sp['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+    <div class="big-card" data-c="{$c.id}">
+        {if $sp.payable}<span class="flag fp">可直购</span>{else}<span class="flag fn">仅询价</span>{/if}
+        <a class="big-thumb" href="{$sp.url}"><img src="{$zy_pimg}" alt="{$sp.title}" loading="lazy" /></a>
+        <div class="big-body">
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+                {if $zy_model}<span class="big-model" style="margin:0;">{$zy_model}</span>{/if}
+                <span class="cat-chip">{$c.name}</span>
+            </div>
+            <h5><a href="{$sp.url}" style="color:var(--mtext);">{$sp.title}</a></h5>
+            <div class="big-scene">{if $sp.description}{dr_strcut($sp.description, 76)}{else}{dr_strcut($sp.tech_params, 60)}{/if}</div>
+            <div class="big-foot">
+                {if $sp.payable}
+                <span class="big-price">¥{floatval($sp.price)}<small> 起</small></span>
+                <span class="big-act">
+                    <a class="b-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($sp.title)}&from={urlencode($sp.url)}">询价</a>
+                    <a class="b-buy" href="{$sp.url}">购买 ⟶</a>
+                </span>
+                {else}
+                <span class="big-price" style="color:var(--mdim);font-size:12px;">热线询价</span>
+                <span class="big-act">
+                    <a class="b-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($sp.title)}&from={urlencode($sp.url)}">询价</a>
+                    <a class="b-buy" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($sp.title)}&from={urlencode($sp.url)}">申请寄样 ⟶</a>
+                </span>
+                {/if}
+            </div>
+        </div>
+    </div>
+    {/module}
+    {/category}
+</div>
+<div id="zy-cf-empty" class="m-empty" style="display:none">该系列暂无展示产品,可联系业务定制或拨打 0755-84067419 咨询。</div>
+<div class="m-ch-links">
+    <b>系列完整列表</b>
+    {category module=share pid=$catid return=c}
+    <a href="{$c.url}">{$c.name} · 全部 {$zy_cnts[$c['id']]} 个 ⟶</a>
+    {/category}
+</div>
+<script>
+(function () {
+    var bar = document.getElementById('zy-cf');
+    var grid = document.getElementById('zy-cgrid');
+    var empty = document.getElementById('zy-cf-empty');
+    if (!bar || !grid) { return; }
+    var cards = grid.querySelectorAll('.big-card');
+    var chips = bar.querySelectorAll('.chip');
+    chips.forEach(function (ch) {
+        ch.addEventListener('click', function () {
+            chips.forEach(function (c) { c.classList.remove('on'); });
+            ch.classList.add('on');
+            var f = ch.getAttribute('data-c');
+            var shown = 0;
+            cards.forEach(function (card) {
+                var ok = (f === 'all') || (card.getAttribute('data-c') === f);
+                card.style.display = ok ? '' : 'none';
+                if (ok) { shown++; }
+            });
+            empty.style.display = shown ? 'none' : 'block';
+            grid.style.display = shown ? '' : 'none';
+        });
+    });
+})();
+</script>
+
+{else}
+<!-- 其他频道封面(移动端):每子栏目最新 3 条 -->
+<div class="m-page-hero" style="margin-top:12px;">
+    <h2>{$cat.name}</h2>
+    <span class="en">CHANNEL</span>
+    {if $cat.content}<p>{dr_strcut(dr_clearhtml($cat.content), 60)}</p>{/if}
+</div>
+<div style="padding-top:12px">
+    {category module=share pid=$catid return=c}
+    <div class="m-sec" style="padding:4px 16px 8px">
+        <h3>{$c.name} <span class="en">TOPICS</span><a href="{$c.url}">全部 →</a></h3>
+    </div>
+    {module catid=$c.id order=updatetime num=3}
+    <div class="article-card">
+        {if $t.thumb}<a class="thumb" href="{$t.url}"><img src="{dr_thumb($t.thumb, 640, 360)}" alt="{$t.title}" loading="lazy" /></a>{/if}
+        <div class="txt">
+            <h4><a href="{$t.url}">{$t.title}</a></h4>
+            <div class="desc">{dr_strcut($t.description, 80)}</div>
+            <div class="meta">{$t.updatetime} · {intval($t.hits)} 浏览</div>
+        </div>
+    </div>
+    {/module}
+    {/category}
+</div>
+{/if}
+
+{template "footer.html"}

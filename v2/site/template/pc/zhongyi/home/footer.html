@@ -1,0 +1,42 @@
+<!-- 页脚:深墨蓝 4 栏(公司/产品/资料/快捷服务) + 版权条 -->
+{php $zy_fprod = '/'; $zy_ffaq = ''; $zy_fdl = '';}
+{category module=share pid=0 return=fcat}
+{if $fcat.id == 213}{php $zy_fprod = $fcat['url'];}{/if}
+{if $fcat.id == 214}{php $zy_ffaq = $fcat['url'];}{/if}
+{if $fcat.id == 215}{php $zy_fdl = $fcat['url'];}{/if}
+{/category}
+<footer class="zy-footer">
+    <div class="zy-wrap zy-footer-grid">
+        <div class="zy-fcol">
+            <h5>{SITE_NAME}</h5>
+            <p>{$zy_company} — 表面处理化学品、环保添加剂一站式供应商,免费提供个性化环保添加剂解决方案,特调定制、极速出样。<br />地址:{$zy_addr}<br />电话:{$zy_tel}(工作时间 {$zy_time})</p>
+        </div>
+        <div class="zy-fcol">
+            <h5>产品中心</h5>
+            {php $zy_fchild = 0;}
+            {category module=share pid=213 return=fcat2}
+            {php $zy_fchild = 1;}
+            <a href="{$fcat2.url}">{$fcat2.name}</a>
+            {/category}
+            {if !$zy_fchild}<a href="{$zy_fprod}">产品中心</a>{/if}
+        </div>
+        <div class="zy-fcol">
+            <h5>技术资料</h5>
+            {if $zy_ffaq}<a href="{$zy_ffaq}">常见问题 FAQ</a>{/if}
+            {if $zy_fdl}<a href="{$zy_fdl}">资料下载</a>{/if}
+            <a href="{dr_url('zybiz/order/query')}">订单查询</a>
+        </div>
+        <div class="zy-fcol">
+            <h5>快捷服务</h5>
+            <a href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample">申请寄样</a>
+            <a href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote">获取报价</a>
+            <a href="tel:{$zy_tel}">联系业务 {$zy_tel}</a>
+        </div>
+    </div>
+    <div class="zy-copyright">© {date('Y')} {SITE_NAME} 版权所有 · {if SITE_ICP}<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{SITE_ICP}</a>{else}粤ICP备XXXXXXXX号(待客户提供){/if}</div>
+    {SITE_TONGJI}
+</footer>
+
+{template "floatbar.html"}
+</body>
+</html>

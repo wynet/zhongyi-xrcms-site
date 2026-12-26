@@ -1,0 +1,192 @@
+{template "header.html"}
+
+{php $zy_prod_url = '/'; $zy_about_url = '/'; $zy_faq_url = '';}
+{category module=share pid=0 return=pc0}
+{if $pc0.id == 213}{php $zy_prod_url = $pc0['url'];}{/if}
+{if $pc0.id == 212}{php $zy_about_url = $pc0['url'];}{/if}
+{if $pc0.id == 214}{php $zy_faq_url = $pc0['url'];}{/if}
+{/category}
+
+<!-- ① Hero(PG-WAP-01):三帧文案轮换 + 固定搜索/标签 -->
+<section class="m-hero">
+    <div class="m-swiper swiper" id="m-hero-swiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide">
+                <figure class="m-hero-fig"><img src="{HOME_THEME_PATH}img/p03.jpg" alt="TC-101 合金除蜡水" /></figure>
+                <span class="m-kick">表面处理化学品 · 一站式供应商</span>
+                <h1>特调定制 · 极速出样<br><span>一对一专业技术服务</span></h1>
+                <p>由美国 Brady 化学博士主持研发,2013 年创立于深圳;三大系列 300+ 涂镀添加剂,环保添加剂一站式供应。</p>
+            </div>
+            <div class="swiper-slide">
+                <figure class="m-hero-fig"><img src="{HOME_THEME_PATH}img/p05.jpg" alt="TC-1601 滚镀代铬添加剂" /></figure>
+                <span class="m-kick">三大系列 · 300+ 型号常备现货</span>
+                <div class="m-slide-h1">前处理 / 添加剂 / 后防护<br><span>涂镀全流程一站备齐</span></div>
+                <p>除蜡水、除油粉、代铬添加剂、枪色添加剂、银保护剂等常备库存,参数可比对、配方可定制,全国速发。</p>
+            </div>
+            <div class="swiper-slide">
+                <figure class="m-hero-fig"><img src="{HOME_THEME_PATH}img/p11.jpg" alt="TC-1702 水溶性银保护剂" /></figure>
+                <span class="m-kick">免费寄样 · 到付可抵扣</span>
+                <div class="m-slide-h1">先寄样验证<br><span>参数达标再合作</span></div>
+                <p>提供贴近您产线的样品试用,技术工程师一对一跟进调校;批量采购享梯度价格,长期供应稳定可靠。</p>
+            </div>
+        </div>
+        <div class="swiper-pagination"></div>
+    </div>
+    <form class="m-hero-search" action="{SITE_URL}index.php" method="get">
+        <input type="hidden" name="s" value="product" />
+        <input type="hidden" name="c" value="search" />
+        <input type="text" name="keyword" placeholder="搜索型号或场景,如 TC-101 除蜡水" />
+        <button type="submit">搜索</button>
+    </form>
+    <div class="tags">
+        <span>除蜡水</span><span>除油粉</span><span>代铬添加剂</span><span>枪色添加剂</span><span>银保护剂</span>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var el = document.getElementById('m-hero-swiper');
+        if (!el || typeof Swiper === 'undefined') { return; }
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        new Swiper(el, {
+            loop: true,
+            speed: 600,
+            observer: true,
+            observeParents: true,
+            autoplay: reduced ? false : { delay: 5200, disableOnInteraction: false },
+            pagination: { el: el.querySelector('.swiper-pagination'), clickable: true }
+        });
+    });
+    </script>
+</section>
+
+<!-- ② 产品三大类(PG-WAP-01):横向滑轨玻璃卡 -->
+<section class="m-sec">
+    <h3>产品三大类 <span class="en">LINES</span><a href="{$zy_prod_url}">全部 →</a></h3>
+    {php $zy_has_child = 0; $zy_li = 0;}
+    {category module=share pid=213 return=pcat}
+    {php $zy_has_child = 1; $zy_li++;}
+    {php $zy_cimg = 'gen-cat3.jpg';}
+    {if strpos($pcat['name'], '添加剂') !== false}{php $zy_cimg = 'gen-cat2.jpg';}{/if}
+    {if strpos($pcat['name'], '前处理') !== false}{php $zy_cimg = 'gen-cat1.jpg';}{/if}
+    {if $is_first}<div class="rail">{/if}
+    <a class="rail-card" href="{$pcat.url}">
+        <span class="rimg"><img src="{if $pcat.thumb}{dr_thumb($pcat.thumb, 400, 200)}{else}{HOME_THEME_PATH}img/{$zy_cimg}{/if}" alt="{$pcat.name}{if !$pcat.thumb}(示意图){/if}" /></span>
+        <span class="rn">{php echo 'LINE ' . sprintf('%02d', $zy_li);}</span>
+        <b>{$pcat.name}</b>
+        <small>查看系列 ⟶</small>
+    </a>
+    {if $is_last}</div>{/if}
+    {/category}
+    {if !$zy_has_child}
+    <div class="rail">
+        <a class="rail-card" href="{$zy_prod_url}">
+            <span class="rimg"><img src="{HOME_THEME_PATH}img/gen-cat1.jpg" alt="电镀前处理系列(示意图)" /></span>
+            <span class="rn">LINE 01</span>
+            <b>电镀前处理系列</b>
+            <small>除蜡/除油 ⟶</small>
+        </a>
+        <a class="rail-card" href="{$zy_prod_url}">
+            <span class="rimg"><img src="{HOME_THEME_PATH}img/gen-cat2.jpg" alt="电镀添加剂系列(示意图)" /></span>
+            <span class="rn">LINE 02</span>
+            <b>电镀添加剂系列</b>
+            <small>代铬·枪色 ⟶</small>
+        </a>
+        <a class="rail-card" href="{$zy_prod_url}">
+            <span class="rimg"><img src="{HOME_THEME_PATH}img/gen-cat3.jpg" alt="电镀后表面防护系列(示意图)" /></span>
+            <span class="rn">LINE 03</span>
+            <b>电镀后表面防护系列</b>
+            <small>银保护·发黑 ⟶</small>
+        </a>
+    </div>
+    {/if}
+</section>
+
+<!-- ③ 热门产品(PG-WAP-01):横向滑动大卡 -->
+<section class="m-sec" style="padding-top:0">
+    <h3>热门产品 <span class="en">POPULAR</span><a href="{$zy_prod_url}">更多 →</a></h3>
+    {php $zy_flag = 0;}
+    {module module=product flag=1 num=5 order=updatetime}
+    {php $zy_flag = 1;}
+    {if $is_first}<div class="swipe">{/if}
+    {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $t['title']) : $t['title']; $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+    <div class="sw-card">
+        {if $t.payable}<span class="flag fp">可直购</span>{else}<span class="flag fp">主推 · 询价</span>{/if}
+        <a class="sw-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+        <div class="sw-body">
+            {if $zy_model}<span class="sw-model">{$zy_model}</span>{/if}
+            <h5><a href="{$t.url}" style="color:var(--mtext);">{$zy_ntitle}</a></h5>
+            <div class="sw-foot">
+                {if $t.payable}
+                <span class="sw-price">¥{floatval($t.price)}<small> 起</small></span>
+                <a class="sw-act" href="{$t.url}">购买 ⟶</a>
+                {else}
+                <span class="sw-price" style="color:var(--mdim);font-size:11px;">热线询价</span>
+                <a class="sw-act" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($t.title)}&from={urlencode($t.url)}">申请寄样 ⟶</a>
+                {/if}
+            </div>
+        </div>
+    </div>
+    {if $is_last}</div>{/if}
+    {/module}
+    {if !$zy_flag}
+    {module module=product num=5 order=updatetime}
+    {if $is_first}<div class="swipe">{/if}
+    {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $t['title']) : $t['title']; $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+    <div class="sw-card">
+        {if $t.payable}<span class="flag fp">可直购</span>{else}<span class="flag fp">主推 · 询价</span>{/if}
+        <a class="sw-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+        <div class="sw-body">
+            {if $zy_model}<span class="sw-model">{$zy_model}</span>{/if}
+            <h5><a href="{$t.url}" style="color:var(--mtext);">{$zy_ntitle}</a></h5>
+            <div class="sw-foot">
+                {if $t.payable}
+                <span class="sw-price">¥{floatval($t.price)}<small> 起</small></span>
+                <a class="sw-act" href="{$t.url}">购买 ⟶</a>
+                {else}
+                <span class="sw-price" style="color:var(--mdim);font-size:11px;">热线询价</span>
+                <a class="sw-act" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($t.title)}&from={urlencode($t.url)}">申请寄样 ⟶</a>
+                {/if}
+            </div>
+        </div>
+    </div>
+    {if $is_last}</div>{/if}
+    {/module}
+    {/if}
+</section>
+
+<!-- ④ 数据胶囊 4 枚 -->
+<div class="stat-pills">
+    <div class="stat-pill"><b>{$zy_h1}</b><p>Brady 博士主持创立</p></div>
+    <div class="stat-pill"><b>{$zy_h2}</b><p>涂镀添加剂型号</p></div>
+    <div class="stat-pill"><b>{$zy_h3}</b><p>高校院所研发合作</p></div>
+    <div class="stat-pill"><b>{$zy_h4}</b><p>第三方检测机构</p></div>
+</div>
+
+<!-- ⑤ 常见技术问题 FAQ(PG-WAP-01):单列手风琴 -->
+<section class="m-sec" style="padding-top:14px;padding-bottom:8px">
+    <h3>热门问题 <span class="en">FAQ</span>{if $zy_faq_url}<a href="{$zy_faq_url}">全部 →</a>{/if}</h3>
+    {php $zy_faq_n = 0;}
+    {module module=news catid=214 num=4 order=updatetime}
+    {php $zy_faq_n++; $zy_faq_open = ($zy_faq_n == 1) ? 'open' : '';}
+    <div class="faq-acc" style="{if $zy_faq_n > 1}margin-top:10px;{/if}">
+        <div class="faq-row {$zy_faq_open}"><span class="qn">Q{$zy_faq_n}</span><div class="faq-c"><div class="qt">{$t.title}</div><div class="qa">{if $t['content']}{dr_strcut(dr_clearhtml($t['content']), 110)}{else}{dr_strcut($t['description'], 110)}{/if}</div></div><span class="ar"></span></div>
+    </div>
+    {/module}
+    {if !$zy_faq_n}
+    <div class="faq-acc">
+        <div class="faq-row open"><span class="qn">Q1</span><div class="faq-c"><div class="qt">如何用环保工艺替代六价铬装饰镀铬?</div><div class="qa">推荐 TC-1601 / TC-1602 代铬添加剂,镀层白亮、耐磨防腐性好,工艺稳定易控制,支持免费寄样验证。</div></div><span class="ar"></span></div>
+        <div class="faq-row"><span class="qn">Q2</span><div class="faq-c"><div class="qt">超声波除蜡效果不好怎么排查?</div><div class="qa">先核对 TC-101 / TC-102 除蜡水浓度与温度,再检查超声频率与工件装载量。</div></div><span class="ar"></span></div>
+    </div>
+    {/if}
+</section>
+
+<!-- ⑥ CTA -->
+<div class="m-card" style="margin-top:14px;background:linear-gradient(135deg,#2f6fe8,#10b3d6);border:0;color:#fff;">
+    <h4 style="color:#fff;">需要产品报价或寄样试用?</h4>
+    <p style="font-size:12px;opacity:.9;margin-top:4px;">提交需求后业务专员将尽快与您联系</p>
+    <div class="m-btn-row">
+        <a class="m-btn" style="background:rgba(255,255,255,.92);color:var(--mblue);" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote">申请报价</a>
+        <a class="m-btn" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.6);" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample">申请寄样</a>
+    </div>
+</div>
+
+{template "footer.html"}

@@ -1,0 +1,319 @@
+﻿{template "header.html"}
+
+{php $zy_prod_url = '/'; $zy_about_url = '/'; $zy_faq_url = '';}
+{category module=share pid=0 return=pc0}
+{if $pc0.id == 213}{php $zy_prod_url = $pc0['url'];}{/if}
+{if $pc0.id == 212}{php $zy_about_url = $pc0['url']; $zy_about_txt = dr_strcut(dr_clearhtml($pc0['content']), 150);}{/if}
+{if $pc0.id == 214}{php $zy_faq_url = $pc0['url'];}{/if}
+{/category}
+
+<!-- ① Hero(PG-PC-01):居中式 + 3 枚漂浮光斑 + 玻璃胶囊 CTA -->
+<section class="zy-hero">
+    <div class="zy-wrap">
+        <div class="zy-hero-swiper swiper" id="zy-hero-swiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <div class="zy-hero-flex">
+                        <div class="zy-hero-txt">
+                            <span class="zy-kicker">◆ 表面处理化学品 · 环保添加剂一站式供应商</span>
+                            <h1>特调定制 · 极速出样<br /><span>一对一专业技术服务</span></h1>
+                            <p>由美国 Brady 化学博士主持研发,2013 年创立于深圳;三大系列、超过三百种涂镀添加剂,覆盖电镀前处理、电镀添加剂、电镀后表面防护,免费提供适合您的个性化环保添加剂解决方案。</p>
+                        </div>
+                        <figure class="zy-hero-fig"><img src="{HOME_THEME_PATH}img/p03.jpg" alt="TC-101 合金除蜡水" /></figure>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="zy-hero-flex">
+                        <div class="zy-hero-txt">
+                            <span class="zy-kicker">◆ 三大系列 · 300+ 型号常备现货</span>
+                            <div class="zy-slide-h1">前处理 / 添加剂 / 后防护<br /><span>涂镀全流程一站备齐</span></div>
+                            <p>除蜡水、除油粉、代铬添加剂、枪色添加剂、银保护剂等常备库存,参数可比对、配方可定制,全国速发。</p>
+                        </div>
+                        <figure class="zy-hero-fig"><img src="{HOME_THEME_PATH}img/p05.jpg" alt="TC-1601 滚镀代铬添加剂" /></figure>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="zy-hero-flex">
+                        <div class="zy-hero-txt">
+                            <span class="zy-kicker">◆ 免费寄样 · 到付可抵扣</span>
+                            <div class="zy-slide-h1">先寄样验证<br /><span>参数达标再合作</span></div>
+                            <p>提供贴近您产线的样品试用,技术工程师一对一跟进调校;批量采购享梯度价格,长期供应稳定可靠。</p>
+                        </div>
+                        <figure class="zy-hero-fig"><img src="{HOME_THEME_PATH}img/p11.jpg" alt="TC-1702 水溶性银保护剂" /></figure>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-pagination"></div>
+        </div>
+        <form class="zy-hero-search zy-glass" id="zy-hero-form" action="{SITE_URL}index.php" method="get">
+            <input type="hidden" name="s" value="product" />
+            <input type="hidden" name="c" value="search" />
+            <input type="text" id="zy-hero-kw" name="keyword" placeholder="输入型号或场景,如:TC-101 除蜡水、代铬添加剂" />
+            <button type="submit">搜索选型</button>
+        </form>
+        <div class="zy-cta-pills">
+            <a class="zy-pill hot" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote"><span class="n">01</span>要报价 · 获取正式报价单 <i>⟶</i></a>
+            <a class="zy-pill" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample"><span class="n">02</span>申请寄样 · 到付可抵扣 <i>⟶</i></a>
+            <a class="zy-pill" href="{$zy_prod_url}"><span class="n">03</span>直接购买 · 小程序 <i>⟶</i></a>
+        </div>
+        <div class="zy-hero-tags"><span>除蜡水</span><span>除油粉</span><span>代铬添加剂</span><span>枪色添加剂</span><span>银保护剂</span></div>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var el = document.getElementById('zy-hero-swiper');
+        if (!el || typeof Swiper === 'undefined') { return; }
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        new Swiper(el, {
+            loop: true,
+            speed: 700,
+            observer: true,
+            observeParents: true,
+            autoplay: reduced ? false : { delay: 5200, disableOnInteraction: false },
+            pagination: { el: el.querySelector('.swiper-pagination'), clickable: true }
+        });
+    });
+    </script>
+</section>
+
+<!-- ② 产品三大类(PG-PC-01):整块玻璃面板内三列 -->
+<section class="zy-sec">
+    <div class="zy-wrap">
+        <div class="zy-sec-head"><h2>产品三大类</h2><span class="en">PRODUCT LINES</span><a class="more" href="{$zy_prod_url}">全部型号 ⟶</a></div>
+        {php $zy_has_child = 0; $zy_li = 0;}
+        {category module=share pid=213 return=pcat}
+        {php $zy_has_child = 1;}
+        {if $is_first}<div class="zy-lines zy-glass">{/if}
+        {php $zy_li++;}
+        <div class="zy-line-col">
+            {php $zy_cimg = 'gen-cat3.jpg';}
+            {if strpos($pcat['name'], '添加剂') !== false}{php $zy_cimg = 'gen-cat2.jpg';}{/if}
+            {if strpos($pcat['name'], '前处理') !== false}{php $zy_cimg = 'gen-cat1.jpg';}{/if}
+            <div class="zy-cimg"><img src="{if $pcat.thumb}{dr_thumb($pcat.thumb, 690, 460)}{else}{HOME_THEME_PATH}img/{$zy_cimg}{/if}" alt="{$pcat.name}{if !$pcat.thumb}(示意图){/if}" /></div>
+            <span class="ln">{php echo 'LINE ' . sprintf('%02d', $zy_li);}</span>
+            <h3>{$pcat.name}</h3>
+            <p>{if $pcat.content}{dr_strcut($pcat.content, 90)}{else}环保型配方、特调定制、极速出样,{$pcat.name}相关产品支持免费寄样验证。{/if}</p>
+            <a class="cnt" href="{$pcat.url}">查看系列 ⟶</a>
+        </div>
+        {if $is_last}</div>{/if}
+        {/category}
+        {if !$zy_has_child}
+        <div class="zy-lines zy-glass">
+            <div class="zy-line-col">
+                <div class="zy-cimg"><img src="{HOME_THEME_PATH}img/gen-cat1.jpg" alt="电镀前处理系列(示意图)" /></div>
+                <span class="ln">LINE 01</span>
+                <h3>电镀前处理系列</h3>
+                <p>常温/高温除蜡水、除油粉;钢、铜、铝、合金、贵金属、塑料除油脱蜡,超声波除蜡效果显著,防腐蚀、泡沫少、易清洗。典型:TC-101 合金除蜡水、TC-102 铜铁除蜡水。</p>
+                <a class="cnt" href="{$zy_prod_url}">查看系列 ⟶</a>
+            </div>
+            <div class="zy-line-col">
+                <div class="zy-cimg"><img src="{HOME_THEME_PATH}img/gen-cat2.jpg" alt="电镀添加剂系列(示意图)" /></div>
+                <span class="ln">LINE 02</span>
+                <h3>电镀添加剂系列</h3>
+                <p>镀锌、镀铜、镀镍、镀铬、镀锡、合金电镀、代铬等添加剂;环保型配方,耐磨防腐性好,镀层色泽均匀、稳定性好、易控制。典型:TC-1601 代铬、TC-1401 白铜锡。</p>
+                <a class="cnt" href="{$zy_prod_url}">查看系列 ⟶</a>
+            </div>
+            <div class="zy-line-col">
+                <div class="zy-cimg"><img src="{HOME_THEME_PATH}img/gen-cat3.jpg" alt="电镀后表面防护系列(示意图)" /></div>
+                <span class="ln">LINE 03</span>
+                <h3>电镀后表面防护系列</h3>
+                <p>水溶性银保护剂、银电解保护粉、防锈油、铜仿古发黑剂、脱水剂;不含铬等有害物质,不影响导电性,抗蚀防变色。典型:TC-1702 银保护剂、TC-1709 铜仿古发黑剂。</p>
+                <a class="cnt" href="{$zy_prod_url}">查看系列 ⟶</a>
+            </div>
+        </div>
+        {/if}
+    </div>
+</section>
+
+<!-- ③ 热门产品(PG-PC-01):不对称 1 主卡 + 4 小卡,module 循环保留,payable 判断 -->
+<section class="zy-sec zy-sec-tight">
+    <div class="zy-wrap">
+        <div class="zy-sec-head"><h2>热门产品</h2><span class="en">POPULAR PRODUCTS</span><a class="more" href="{$zy_prod_url}">更多 ⟶</a></div>
+        <div class="zy-feat-grid">
+            {php $zy_flag = 0;}
+            {module module=product flag=1 num=5 order=updatetime}
+            {php $zy_flag = 1;}
+            {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $t['title']) : $t['title']; $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+            {if $is_first}
+            <div class="zy-feat-card">
+                <a class="zy-feat-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /><span class="zy-prod-flag flag-pay">主推</span></a>
+                <div class="zy-feat-body">
+                    {if $zy_model}<span class="zy-model lg">{$zy_model}</span>{/if}
+                    <h4><a href="{$t.url}">{$zy_ntitle}</a></h4>
+                    <div class="zy-scene">{if $t.description}{dr_strcut($t.description, 76)}{else}环保型配方,工艺稳定易控制,支持特调定制与免费寄样验证。{/if}</div>
+                    <div class="zy-spec-line">{if $t.tech_params}{dr_strcut($t.tech_params, 40)}{else}支持特调定制 · 免费寄样验证{/if}</div>
+                    <div class="zy-feat-foot">
+                        {if $t.payable}
+                        <span class="zy-price lg"><small>¥</small>{floatval($t.price)}<small> 起</small></span>
+                        {else}
+                        <span class="zy-noprice">热线询价<small>{$zy_tel}</small></span>
+                        {/if}
+                        <span class="zy-feat-btns">
+                            <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                            {if $t.payable}
+                            <a class="zy-btn-mini" href="{$t.url}">购买 ⟶</a>
+                            {else}
+                            <a class="zy-btn-mini" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($t.title)}&from={urlencode($t.url)}">申请寄样 ⟶</a>
+                            {/if}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {else}
+            <div class="zy-prod-card zy-rise">
+                {if $t.payable}<span class="zy-prod-flag flag-pay">可直购</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
+                <a class="zy-prod-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+                <div class="zy-prod-body">
+                    {if $zy_model}<a class="zy-model" href="{$t.url}">{$zy_model}</a>{/if}
+                    <h4><a href="{$t.url}">{$zy_ntitle}</a></h4>
+                    <div class="zy-prod-foot">
+                        {if $t.payable}
+                        <span class="zy-price">¥{floatval($t.price)}<small> 起</small></span>
+                        {else}
+                        <span class="zy-noprice-sm">热线询价</span>
+                        {/if}
+                        <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                    </div>
+                </div>
+            </div>
+            {/if}
+            {/module}
+            {if !$zy_flag}
+            <!-- 推荐位为空时回退最新产品(与旧版 fallback 模式一致) -->
+            {module module=product num=5 order=updatetime}
+            {php $zy_model = preg_match('/^([A-Za-z]+[-][0-9A-Za-z\-]+)[ ]*(.*)$/', $t['title'], $zy_m) ? $zy_m[1] : ''; $zy_ntitle = $zy_model ? (trim(ltrim($zy_m[2], '/ ')) ?: $t['title']) : $t['title']; $zy_pimg = $t['thumb'] ? dr_thumb($t['thumb'], 480, 480) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($key) % 11) + 1) . '.jpg'; }
+            {if $is_first}
+            <div class="zy-feat-card">
+                <a class="zy-feat-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+                <div class="zy-feat-body">
+                    {if $zy_model}<span class="zy-model lg">{$zy_model}</span>{/if}
+                    <h4><a href="{$t.url}">{$zy_ntitle}</a></h4>
+                    <div class="zy-scene">{if $t.description}{dr_strcut($t.description, 76)}{else}环保型配方,工艺稳定易控制,支持特调定制与免费寄样验证。{/if}</div>
+                    <div class="zy-spec-line">{if $t.tech_params}{dr_strcut($t.tech_params, 40)}{else}支持特调定制 · 免费寄样验证{/if}</div>
+                    <div class="zy-feat-foot">
+                        {if $t.payable}
+                        <span class="zy-price lg"><small>¥</small>{floatval($t.price)}<small> 起</small></span>
+                        {else}
+                        <span class="zy-noprice">热线询价<small>{$zy_tel}</small></span>
+                        {/if}
+                        <span class="zy-feat-btns">
+                            <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                            {if $t.payable}
+                            <a class="zy-btn-mini" href="{$t.url}">购买 ⟶</a>
+                            {else}
+                            <a class="zy-btn-mini" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($t.title)}&from={urlencode($t.url)}">申请寄样 ⟶</a>
+                            {/if}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {else}
+            <div class="zy-prod-card zy-rise">
+                {if $t.payable}<span class="zy-prod-flag flag-pay">可直购</span>{else}<span class="zy-prod-flag flag-no">仅询价</span>{/if}
+                <a class="zy-prod-thumb" href="{$t.url}"><img src="{$zy_pimg}" alt="{$t.title}" /></a>
+                <div class="zy-prod-body">
+                    {if $zy_model}<a class="zy-model" href="{$t.url}">{$zy_model}</a>{/if}
+                    <h4><a href="{$t.url}">{$zy_ntitle}</a></h4>
+                    <div class="zy-prod-foot">
+                        {if $t.payable}
+                        <span class="zy-price">¥{floatval($t.price)}<small> 起</small></span>
+                        {else}
+                        <span class="zy-noprice-sm">热线询价</span>
+                        {/if}
+                        <a class="zy-inq" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($t.title)}&from={urlencode($t.url)}">询价</a>
+                    </div>
+                </div>
+            </div>
+            {/if}
+            {/module}
+            {/if}
+        </div>
+    </div>
+</section>
+
+<!-- ④ 数据胶囊 4 枚(PG-PC-01) -->
+<section class="zy-sec zy-sec-tight">
+    <div class="zy-wrap zy-stats">
+        <div class="zy-stat-pill zy-glass"><b>{$zy_h1}</b><p>Brady 化学博士主持<br />创立于深圳</p></div>
+        <div class="zy-stat-pill zy-glass"><b>{$zy_h2}</b><p>涂镀添加剂型号<br />三大系列互相配套</p></div>
+        <div class="zy-stat-pill zy-glass"><b>{$zy_h3}</b><p>高校院所研发合作<br />中科大 · 中科院广州化学所 等</p></div>
+        <div class="zy-stat-pill zy-glass"><b>{$zy_h4}</b><p>第三方检测机构<br />SGS · 赛宝 · 广东科博 等</p></div>
+    </div>
+</section>
+
+<!-- ⑤ 关于中亿泰昌(PG-PC-01):简介 + 能力 4 卡 + 五步流程链 + 右栏资质/合作机构 -->
+<section class="zy-sec zy-sec-tight">
+    <div class="zy-wrap">
+        <div class="zy-sec-head"><h2>关于中亿泰昌</h2><span class="en">ABOUT US</span><a class="more" href="{$zy_about_url}">了解更多 ⟶</a></div>
+        <div class="zy-about-panel zy-glass">
+            <div class="zy-about-main">
+                <h3>表面处理化学品 · 环保添加剂一站式供应商</h3>
+                <p>{if isset($zy_about_txt) && $zy_about_txt}{$zy_about_txt}{else}{dr_site_value('company')}是专业生产、研发、销售电镀耗材及设备的创新型企业,国内极少数自身拥有环保镀金工艺及耗材研发能力的企业之一;产品涉及半导体、首饰、医疗、电子、工艺品、航空航天、仪表及汽车内外饰改装等行业,并为国内航空、航天领域指定供货方,可针对不同材质为客户量身特调、定制各种表面处理添加剂。{/if}</p>
+                <div class="zy-about-feats">
+                    <div><b>博士领衔研发</b>美国 Brady 化学博士主持,化学家/物理学家/电子学家团队</div>
+                    <div><b>环保无毒害配方</b>全线环保配方,操作简单,非专业人士亦可轻松实现专业效果</div>
+                    <div><b>全流程技术服务</b>原料检测 → 工艺控制 → 成品检验 → 破坏性实验整体方案</div>
+                    <div><b>产业链商务平台</b>贯通原料、试剂、包装、生产测试设备与第三方检测机构</div>
+                </div>
+                <div class="zy-flow-strip">
+                    <div class="zy-flow-step"><small>STEP 01</small>选型咨询</div>
+                    <div class="zy-flow-step"><small>STEP 02</small>免费寄样</div>
+                    <div class="zy-flow-step"><small>STEP 03</small>小试验证</div>
+                    <div class="zy-flow-step"><small>STEP 04</small>工艺定型</div>
+                    <div class="zy-flow-step"><small>STEP 05</small>批量供货</div>
+                </div>
+            </div>
+            <div class="zy-about-side">
+                <div class="row"><b>地址</b>{$zy_addr}</div>
+                <div class="row"><b>热线</b>{$zy_tel}(工作时间 {$zy_time})</div>
+                <div class="side-lbl">R&D — 研发合作机构</div>
+                <div class="zy-cert-chips"><span>中国科学技术大学</span><span>中科院广州化学所</span><span>香港科技大学</span><span>东莞理工学院</span></div>
+                <div class="side-lbl">TESTING — 第三方检测机构</div>
+                <div class="zy-cert-chips"><span>SGS</span><span>赛宝</span><span>广东科博检测研究院</span><span>华南理工大学</span></div>
+                <a class="zy-btn-sample side-btn" href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample">申请寄样 · 免费验证工艺</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ⑥ 资讯动态(PG-PC-01):module 标签取最新 3 条,3 张玻璃卡 -->
+<section class="zy-sec zy-sec-tight">
+    <div class="zy-wrap">
+        <div class="zy-sec-head"><h2>资讯动态</h2><span class="en">NEWS</span></div>
+        <div class="zy-news-grid">
+            {module module=news num=3 order=updatetime}
+            {php $zy_nlabel = $t['catid'] == 214 ? '常见问题 · FAQ' : ($t['catid'] == 215 ? '资料下载 · FILES' : '行业动态 · NEWS');}
+            <div class="zy-news-card zy-rise">
+                <div class="zy-news-cover">{$zy_nlabel}</div>
+                <div class="zy-news-body">
+                    <span class="date">{$t.updatetime} · {$zy_nlabel}</span>
+                    <h4><a href="{$t.url}">{dr_strcut($t.title, 24)}</a></h4>
+                    <p>{dr_strcut($t.description, 60)}</p>
+                    <a href="{$t.url}">阅读全文 ⟶</a>
+                </div>
+            </div>
+            {/module}
+        </div>
+    </div>
+</section>
+
+<!-- ⑦ 常见技术问题 FAQ(PG-PC-01):单列手风琴 4 条 -->
+<section class="zy-sec zy-sec-tight">
+    <div class="zy-wrap">
+        <div class="zy-sec-head"><h2>常见技术问题</h2><span class="en">FAQ</span>{if $zy_faq_url}<a class="more" href="{$zy_faq_url}">全部 FAQ ⟶</a>{/if}</div>
+        <div class="zy-faq-acc zy-glass">
+            {php $zy_faq_n = 0;}
+            {module module=news catid=214 num=4 order=updatetime}
+            {php $zy_faq_n++; $zy_faq_open = ($zy_faq_n == 1) ? 'open' : '';}
+            <div class="zy-faq-row {$zy_faq_open}"><span class="qn">Q{$zy_faq_n}</span><div class="zy-faq-c"><div class="qt">{$t.title}</div><div class="qa">{if $t['content']}{dr_strcut(dr_clearhtml($t['content']), 110)}{else}{dr_strcut($t['description'], 110)}{/if}</div></div><span class="ar"></span></div>
+            {/module}
+            {if !$zy_faq_n}
+            <div class="zy-faq-row open"><span class="qn">Q1</span><div class="zy-faq-c"><div class="qt">如何用环保工艺替代六价铬装饰镀铬?</div><div class="qa">推荐 <span class="zy-model">TC-1601 / TC-1602</span> 代铬添加剂,镀层白亮、耐磨防腐性好,工艺稳定易控制,支持免费寄样验证。</div></div><span class="ar"></span></div>
+            <div class="zy-faq-row"><span class="qn">Q2</span><div class="zy-faq-c"><div class="qt">超声波除蜡效果不好怎么排查?</div><div class="qa">先核对 <span class="zy-model">TC-101 / TC-102</span> 除蜡水浓度与温度,再检查超声频率与工件装载量。</div></div><span class="ar"></span></div>
+            <div class="zy-faq-row"><span class="qn">Q3</span><div class="zy-faq-c"><div class="qt">镀银件防变色有什么方案?</div><div class="qa"><span class="zy-model">TC-1702</span> 水溶性银保护剂 / <span class="zy-model">TC-1703</span> 银电解保护粉,不含铬,不影响导电性和接触电阻。</div></div><span class="ar"></span></div>
+            <div class="zy-faq-row"><span class="qn">Q4</span><div class="zy-faq-c"><div class="qt">能否按我的基材和工况定制添加剂?</div><div class="qa">可以。特调定制、极速出样,免费提供个性化环保添加剂解决方案,一对一专业服务。</div></div><span class="ar"></span></div>
+            {/if}
+        </div>
+    </div>
+</section>
+
+{template "footer.html"}

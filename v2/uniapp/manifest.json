@@ -1,0 +1,34 @@
+{
+    "name" : "中亿泰昌",
+    "appid" : "__UNI__1011F2B",
+    "description" : "中亿泰昌 · 电镀耗材与表面处理化学品（uni-app V2.0.0 工艺配方台）",
+    "versionName" : "2.0.0",
+    "versionCode" : "200",
+    "transformPx" : false,
+    "vueVersion" : "3",
+    "mp-weixin" : {
+        "appid" : "wxd8c7faceea3858ec",
+        "setting" : {
+            "urlCheck" : false,
+            "es6" : true,
+            "postcss" : true,
+            "minified" : true
+        },
+        "usingComponents" : true
+    },
+    "mp-toutiao" : {
+        "usingComponents" : true
+    },
+    "mp-alipay" : {
+        "usingComponents" : true
+    },
+    "mp-baidu" : {
+        "usingComponents" : true
+    },
+    "h5" : {
+        "title" : "中亿泰昌",
+        "router" : {
+            "mode" : "hash"
+        }
+    }
+}
