@@ -466,7 +466,7 @@ export default {
    实拍图提供真实感（产线、车间），蓝调叠色统一品牌，金色做第二强调色 */
 .hero {
   position: relative;
-  height: 560rpx;
+  height: 700rpx;
   overflow: hidden;
   background: #0d2036;
 }
@@ -479,7 +479,7 @@ export default {
   height: 100%;
 }
 
-/* 蓝调叠色：上深下浅，保证白色标题可读 */
+/* 蓝调叠色：上深下浅保证标题可读，中段留出通透度让实拍看得见 */
 .hero-veil {
   position: absolute;
   left: 0;
@@ -487,8 +487,9 @@ export default {
   right: 0;
   bottom: 0;
   background:
-    radial-gradient(460px 300px at 82% 6%, rgba(15, 168, 204, 0.4), transparent 64%),
-    linear-gradient(178deg, rgba(9, 26, 51, 0.94) 0%, rgba(11, 44, 92, 0.86) 42%, rgba(16, 86, 140, 0.74) 72%, rgba(9, 30, 58, 0.9) 100%);
+    radial-gradient(420px 260px at 84% 4%, rgba(15, 168, 204, 0.34), transparent 62%),
+    radial-gradient(360px 240px at 6% 34%, rgba(9, 26, 51, 0.55), transparent 64%),
+    linear-gradient(180deg, rgba(9, 26, 51, 0.9) 0%, rgba(11, 44, 92, 0.62) 34%, rgba(14, 72, 122, 0.42) 58%, rgba(10, 34, 62, 0.78) 86%, rgba(8, 26, 48, 0.95) 100%);
 }
 
 /* 细网格纹理，呼应「工艺配方台」的工程感 */
@@ -499,8 +500,8 @@ export default {
   right: 0;
   bottom: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 2rpx, transparent 2rpx),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 2rpx, transparent 2rpx);
+    linear-gradient(rgba(255, 255, 255, 0.045) 2rpx, transparent 2rpx),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 2rpx, transparent 2rpx);
   background-size: 72rpx 72rpx;
 }
 
@@ -522,12 +523,12 @@ export default {
 
 .hero-h1 {
   margin-top: 20rpx;
-  font-size: 52rpx;
+  font-size: 54rpx;
   font-weight: 800;
   line-height: 1.24;
   color: #ffffff;
   letter-spacing: 2rpx;
-  text-shadow: 0 6rpx 24rpx rgba(4, 18, 38, 0.5);
+  text-shadow: 0 6rpx 24rpx rgba(4, 18, 38, 0.55);
 }
 
 .hero-h1-a {
@@ -544,8 +545,9 @@ export default {
   margin-top: 16rpx;
   font-size: 23rpx;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.82);
-  max-width: 560rpx;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 600rpx;
+  text-shadow: 0 2rpx 12rpx rgba(4, 18, 38, 0.5);
 }
 
 .hero-chips {
@@ -559,8 +561,8 @@ export default {
   min-width: 0;
   padding: 14rpx 16rpx;
   border-radius: 16rpx;
-  background: rgba(255, 255, 255, 0.1);
-  border: 2rpx solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  border: 2rpx solid rgba(255, 255, 255, 0.26);
 }
 
 .hero-chip-n {
@@ -575,7 +577,7 @@ export default {
   display: block;
   margin-top: 4rpx;
   font-size: 19rpx;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.76);
   line-height: 1.4;
 }
 
@@ -583,7 +585,7 @@ export default {
 .sample-wrap {
   position: relative;
   z-index: 4;
-  margin-top: -96rpx;
+  margin-top: -70rpx;
 }
 
 .sample-swiper {
@@ -591,6 +593,7 @@ export default {
 }
 
 .sample-card {
+  position: relative;
   display: flex;
   align-items: center;
   height: 226rpx;
@@ -600,6 +603,18 @@ export default {
   border-radius: 24rpx;
   box-shadow: 0 20rpx 44rpx -26rpx rgba(9, 38, 96, 0.6);
   box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 左侧金色竖条 */
+.sample-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6rpx;
+  background: linear-gradient(180deg, #e0ab63, #b3732c);
 }
 
 .sample-fig {
