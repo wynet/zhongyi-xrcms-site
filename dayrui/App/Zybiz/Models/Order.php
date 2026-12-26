@@ -503,7 +503,8 @@ class Order extends \Phpcmf\Model {
         if (in_array($st, [self::PAYED, self::SHIPPED], true)) {
             \Phpcmf\Service::M('member_ext', 'zybiz')->revoke_order(
                 (string)$order['contact_phone'],
-                (float)$order['amount']
+                (float)$order['amount'],
+                (int)$order['uid']
             );
         }
         log_message('debug', 'Zybiz订单退款标记 order='.$order['order_sn'].' trans='.$order['transaction_id'].' operator='.dr_safe_replace((string)$operator).' note='.dr_safe_replace((string)$note));

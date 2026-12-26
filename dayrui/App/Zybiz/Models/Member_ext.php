@@ -118,6 +118,21 @@ class Member_ext extends \Phpcmf\Model {
     }
 
     /**
+     * 档案归并键解析：有登录态（uid>0 且会员有手机号）时并入登录手机号档案，
+     * 订单收货/表单联系手机号仅作联系信息，不再另建档案；
+     * 未登录（PC/H5 游客）回退按提交手机号建档，原口径不变
+     */
+    protected function resolve_profile_phone($phone, $uid = 0) {
+        if ((int)$uid > 0) {
+            $mphone = (string)$this->db->table('member')->select('phone')->where('id', (int)$uid)->get()->getRow('phone');
+            if ($mphone !== '') {
+                return $mphone;
+            }
+        }
+        return dr_safe_replace((string)$phone);
+    }
+
+    /**
      * 支付成功累计（FR-MEMBER-02）——仅在回调幂等层之后调用
      * 累计口径：支付成功的订单（含寄样运费）；下单次数/实付金额/最近下单时间
      * @return bool
@@ -130,7 +145,8 @@ class Member_ext extends \Phpcmf\Model {
         }
         $paytime = $paytime ?: SYS_TIME;
 
-        $ext = $this->find_or_create_by_phone($phone, $uid, $name);
+        // 登录态归并到登录手机号档案；游客按收货手机号建档（口径见 resolve_profile_phone）
+        $ext = $this->find_or_create_by_phone($this->resolve_profile_phone($phone, $uid), $uid, $name);
         if (!$ext) {
             log_message('error', 'Zybiz会员建档失败 phone='.$phone);
             return false;
@@ -158,8 +174,9 @@ class Member_ext extends \Phpcmf\Model {
      * 口径与客户详情一致：退款单不计入成交（detail() 排除已退款单）
      * 仅对支付成功时已累计过的单回冲（CANCELED+回调单未累计过，refund() 已区分）
      */
-    public function revoke_order($phone, $amount) {
-        $phone = dr_safe_replace((string)$phone);
+    public function revoke_order($phone, $amount, $uid = 0) {
+        // 归并键与 accumulate_order 同口径（登录态回冲登录档案），否则扣减会落错档
+        $phone = dr_safe_replace($this->resolve_profile_phone($phone, $uid));
         $amount = number_format(round((float)$amount, 2), 2, '.', '');
         if ($phone === '' || (float)$amount <= 0) {
             return false;
@@ -183,7 +200,7 @@ class Member_ext extends \Phpcmf\Model {
         if ($phone === '') {
             return false;
         }
-        $ext = $this->find_or_create_by_phone($phone, $uid, $name);
+        $ext = $this->find_or_create_by_phone($this->resolve_profile_phone($phone, $uid), $uid, $name);
         if (!$ext) {
             return false;
         }
@@ -262,23 +279,37 @@ class Member_ext extends \Phpcmf\Model {
 
     /** O-13：list_ext 已删（无引用死方法；后台列表控制器自行分页） */
 
-    /** 客户详情：档案 + 订单历史 + 咨询历史 */
+    /** 客户详情：档案 + 订单历史 + 咨询历史（登录用户跨手机号的活动按 uid 一并归入） */
     public function detail($phone) {
         $ext = $this->by_phone($phone);
         if (!$ext) {
             return null;
         }
+        $mid = (int)($ext['member_id'] ?? 0);
+
+        $ob = $this->db->table('zy_order')
+            ->whereIn('status', [1, 2, 3])
+            ->groupStart()
+            ->where('contact_phone', $phone);
+        if ($mid > 0) {
+            $ob->orWhere('uid', $mid);
+        }
+        $ob->groupEnd();
+
+        $lb = $this->db->table('zy_lead')
+            ->groupStart()
+            ->where('phone', $phone);
+        if ($mid > 0) {
+            $lb->orWhere('uid', $mid);
+        }
+        $lb->groupEnd();
+
         return [
             'ext' => $ext,
             'layer' => $this->calc_layer($ext),
             'labels' => $this->calc_labels($ext),
-            'orders' => $this->db->table('zy_order')
-                ->whereIn('status', [1, 2, 3])
-                ->where('contact_phone', $phone)
-                ->orderBy('paytime', 'desc')->get()->getResultArray(),
-            'leads' => $this->db->table('zy_lead')
-                ->where('phone', $phone)
-                ->orderBy('inputtime', 'desc')->get()->getResultArray(),
+            'orders' => $ob->orderBy('paytime', 'desc')->get()->getResultArray(),
+            'leads' => $lb->orderBy('inputtime', 'desc')->get()->getResultArray(),
         ];
     }
 
