@@ -45,7 +45,7 @@
         @change="onHeroChange"
       >
         <swiper-item v-for="item in heroSlides" :key="item.key">
-          <view class="sample-card">
+          <view class="sample-card" hover-class="pressed" @tap="goHero(item)">
             <view class="sample-fig">
               <image class="sample-img" :src="item.img" mode="aspectFit" />
             </view>
@@ -54,6 +54,7 @@
               <text class="sample-t">{{ item.title }}</text>
               <text class="sample-d">{{ item.desc }}</text>
             </view>
+            <view class="sample-ar"></view>
           </view>
         </swiper-item>
       </swiper>
@@ -253,25 +254,30 @@ export default {
       configReady: false,
       // 品牌标识：来自后台 site/config 的 logo（与 H5/PC 的 SITE_LOGO 同源），为空则显示文字标题
       logo: '',
-      heroSlides: [
+      // 顶部样品卡：优先展示后台推荐（product/list 按后台排序取前 3 个），接口失败或为空时用本地兜底
+      heroProducts: [],
+      heroFallback: [
         {
           key: 's1',
+          id: 0,
           img: '/static/img/p03.jpg',
-          kicker: '01 / SURFACE',
+          kicker: '01 / 电镀前处理',
           title: '除蜡水 · 除油粉',
           desc: '金属基材前处理，镀层更贴合'
         },
         {
           key: 's2',
+          id: 0,
           img: '/static/img/p05.jpg',
-          kicker: '02 / ADDITIVE',
+          kicker: '02 / 电镀添加剂',
           title: '代铬 · 枪色添加剂',
           desc: '300+ 型号现货，参数可比对'
         },
         {
           key: 's3',
+          id: 0,
           img: '/static/img/p11.jpg',
-          kicker: '03 / PROTECT',
+          kicker: '03 / 后处理与表面防护',
           title: '银保护剂 · 钝化封闭',
           desc: '后防护耐蚀，延展亮光表现'
         }
@@ -293,8 +299,28 @@ export default {
     };
   },
 
+  computed: {
+    // 顶部样品卡数据：后台推荐产品优先；未拉到数据时回退本地兜底幻灯
+    heroSlides() {
+      if (!this.heroProducts.length) return this.heroFallback;
+      return this.heroProducts.map((p, i) => {
+        const line = this.lines.find((l) => Number(l.id) === Number(p.catid));
+        const fallbackDesc = p.payable ? p.priceText + ' 起 · 可在线下单' : '仅询价 · 支持申请寄样';
+        return {
+          key: 'p' + p.id,
+          id: p.id,
+          img: p.cover,
+          kicker: '0' + (i + 1) + ' / ' + ((line && line.name) || '推荐产品'),
+          title: p.rawTitle || p.title || '',
+          desc: p.description || fallbackDesc
+        };
+      });
+    }
+  },
+
   onLoad() {
     this.syncAppConfig();
+    this.loadHero();
     this.loadPopular();
     this.loadFaq();
   },
@@ -305,7 +331,7 @@ export default {
   },
 
   onPullDownRefresh() {
-    Promise.all([this.syncAppConfig(true), this.loadPopular(), this.loadFaq()]).then(() => {
+    Promise.all([this.syncAppConfig(true), this.loadHero(), this.loadPopular(), this.loadFaq()]).then(() => {
       uni.stopPullDownRefresh();
     });
   },
@@ -318,6 +344,31 @@ export default {
   },
 
   methods: {
+    /**
+     * 顶部样品卡：取后台产品列表前 3 个（按后台排序 displayorder，后台调整顺序即可控制展示）
+     * 接口失败或为空时静默保留本地兜底，不打断首页展示
+     */
+    loadHero() {
+      return api
+        .productList({ page: 1, pageSize: 3, sort: 'displayorder', ord: 'asc' })
+        .then((body) => {
+          const list = (body.data && body.data.list) || [];
+          this.heroProducts = list.slice(0, 3).map((item, i) => fmt.mapProduct(item, i));
+          this.heroIndex = 0;
+        })
+        .catch(() => {});
+    },
+
+    // 样品卡点击：后台产品跳详情页；兜底卡无产品 id 时跳全部产品列表
+    goHero(item) {
+      if (item && item.id) {
+        track('home_hero_click', String(item.id));
+        nav.toDetail(item.id);
+      } else {
+        this.goAllProducts();
+      }
+    },
+
     onHeroChange(e) {
       this.heroIndex = e.detail.current || 0;
     },
@@ -675,6 +726,21 @@ export default {
   font-size: 21rpx;
   color: var(--muted);
   line-height: 1.55;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 右侧箭头：提示可点进产品详情 */
+.sample-ar {
+  width: 16rpx;
+  height: 16rpx;
+  flex-shrink: 0;
+  margin-left: 10rpx;
+  margin-right: 6rpx;
+  border-top: 3rpx solid #a9bbd4;
+  border-right: 3rpx solid #a9bbd4;
+  transform: rotate(45deg);
 }
 
 .sample-dots {
