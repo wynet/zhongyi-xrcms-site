@@ -439,24 +439,24 @@ export default {
   line-height: 48rpx;
   padding: 0 20rpx;
   border-radius: 10rpx;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   background: #ffffff;
   font-size: 22rpx;
-  color: #2c4566;
+  color: #375172;
   box-sizing: border-box;
 }
 
 .pill.on {
-  background: #14294b;
-  border-color: #14294b;
+  background: #10294b;
+  border-color: #10294b;
   color: #ffffff;
   font-weight: 700;
 }
 
 .pill-warn-on {
-  background: #eaf2ff;
-  border-color: #b9d2ff;
-  color: #23509a;
+  background: #f2f7ff;
+  border-color: #cfe0f8;
+  color: #2f6fe8;
   font-weight: 700;
 }
 
@@ -472,7 +472,7 @@ export default {
 }
 
 .result-reset {
-  color: #23509a;
+  color: #2f6fe8;
 }
 
 /* ---------- 样本卡 ---------- */
@@ -486,7 +486,7 @@ export default {
   margin-bottom: 18rpx;
   padding: 18rpx;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 24rpx;
 }
 
@@ -525,7 +525,7 @@ export default {
 .s-code {
   font-size: 30rpx;
   font-weight: 800;
-  color: #14294b;
+  color: #b3732c;
   letter-spacing: -0.5rpx;
   line-height: 1.2;
 }
@@ -542,15 +542,15 @@ export default {
 }
 
 .s-badge-buy {
-  background: #e8f8fc;
-  color: #0b7f99;
-  border: 2rpx solid #bfe8f2;
+  background: #fdf3e4;
+  color: #a06a26;
+  border: 2rpx solid #ecd3ab;
 }
 
 .s-badge-ask {
-  background: #eaf2ff;
-  color: #23509a;
-  border: 2rpx solid #c9dcff;
+  background: #f2f7ff;
+  color: #2f6fe8;
+  border: 2rpx solid #cfe0f8;
 }
 
 .s-name {
@@ -576,9 +576,9 @@ export default {
 
 .s-tag {
   font-size: 18rpx;
-  color: #2c4566;
-  background: #f1f7ff;
-  border: 2rpx solid #d5e5fa;
+  color: #375172;
+  background: #f5f9ff;
+  border: 2rpx solid #e0eaf9;
   padding: 0 10rpx;
   height: 34rpx;
   line-height: 30rpx;
@@ -592,13 +592,13 @@ export default {
   justify-content: space-between;
   margin-top: auto;
   padding-top: 12rpx;
-  border-top: 2rpx dashed #dbe6f6;
+  border-top: 2rpx dashed #e3edf9;
 }
 
 .s-price {
   font-size: 23rpx;
   font-weight: 700;
-  color: #2f6fe8;
+  color: #b3732c;
 }
 
 .s-price-dim {
@@ -609,7 +609,7 @@ export default {
 .s-act {
   font-size: 22rpx;
   font-weight: 700;
-  color: #23509a;
+  color: #2f6fe8;
 }
 
 .empty-act {

@@ -1,6 +1,6 @@
 <template>
   <view class="page has-ctabar">
-    <zy-nav title="产品详情" theme="light" :back="true" />
+    <zy-nav title="产品详情" theme="ink" :back="true" />
 
     <view v-if="loading" class="loading"><view class="spin"></view>LOADING</view>
 
@@ -377,7 +377,7 @@ export default {
   justify-content: center;
   padding: 20rpx;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 24rpx;
   box-sizing: border-box;
 }
@@ -388,7 +388,7 @@ export default {
   top: 10rpx;
   font-size: 16rpx;
   letter-spacing: 1rpx;
-  color: #2f6fe8;
+  color: #c9873a;
   line-height: 1.4;
 }
 
@@ -441,9 +441,9 @@ export default {
   height: 38rpx;
   line-height: 34rpx;
   padding: 0 12rpx;
-  background: #eef4ff;
-  border: 2rpx solid #c9dcff;
-  color: #2c4566;
+  background: #f2f7ff;
+  border: 2rpx solid #cfe0f8;
+  color: #375172;
   border-radius: 8rpx;
   font-size: 18rpx;
   box-sizing: border-box;
@@ -469,9 +469,9 @@ export default {
   justify-content: space-between;
   gap: 16rpx;
   margin: 20rpx 32rpx 0;
-  padding: 20rpx 24rpx;
-  background: #eaf2ff;
-  border: 2rpx solid #cfe0f8;
+  padding: 22rpx 26rpx;
+  background: linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%);
+  border: 2rpx solid transparent;
   border-radius: 20rpx;
 }
 
@@ -482,7 +482,7 @@ export default {
 .strip-small {
   display: block;
   font-size: 19rpx;
-  color: #23509a;
+  color: #ffd9a6;
   line-height: 1.4;
 }
 
@@ -491,7 +491,7 @@ export default {
   margin-top: 4rpx;
   font-size: 28rpx;
   font-weight: 800;
-  color: #14294b;
+  color: #ffffff;
   line-height: 1.3;
 }
 
@@ -499,7 +499,7 @@ export default {
   display: inline-block;
   margin-top: 4rpx;
   font-size: 19rpx;
-  color: #23509a;
+  color: #ffd9a6;
   letter-spacing: 0.5rpx;
 }
 
@@ -510,7 +510,7 @@ export default {
   font-size: 19rpx;
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
-  color: #23509a;
+  color: rgba(255, 255, 255, 0.72);
   line-height: 1.5;
 }
 
@@ -521,7 +521,7 @@ export default {
   margin: 20rpx 32rpx 0;
   padding: 16rpx 20rpx;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 18rpx;
 }
 
@@ -529,14 +529,14 @@ export default {
   flex-shrink: 0;
   padding: 6rpx 14rpx;
   border-radius: 8rpx;
-  background: #e5eefb;
+  background: #eaf2fd;
   font-size: 19rpx;
   color: #5b7394;
   line-height: 1.4;
 }
 
 .route-node.on {
-  background: #14294b;
+  background: #10294b;
   color: #ffffff;
   font-weight: 700;
 }
@@ -544,7 +544,7 @@ export default {
 .route-link {
   flex: 1;
   height: 2rpx;
-  background: #c5d6ee;
+  background: #cfe0f8;
   margin: 0 10rpx;
 }
 
@@ -552,7 +552,7 @@ export default {
 .block-box {
   margin: 20rpx 32rpx 0;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 24rpx;
   overflow: hidden;
 }
@@ -562,8 +562,8 @@ export default {
   align-items: baseline;
   justify-content: space-between;
   padding: 18rpx 22rpx;
-  background: #f4f9ff;
-  border-bottom: 2rpx solid #dbe6f6;
+  background: #f6fafe;
+  border-bottom: 2rpx solid #e3edf9;
 }
 
 .block-title {
@@ -588,8 +588,8 @@ export default {
   width: 50%;
   padding: 18rpx 22rpx;
   box-sizing: border-box;
-  border-right: 2rpx solid #eef3fa;
-  border-bottom: 2rpx solid #eef3fa;
+  border-right: 2rpx solid #f1f6fd;
+  border-bottom: 2rpx solid #f1f6fd;
 }
 
 .param:nth-child(2n) {
@@ -622,15 +622,15 @@ export default {
 
 .params-toggle-tx {
   font-size: 21rpx;
-  color: #23509a;
+  color: #2f6fe8;
   font-weight: 600;
 }
 
 .chev {
   width: 12rpx;
   height: 12rpx;
-  border-right: 2rpx solid #23509a;
-  border-bottom: 2rpx solid #23509a;
+  border-right: 2rpx solid #2f6fe8;
+  border-bottom: 2rpx solid #2f6fe8;
   transform: rotate(45deg) translateY(-2rpx);
   margin-left: 12rpx;
 }
@@ -673,9 +673,9 @@ export default {
   line-height: 48rpx;
   padding: 0 20rpx;
   border-radius: 12rpx;
-  background: #eaf2ff;
+  background: #f2f7ff;
   border: 2rpx solid #cfe0f8;
-  color: #23509a;
+  color: #2f6fe8;
   font-size: 20rpx;
   box-sizing: border-box;
 }
@@ -715,7 +715,7 @@ export default {
   width: 252rpx;
   margin-right: 18rpx;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 22rpx;
   overflow: hidden;
 }
@@ -759,7 +759,7 @@ export default {
   display: block;
   font-size: 19rpx;
   font-weight: 700;
-  color: #23509a;
+  color: #2f6fe8;
   line-height: 1.4;
 }
 
@@ -784,7 +784,7 @@ export default {
   justify-content: space-between;
   margin-top: 10rpx;
   padding-top: 10rpx;
-  border-top: 2rpx dashed #dbe6f6;
+  border-top: 2rpx dashed #e3edf9;
 }
 
 .rel-price {
@@ -801,7 +801,7 @@ export default {
 
 .rel-act {
   font-size: 19rpx;
-  color: #23509a;
+  color: #2f6fe8;
   font-weight: 600;
 }
 
@@ -815,7 +815,7 @@ export default {
   display: flex;
   gap: 16rpx;
   background: #ffffff;
-  border-top: 2rpx solid #dbe6f6;
+  border-top: 2rpx solid #e3edf9;
   padding: 16rpx 28rpx calc(16rpx + env(safe-area-inset-bottom));
 }
 

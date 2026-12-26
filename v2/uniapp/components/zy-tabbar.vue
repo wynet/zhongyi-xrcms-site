@@ -53,7 +53,7 @@ export default {
   z-index: 100;
   display: flex;
   background: #fbfdff;
-  border-top: 2rpx solid #dbe6f6;
+  border-top: 2rpx solid #e3edf9;
   padding: 12rpx 16rpx calc(12rpx + env(safe-area-inset-bottom));
 }
 .zt-item {

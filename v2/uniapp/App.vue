@@ -29,13 +29,24 @@ page {
   --bg: #eef4fc;
   --panel: #ffffff;
   --panel-soft: #f8fbff;
-  --line: #dbe6f6;
-  --line-strong: #c5d6ee;
+  --line: #e3edf9;
+  --line-strong: #cfe0f8;
   --blue: #2f6fe8;
   --cyan: #0fa8cc;
   --grad: linear-gradient(120deg, #2f6fe8, #0fa8cc);
-  --amber: #c57a12;
-  --amber-soft: #fff5e6;
+  /* 金色：第二强调色（型号 / 序号 / 英文索引 / 细分隔线） */
+  --gold: #c9873a;
+  --gold-deep: #a06a26;
+  --gold-soft: #fdf3e4;
+  --gold-line: #ecd3ab;
+  --gold-text: #e8c489;
+  /* 深海军蓝：结构块（会员卡 / 报价条 / 页头 / 成功态） */
+  --navy: #10294b;
+  --navy-2: #143a72;
+  --navy-3: #0f5f92;
+  --navy-grad: linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%);
+  --amber: #b3732c;
+  --amber-soft: #fdf3e4;
   --ink: #14294b;
   --muted: #5b7394;
   --dim: #8fa3c0;
@@ -126,7 +137,7 @@ image {
   width: 8rpx;
   height: 28rpx;
   border-radius: 4rpx;
-  background: linear-gradient(180deg, #2f6fe8, #0fa8cc);
+  background: linear-gradient(180deg, #e0ab63, #c9873a);
   margin-right: 16rpx;
   flex-shrink: 0;
 }
@@ -134,7 +145,7 @@ image {
 .sec-en {
   font-family: var(--mono);
   font-size: 18rpx;
-  color: var(--cyan);
+  color: var(--gold-deep);
   letter-spacing: 3rpx;
   margin-left: 16rpx;
   text-transform: uppercase;
@@ -196,7 +207,7 @@ image {
 .btn-amber {
   background: var(--amber-soft);
   color: var(--amber);
-  border-color: #f0cb92;
+  border-color: #ecd3ab;
 }
 
 .btn-wx {
@@ -238,15 +249,15 @@ image {
 }
 
 .flag-pay {
-  background: #fff3e0;
-  color: #b86e0d;
-  border: 2rpx solid #f2cf9b;
+  background: #fdf3e4;
+  color: #a06a26;
+  border: 2rpx solid #ecd3ab;
 }
 
 .flag-inq {
-  background: #eef4ff;
+  background: #f2f7ff;
   color: #2f6fe8;
-  border: 2rpx solid #c9dcff;
+  border: 2rpx solid #cfe0f8;
 }
 
 .flag-dark {
@@ -324,7 +335,7 @@ image {
 .spin {
   width: 28rpx;
   height: 28rpx;
-  border: 3rpx solid #cfe0f6;
+  border: 3rpx solid #cfe0f8;
   border-top-color: #2f6fe8;
   border-radius: 50%;
   margin-right: 14rpx;
@@ -482,7 +493,7 @@ image {
 .mt24 { margin-top: 24rpx; }
 .mt32 { margin-top: 32rpx; }
 
-/* ---------- V2 页面：主按钮与深色块统一回老版晴空蓝青视觉 ---------- */
+/* ---------- V2 全站统一：品牌蓝青动作 + 深海军蓝结构块 + 金色强调 ---------- */
 .hero-search-btn,
 .cta-pri,
 .sample-paybtn,
@@ -490,18 +501,35 @@ image {
 .sheet-btn.pri,
 .rc-state-btn,
 .rc-empty-act:not(.ghost),
-.dl-act:not(.off) {
+.dl-act:not(.off),
+.empty-act,
+.pay-btn {
   background: linear-gradient(120deg, #2f6fe8, #0fa8cc) !important;
   border-color: transparent !important;
   color: #ffffff !important;
   box-shadow: none !important;
 }
 
-.head,
+/* 深色结构块：寄样邮费 / 成功态（会员卡 .head 在 profile 页单独定义，保留网格纹理） */
 .fee-est,
 .fee-box {
-  background-color: #17335f !important;
-  background-image: linear-gradient(135deg, #17335f, #23509a) !important;
+  background-color: #10294b !important;
+  background-image: linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%) !important;
+}
+
+/* 金色强调：状态/价格/标签统一为金色系 */
+.flag-pay,
+.s-badge-buy,
+.ad-tip {
+  background: #fdf3e4 !important;
+  color: #a06a26 !important;
+  border-color: #ecd3ab !important;
+}
+
+/* 状态圆环与提示色跟随 */
+.ring-amber {
+  background: #fdf3e4 !important;
+  border-color: #ecd3ab !important;
 }
 
 </style>

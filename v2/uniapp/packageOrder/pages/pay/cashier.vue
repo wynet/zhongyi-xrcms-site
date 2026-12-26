@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <zy-nav title="收银台" theme="light" :back="true" />
+    <zy-nav title="收银台" theme="ink" :back="true" />
 
     <view v-if="!ready" class="state">
       <text class="state-title">支付信息已失效</text>
@@ -149,8 +149,8 @@ export default {
 .cash-head {
   margin: 28rpx 32rpx 0;
   padding: 52rpx 32rpx 44rpx;
-  background: #ffffff;
-  border: 2rpx solid var(--line);
+  background: linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%);
+  border: 2rpx solid transparent;
   border-radius: 28rpx;
   text-align: center;
 }
@@ -158,7 +158,7 @@ export default {
 .cash-label {
   display: block;
   font-size: 19rpx;
-  color: var(--dim);
+  color: #e8c489;
   letter-spacing: 4rpx;
 }
 
@@ -167,7 +167,7 @@ export default {
   margin-top: 14rpx;
   font-size: 76rpx;
   font-weight: 800;
-  color: var(--ink);
+  color: #ffffff;
   line-height: 1.15;
   letter-spacing: -1rpx;
 }
@@ -176,7 +176,7 @@ export default {
   display: block;
   margin-top: 18rpx;
   font-size: 26rpx;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.82);
   line-height: 1.5;
 }
 
@@ -184,7 +184,7 @@ export default {
   display: block;
   margin-top: 16rpx;
   font-size: 21rpx;
-  color: var(--dim);
+  color: rgba(255, 255, 255, 0.6);
   letter-spacing: 0.5rpx;
   word-break: break-all;
 }
@@ -202,7 +202,7 @@ export default {
   align-items: center;
   justify-content: space-between;
   padding: 28rpx 26rpx;
-  border-bottom: 2rpx solid #eef3fa;
+  border-bottom: 2rpx solid #f1f6fd;
 }
 
 .cash-row:last-child {

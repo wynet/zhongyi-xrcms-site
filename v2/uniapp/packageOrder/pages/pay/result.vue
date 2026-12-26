@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <zy-nav title="支付结果" theme="light" :back="true" />
+    <zy-nav title="支付结果" theme="ink" :back="true" />
 
     <view v-if="state === 'invalid'" class="state">
       <text class="state-title">订单信息缺失</text>
@@ -221,8 +221,8 @@ export default {
 }
 
 .ring-blue {
-  background: #e8f8fc;
-  border: 2rpx solid #bfe8f2;
+  background: #f2fbfd;
+  border: 2rpx solid #c7e9f0;
 }
 
 .ring-green {
@@ -232,7 +232,7 @@ export default {
 
 .ring-amber {
   background: #fff6e8;
-  border: 2rpx solid #f0cb92;
+  border: 2rpx solid #ecd3ab;
 }
 
 .ring-gray {
@@ -334,7 +334,7 @@ export default {
   align-items: flex-start;
   justify-content: space-between;
   padding: 22rpx 0;
-  border-bottom: 2rpx solid #eef3fa;
+  border-bottom: 2rpx solid #f1f6fd;
   gap: 24rpx;
 }
 

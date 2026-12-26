@@ -1,6 +1,6 @@
 <template>
   <view class="page has-ctabar">
-    <zy-nav title="确认订单" theme="light" :back="true" />
+    <zy-nav title="确认订单" theme="ink" :back="true" />
 
     <view v-if="loading" class="loading"><view class="spin"></view>LOADING</view>
 
@@ -602,7 +602,7 @@ export default {
   gap: 20rpx;
   margin-top: 28rpx;
   padding: 20rpx;
-  background: #f4f9ff;
+  background: #f6fafe;
   border: 2rpx solid var(--line);
   border-radius: 20rpx;
 }
@@ -664,9 +664,9 @@ export default {
   line-height: 72rpx;
   text-align: center;
   border-radius: 16rpx;
-  background: #eaf2ff;
-  border: 2rpx solid #c5d6ee;
-  color: #23509a;
+  background: #f2f7ff;
+  border: 2rpx solid #cfe0f8;
+  color: #2f6fe8;
   font-size: 19rpx;
   font-weight: 700;
   letter-spacing: 1rpx;
@@ -831,7 +831,7 @@ export default {
   align-items: center;
   margin-top: 24rpx;
   padding-top: 22rpx;
-  border-top: 2rpx solid #eef3fa;
+  border-top: 2rpx solid #f1f6fd;
 }
 
 .qty-label {
@@ -856,7 +856,7 @@ export default {
   justify-content: center;
   font-size: 34rpx;
   color: var(--ink);
-  background: #f4f9ff;
+  background: #f6fafe;
 }
 
 .qty-btn.off {
@@ -898,7 +898,7 @@ export default {
   justify-content: space-between;
   margin-top: 22rpx;
   padding-top: 20rpx;
-  border-top: 2rpx solid #eef3fa;
+  border-top: 2rpx solid #f1f6fd;
 }
 
 .sum-total-label {
@@ -944,8 +944,8 @@ export default {
   align-items: center;
   margin: 20rpx 32rpx 0;
   padding: 20rpx 22rpx;
-  background: #e8f8fc;
-  border: 2rpx solid #bfe8f2;
+  background: #f2fbfd;
+  border: 2rpx solid #c7e9f0;
   border-radius: 18rpx;
 }
 

@@ -1,6 +1,6 @@
 <template>
   <view class="page has-tabbar">
-    <zy-nav title="常见问题" theme="brand" />
+    <zy-nav title="常见问题" theme="ink" />
 
     <!-- 页头：左对齐技术刊物风 -->
     <view class="mast">
@@ -406,15 +406,15 @@ export default {
 
 <style>
 .mast {
-  padding: 28rpx 32rpx 32rpx;
-  background: #f4f9ff;
-  border-bottom: 2rpx solid var(--line);
+  padding: 32rpx 32rpx 34rpx;
+  background: linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%);
+  border-bottom: 2rpx solid transparent;
 }
 
 .mast-en {
   display: block;
   font-size: 19rpx;
-  color: var(--blue);
+  color: #e8c489;
   letter-spacing: 2rpx;
 }
 
@@ -423,7 +423,7 @@ export default {
   margin-top: 10rpx;
   font-size: 42rpx;
   font-weight: 800;
-  color: var(--ink);
+  color: #ffffff;
   letter-spacing: 1rpx;
   line-height: 1.3;
 }
@@ -432,7 +432,7 @@ export default {
   display: block;
   margin-top: 12rpx;
   font-size: 24rpx;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.8);
   line-height: 1.75;
 }
 
@@ -443,10 +443,10 @@ export default {
   line-height: 40rpx;
   padding: 0 20rpx;
   border-radius: 10rpx;
-  border: 2rpx solid var(--line);
-  background: #ffffff;
+  border: 2rpx solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
   font-size: 20rpx;
-  color: var(--muted);
+  color: #ffffff;
 }
 
 .tools {
@@ -456,7 +456,7 @@ export default {
 .seg {
   display: flex;
   padding: 6rpx;
-  background: #e5eefb;
+  background: #eaf2fd;
   border-radius: 18rpx;
 }
 
@@ -502,7 +502,7 @@ export default {
   display: flex;
   align-items: flex-start;
   padding: 28rpx 24rpx;
-  border-bottom: 2rpx solid #eef3fa;
+  border-bottom: 2rpx solid #f1f6fd;
 }
 
 .faq-row:last-child {
@@ -514,7 +514,7 @@ export default {
   width: 72rpx;
   font-size: 22rpx;
   font-weight: 700;
-  color: #2f6fe8;
+  color: #b3732c;
   line-height: 1.6;
   letter-spacing: 0.5rpx;
 }
@@ -536,7 +536,7 @@ export default {
   display: block;
   margin-top: 14rpx;
   padding-top: 14rpx;
-  border-top: 2rpx dashed #dbe6f6;
+  border-top: 2rpx dashed #e3edf9;
   font-size: 25rpx;
   color: var(--muted);
   line-height: 1.85;
@@ -589,7 +589,7 @@ export default {
   margin-top: 16rpx;
   padding: 22rpx 24rpx;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-left: 8rpx solid #0fa8cc;
   border-radius: 20rpx;
 }
@@ -600,9 +600,9 @@ export default {
   line-height: 72rpx;
   text-align: center;
   border-radius: 16rpx;
-  border: 2rpx solid #bfe8f2;
-  background: #e8f8fc;
-  color: #0b7f99;
+  border: 2rpx solid #ecd3ab;
+  background: #fdf3e4;
+  color: #a06a26;
   font-size: 19rpx;
   font-weight: 700;
   flex-shrink: 0;
@@ -643,7 +643,7 @@ export default {
 }
 
 .dl-act.off {
-  background: #e5eefb;
+  background: #eaf2fd;
   color: var(--dim);
   font-weight: 500;
 }

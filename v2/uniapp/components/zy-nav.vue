@@ -114,10 +114,10 @@ export default {
 .zn-light {
   background: #f7faff;
   color: #14294b;
-  border-bottom: 2rpx solid #dbe6f6;
+  border-bottom: 2rpx solid #e3edf9;
 }
 .zn-ink {
-  background: linear-gradient(135deg, #17335f, #23509a);
+  background: linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%);
   color: #ffffff;
 }
 /* clear=透明导航，用于首页「导航 + Hero 合成一整块」的彩色头部 */
@@ -159,7 +159,7 @@ export default {
   margin-right: 14rpx;
   border-radius: 32rpx;
   background: #ffffff;
-  border: 2rpx solid #d9e5f6;
+  border: 2rpx solid #e3edf9;
   box-sizing: border-box;
   flex-shrink: 0;
 }
@@ -182,7 +182,7 @@ export default {
 .zn-sep {
   width: 2rpx;
   height: 24rpx;
-  background: #e2ebf8;
+  background: #e3edf9;
   flex-shrink: 0;
 }
 .zn-home {

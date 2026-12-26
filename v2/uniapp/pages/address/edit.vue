@@ -1,6 +1,6 @@
 <template>
   <view class="page ad-edit">
-    <zy-nav :title="id ? '编辑收货地址' : '新增收货地址'" theme="light" :back="true" />
+    <zy-nav :title="id ? '编辑收货地址' : '新增收货地址'" theme="ink" :back="true" />
 
     <view v-if="loading" class="loading"><view class="spin"></view>LOADING</view>
 
@@ -319,8 +319,8 @@ export default {
   width: 100%;
   box-sizing: border-box;
   border-radius: 16rpx;
-  border: 2rpx solid #dbe6f6;
-  background: #f4f9ff;
+  border: 2rpx solid #e3edf9;
+  background: #f6fafe;
   font-size: 28rpx;
   color: var(--ink);
 }

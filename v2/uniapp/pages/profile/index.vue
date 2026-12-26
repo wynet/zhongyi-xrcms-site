@@ -475,7 +475,7 @@ export default {
   margin: 32rpx;
   padding: 64rpx 40rpx 56rpx;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 28rpx;
   text-align: center;
 }
@@ -483,10 +483,10 @@ export default {
 .bind-badge {
   display: inline-block;
   font-size: 19rpx;
-  color: #23509a;
+  color: #a06a26;
   letter-spacing: 3rpx;
   padding-bottom: 10rpx;
-  border-bottom: 2rpx solid #c5d6ee;
+  border-bottom: 2rpx solid #ecd3ab;
 }
 
 .bind-title {
@@ -513,7 +513,7 @@ export default {
 .bind-link {
   margin-top: 24rpx;
   font-size: 24rpx;
-  color: #23509a;
+  color: #2f6fe8;
 }
 
 /* 会员卡（墨蓝 + 网格） */
@@ -521,12 +521,13 @@ export default {
   margin: 16rpx 32rpx 0;
   padding: 30rpx 28rpx 24rpx;
   border-radius: 30rpx;
-  background-color: #14294b;
+  background-color: #10294b;
   background-image:
     linear-gradient(rgba(160, 205, 255, 0.07) 2rpx, transparent 2rpx),
-    linear-gradient(90deg, rgba(160, 205, 255, 0.07) 2rpx, transparent 2rpx);
-  background-size: 40rpx 40rpx;
-  color: #f1f7ff;
+    linear-gradient(90deg, rgba(160, 205, 255, 0.07) 2rpx, transparent 2rpx),
+    linear-gradient(135deg, #10294b 0%, #143a72 52%, #0f5f92 100%);
+  background-size: 40rpx 40rpx, 40rpx 40rpx, 100% 100%;
+  color: #f5f9ff;
 }
 
 .head-top {
@@ -645,14 +646,14 @@ export default {
   margin: 20rpx 32rpx 0;
   padding: 22rpx 0;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 22rpx;
 }
 
 .stat {
   flex: 1;
   text-align: center;
-  border-right: 2rpx solid #eef3fa;
+  border-right: 2rpx solid #f1f6fd;
   padding: 0 4rpx;
   min-width: 0;
 }
@@ -689,14 +690,14 @@ export default {
   min-width: 0;
   padding: 18rpx 16rpx;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 22rpx;
   box-sizing: border-box;
 }
 
 .dash-card.hot {
-  border-color: #b9d2ff;
-  background: #eaf2ff;
+  border-color: #ecd3ab;
+  background: #fdf3e4;
 }
 
 .dash-k {
@@ -707,7 +708,7 @@ export default {
 }
 
 .dash-card.hot .dash-k {
-  color: #23509a;
+  color: #a06a26;
 }
 
 .dash-v {
@@ -730,7 +731,7 @@ export default {
 }
 
 .dash-card.hot .dash-em {
-  color: #23509a;
+  color: #a06a26;
 }
 
 /* 最近寄样 */
@@ -743,7 +744,7 @@ export default {
   margin: 0 32rpx;
   padding: 22rpx 24rpx;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 22rpx;
 }
 
@@ -756,7 +757,7 @@ export default {
 .sample-code {
   font-size: 20rpx;
   font-weight: 700;
-  color: #23509a;
+  color: #2f6fe8;
   letter-spacing: 0.5rpx;
 }
 
@@ -800,7 +801,7 @@ export default {
   margin: 0 auto 8rpx;
   border-radius: 50%;
   background: #ffffff;
-  border: 4rpx solid #c5d6ee;
+  border: 4rpx solid #cfe0f8;
   box-sizing: border-box;
 }
 
@@ -811,7 +812,7 @@ export default {
   left: calc(50% + 18rpx);
   width: calc(100% - 36rpx);
   height: 2rpx;
-  background: #c5d6ee;
+  background: #cfe0f8;
 }
 
 .p-step:last-child::after {
@@ -825,25 +826,25 @@ export default {
 }
 
 .p-step.done .p-tx {
-  color: #2c4566;
+  color: #375172;
 }
 
 .p-step.done::before {
-  background: #14294b;
-  border-color: #14294b;
+  background: #10294b;
+  border-color: #10294b;
 }
 
 .p-step.done::after {
-  background: #14294b;
+  background: #10294b;
 }
 
 .p-step.now .p-tx {
-  color: #23509a;
+  color: #2f6fe8;
   font-weight: 700;
 }
 
 .p-step.now::before {
-  background: #eaf2ff;
+  background: #f2f7ff;
   border-color: #2f6fe8;
 }
 
@@ -853,13 +854,13 @@ export default {
   justify-content: space-between;
   margin-top: 22rpx;
   padding-top: 18rpx;
-  border-top: 2rpx dashed #dbe6f6;
+  border-top: 2rpx dashed #e3edf9;
 }
 
 .sample-amt {
   font-size: 32rpx;
   font-weight: 800;
-  color: #23509a;
+  color: #2f6fe8;
 }
 
 .sample-paybtn {
@@ -880,7 +881,7 @@ export default {
 
 .sample-link {
   font-size: 22rpx;
-  color: #23509a;
+  color: #2f6fe8;
   font-weight: 600;
 }
 
@@ -891,7 +892,7 @@ export default {
   margin: 0 32rpx;
   padding: 26rpx 24rpx;
   background: #ffffff;
-  border: 2rpx dashed #c5d6ee;
+  border: 2rpx dashed #cfe0f8;
   border-radius: 22rpx;
 }
 
@@ -907,7 +908,7 @@ export default {
   flex-shrink: 0;
   margin-left: 16rpx;
   font-size: 22rpx;
-  color: #23509a;
+  color: #2f6fe8;
   font-weight: 700;
 }
 
@@ -916,7 +917,7 @@ export default {
   margin: 24rpx 32rpx 0;
   padding: 24rpx 24rpx;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 22rpx;
 }
 
@@ -951,17 +952,17 @@ export default {
   line-height: 44rpx;
   padding: 0 18rpx;
   border-radius: 10rpx;
-  background: #eef4ff;
-  border: 2rpx solid #c9dcff;
-  color: #2c4566;
+  background: #f2f7ff;
+  border: 2rpx solid #cfe0f8;
+  color: #375172;
   font-size: 21rpx;
   box-sizing: border-box;
 }
 
 .ltag.hot {
-  background: #eaf2ff;
-  color: #23509a;
-  border-color: #c5d6ee;
+  background: #fdf3e4;
+  color: #a06a26;
+  border-color: #ecd3ab;
   font-weight: 700;
 }
 
@@ -975,7 +976,7 @@ export default {
   display: block;
   margin-top: 18rpx;
   padding-top: 16rpx;
-  border-top: 2rpx solid #eef3fa;
+  border-top: 2rpx solid #f1f6fd;
   font-size: 20rpx;
   color: #8fa3c0;
   line-height: 1.7;
@@ -985,7 +986,7 @@ export default {
 .menu {
   margin: 24rpx 32rpx 0;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 22rpx;
   overflow: hidden;
 }
@@ -995,7 +996,7 @@ export default {
   align-items: center;
   height: 100rpx;
   padding: 0 24rpx;
-  border-bottom: 2rpx solid #eef3fa;
+  border-bottom: 2rpx solid #f1f6fd;
 }
 
 .mrow:last-child {
@@ -1010,11 +1011,11 @@ export default {
   flex-shrink: 0;
   margin-right: 20rpx;
   border-radius: 12rpx;
-  background: #f1f7ff;
-  border: 2rpx solid #dbe6f6;
+  background: #f5f9ff;
+  border: 2rpx solid #e3edf9;
   font-size: 21rpx;
   font-weight: 700;
-  color: #2c4566;
+  color: #375172;
   box-sizing: border-box;
 }
 
@@ -1035,8 +1036,8 @@ export default {
 .m-ar {
   width: 14rpx;
   height: 14rpx;
-  border-top: 2rpx solid #c5d6ee;
-  border-right: 2rpx solid #c5d6ee;
+  border-top: 2rpx solid #cfe0f8;
+  border-right: 2rpx solid #cfe0f8;
   transform: rotate(45deg);
   flex-shrink: 0;
 }
@@ -1055,7 +1056,7 @@ export default {
 }
 
 .foot-tel {
-  color: #23509a;
+  color: #2f6fe8;
   font-weight: 700;
 }
 </style>

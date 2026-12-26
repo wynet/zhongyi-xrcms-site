@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <zy-nav title="寄样与报价记录" theme="light" :back="true" />
+    <zy-nav title="寄样与报价记录" theme="ink" :back="true" />
 
     <!-- 类型筛选 -->
     <view class="ftabs">
@@ -424,9 +424,9 @@ export default {
 }
 
 .t-sample {
-  background: #e8f8fc;
-  border: 2rpx solid #bfe8f2;
-  color: #0b7f99;
+  background: #f2fbfd;
+  border: 2rpx solid #c7e9f0;
+  color: #0a7d96;
 }
 
 .t-quote {
@@ -513,7 +513,7 @@ export default {
   gap: 10rpx;
   margin-top: 20rpx;
   padding-top: 20rpx;
-  border-top: 2rpx solid #eef3fa;
+  border-top: 2rpx solid #f1f6fd;
 }
 
 .rec-fee-label {
@@ -600,7 +600,7 @@ export default {
 
 .rc-empty-act.ghost {
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   color: var(--ink);
 }
 

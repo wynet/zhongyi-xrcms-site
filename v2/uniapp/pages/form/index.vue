@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <zy-nav :title="pageTitle" theme="light" :back="true" />
+    <zy-nav :title="pageTitle" theme="ink" :back="true" />
 
     <!-- 成功态 -->
     <view v-if="done" class="done">
@@ -749,7 +749,7 @@ export default {
 .form-en {
   display: block;
   font-size: 19rpx;
-  color: var(--blue);
+  color: var(--gold-deep);
   letter-spacing: 2rpx;
 }
 
@@ -785,13 +785,13 @@ export default {
   height: 54rpx;
   line-height: 54rpx;
   border-radius: 12rpx;
-  background: #e5eefb;
+  background: #eaf2fd;
   font-size: 21rpx;
   color: #5b7394;
 }
 
 .step.on {
-  background: #14294b;
+  background: #10294b;
   color: #ffffff;
   font-weight: 700;
 }
@@ -799,7 +799,7 @@ export default {
 .step-arrow {
   flex-shrink: 0;
   font-size: 22rpx;
-  color: #c5d6ee;
+  color: #cfe0f8;
 }
 
 /* 已选产品清单 */
@@ -827,7 +827,7 @@ export default {
 
 .chosen {
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 20rpx;
   overflow: hidden;
 }
@@ -836,7 +836,7 @@ export default {
   display: flex;
   align-items: center;
   padding: 14rpx 18rpx;
-  border-bottom: 2rpx solid #eef3fa;
+  border-bottom: 2rpx solid #f1f6fd;
 }
 
 .chosen-item:last-child {
@@ -862,7 +862,7 @@ export default {
   display: block;
   font-size: 19rpx;
   font-weight: 700;
-  color: #23509a;
+  color: #2f6fe8;
   line-height: 1.4;
 }
 
@@ -892,7 +892,7 @@ export default {
   border: 2rpx dashed #d9b592;
   border-radius: 16rpx;
   background: rgba(248, 235, 221, 0.42);
-  color: #23509a;
+  color: #2f6fe8;
   font-size: 23rpx;
   font-weight: 600;
   box-sizing: border-box;
@@ -964,7 +964,7 @@ export default {
   margin: 0 32rpx;
   padding: 30rpx 28rpx 34rpx;
   background: #ffffff;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 24rpx;
 }
 
@@ -973,8 +973,8 @@ export default {
   align-items: center;
   margin-bottom: 28rpx;
   padding: 18rpx 22rpx;
-  background: #f4f9ff;
-  border: 2rpx solid #dbe6f6;
+  background: #f6fafe;
+  border: 2rpx solid #e3edf9;
   border-radius: 16rpx;
 }
 
@@ -999,8 +999,8 @@ export default {
   align-items: center;
   margin-bottom: 28rpx;
   padding: 20rpx 22rpx;
-  background: #e8f8fc;
-  border: 2rpx solid #bfe8f2;
+  background: #f2fbfd;
+  border: 2rpx solid #c7e9f0;
   border-radius: 18rpx;
 }
 
@@ -1011,8 +1011,8 @@ export default {
   text-align: center;
   border-radius: 14rpx;
   background: #ffffff;
-  border: 2rpx solid #bfe8f2;
-  color: #0b7f99;
+  border: 2rpx solid #c7e9f0;
+  color: #0a7d96;
   font-size: 20rpx;
   font-weight: 700;
   flex-shrink: 0;
@@ -1076,9 +1076,9 @@ export default {
   align-items: center;
   justify-content: center;
   border-radius: 18rpx;
-  border: 2rpx solid #c5d6ee;
-  background: #eaf2ff;
-  color: #23509a;
+  border: 2rpx solid #cfe0f8;
+  background: #f2f7ff;
+  color: #2f6fe8;
   font-size: 23rpx;
   font-weight: 600;
 }
@@ -1149,8 +1149,8 @@ export default {
   margin-top: 18rpx;
   padding: 6rpx 20rpx;
   border-radius: 20rpx;
-  background: #f4f9ff;
-  border: 2rpx solid #dbe6f6;
+  background: #f6fafe;
+  border: 2rpx solid #e3edf9;
   font-size: 21rpx;
   color: var(--muted);
 }
@@ -1226,7 +1226,7 @@ export default {
 .done-tel {
   margin-top: 28rpx;
   font-size: 23rpx;
-  color: #23509a;
+  color: #2f6fe8;
   font-weight: 600;
 }
 
@@ -1284,8 +1284,8 @@ export default {
   height: 76rpx;
   padding: 0 22rpx;
   box-sizing: border-box;
-  background: #f4f9ff;
-  border: 2rpx solid #dbe6f6;
+  background: #f6fafe;
+  border: 2rpx solid #e3edf9;
   border-radius: 14rpx;
   font-size: 26rpx;
   color: #14294b;
@@ -1302,7 +1302,7 @@ export default {
   align-items: center;
   gap: 18rpx;
   padding: 22rpx 6rpx;
-  border-bottom: 2rpx solid #eef3fa;
+  border-bottom: 2rpx solid #f1f6fd;
 }
 
 .opt-img {
@@ -1317,14 +1317,14 @@ export default {
 .opt-manual {
   margin-top: 16rpx;
   padding: 20rpx 16rpx;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
   border-radius: 16rpx;
-  background: #f4f9ff;
+  background: #f6fafe;
 }
 
 .opt-manual.on {
-  border-color: #c5d6ee;
-  background: #eaf2ff;
+  border-color: #cfe0f8;
+  background: #f2f7ff;
 }
 
 .opt-check {
@@ -1332,7 +1332,7 @@ export default {
   height: 36rpx;
   flex-shrink: 0;
   border-radius: 50%;
-  border: 3rpx solid #c5d6ee;
+  border: 3rpx solid #cfe0f8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1382,9 +1382,9 @@ export default {
 }
 
 .sheet-btn.ghost {
-  background: #f4f9ff;
+  background: #f6fafe;
   color: #5b7394;
-  border: 2rpx solid #dbe6f6;
+  border: 2rpx solid #e3edf9;
 }
 
 .sheet-btn.pri {

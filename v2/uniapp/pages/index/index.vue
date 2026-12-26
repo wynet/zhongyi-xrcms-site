@@ -709,7 +709,7 @@ export default {
 .hero-search .search {
   margin-top: -6rpx;
   box-shadow: 0 16rpx 34rpx -22rpx rgba(19, 54, 122, 0.45);
-  border-color: #e2ebf8;
+  border-color: #e3edf9;
 }
 
 .tags {
@@ -925,7 +925,7 @@ export default {
   justify-content: space-between;
   margin-top: 14rpx;
   padding-top: 14rpx;
-  border-top: 2rpx solid #eef3fa;
+  border-top: 2rpx solid #f1f6fd;
 }
 
 .p-price {
@@ -1035,7 +1035,7 @@ export default {
   width: 62rpx;
   font-size: 23rpx;
   font-weight: 700;
-  color: var(--blue);
+  color: #b3732c;
   line-height: 1.55;
   letter-spacing: 0.5rpx;
 }
