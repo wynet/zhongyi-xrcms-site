@@ -1,0 +1,58 @@
+{template "header.html"}
+
+<div class="modal" style="display:block;position:static;">
+    <div class="modal-content" style="margin:60px auto;width:460px;">
+        <div class="modal-header">
+            <h4 class="modal-title">编辑客户档案 — {php echo htmlspecialchars((string)$ext['phone'], ENT_QUOTES, 'UTF-8');}</h4>
+        </div>
+        <form class="form-horizontal" id="edit_form" method="post" action="{dr_url('zybiz/admin_member_ext/edit', ['id' => $ext.id])}">
+            {dr_form_hidden()}
+            <div class="modal-body">
+                <div style="background:#f5f7fa;padding:10px 14px;border-radius:4px;margin-bottom:14px;font-size:13px;color:#555;">
+                    下单 {php echo (int)$ext['order_count'];} 次 ｜ 累计 ¥{php echo htmlspecialchars((string)$ext['total_amount'], ENT_QUOTES, 'UTF-8');} ｜ 咨询 {php echo (int)$ext['form_count'];} 次<br>
+                    手机号为归并唯一键，不可修改；订单/咨询计数由业务自动回写，手工不可改
+                </div>
+                <div class="form-group">
+                    <label class="col-md-3 control-label">姓名</label>
+                    <div class="col-md-8">
+                        <input type="text" name="data[name]" class="form-control" value="{php echo htmlspecialchars((string)$ext['name'], ENT_QUOTES, 'UTF-8');}" placeholder="客户称呼（留空表示未采集）" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-md-3 control-label">来源渠道</label>
+                    <div class="col-md-8">
+                        <select name="data[source]" class="form-control">
+                            <option value="" {if !$ext.source}selected{/if}>未知（下次活动可自动补记）</option>
+                            <option value="mp" {if $ext.source == 'mp'}selected{/if}>小程序</option>
+                            <option value="h5" {if $ext.source == 'h5'}selected{/if}>H5官网</option>
+                            <option value="pc" {if $ext.source == 'pc'}selected{/if}>PC官网</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn blue">保存</button>
+                <button type="button" class="btn default" onclick="parent.dr_iframe_close && parent.dr_iframe_close();">关闭</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    $('#edit_form').on('submit', function (e) {
+        e.preventDefault();
+        $.ajax({
+            type: 'POST', dataType: 'json', url: $(this).attr('action'),
+            data: $(this).serialize(),
+            success: function (r) {
+                alert(r.msg);
+                if (r.code == 1) {
+                    try { parent.$('.modal, #dr_modal').remove(); parent.location.reload(); } catch (err) {}
+                }
+            }
+        });
+        return false;
+    });
+</script>
+
+{template "footer.html"}

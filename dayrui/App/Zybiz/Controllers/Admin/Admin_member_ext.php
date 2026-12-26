@@ -5,6 +5,8 @@
  *
  * 列表：分层筛选（活跃成交/沉睡客户/潜在客户/新档案）+ 手机号/姓名搜索
  * 详情：iframe（基本信息 + 动态标签 + 订单历史 + 咨询历史）
+ * 编辑：iframe 表单（仅姓名 + 来源；手机号/计数只读）
+ * 删除：仅删画像汇总行（订单/咨询/地址簿业务数据不动；同号再活动会重新建档）
  * 分层规则见 Models/Member_ext.php calc_layer()；labels 展示层实时计算不落库
  *
  * O-02：分层筛选已下推 SQL（90 天时间窗用时间戳表达式表达），
@@ -162,6 +164,36 @@ class Admin_member_ext extends \Phpcmf\Common {
             'typeName' => \Phpcmf\Service::M('lead', 'zybiz')::$typeName,
         ]);
         \Phpcmf\Service::V()->display('member_detail.html');
+    }
+
+    /** 编辑客户档案（iframe 表单：仅姓名 + 来源；手机号/计数只读） */
+    public function edit() {
+
+        $M = \Phpcmf\Service::M('member_ext', 'zybiz');
+
+        if (IS_AJAX_POST) {
+            $post = \Phpcmf\Service::L('input')->post('data');
+            $rt = $M->admin_edit((int)\Phpcmf\Service::L('input')->post('id'), [
+                'name' => (string)($post['name'] ?? ''),
+                'source' => (string)($post['source'] ?? ''),
+            ]);
+            $this->_json((int)$rt[0], $rt[1]);
+        }
+
+        $ext = $M->by_id((int)\Phpcmf\Service::L('input')->get('id'));
+        if (!$ext) {
+            $this->_json(0, '客户档案不存在');
+        }
+        \Phpcmf\Service::V()->assign(['ext' => $ext]);
+        \Phpcmf\Service::V()->display('member_edit.html');
+    }
+
+    /** 删除客户档案（仅删画像行；订单/咨询/地址簿业务数据不动） */
+    public function delete() {
+        $rt = \Phpcmf\Service::M('member_ext', 'zybiz')->remove(
+            (int)\Phpcmf\Service::L('input')->post('id')
+        );
+        $this->_json((int)$rt[0], $rt[1]);
     }
 
     /**

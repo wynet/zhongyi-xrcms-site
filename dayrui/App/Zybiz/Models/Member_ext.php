@@ -288,4 +288,58 @@ class Member_ext extends \Phpcmf\Model {
     public function by_phone($phone) {
         return $this->tb()->where('phone', dr_safe_replace((string)$phone))->get()->getRowArray();
     }
+
+    /** 按 id 取档案 */
+    public function by_id($id) {
+        return $this->tb()->where('id', (int)$id)->get()->getRowArray();
+    }
+
+    /**
+     * 后台编辑档案（仅可改姓名与来源标识）
+     * 手机号是归并唯一键不可改；订单/咨询计数由业务回写维护，手工不可改
+     * @return [code, msg]
+     */
+    public function admin_edit($id, $data) {
+
+        $row = $this->by_id($id);
+        if (!$row) {
+            return [0, '客户档案不存在'];
+        }
+
+        $upd = [];
+        $name = dr_safe_replace(trim((string)($data['name'] ?? '')));
+        if ($name !== (string)$row['name']) {
+            $upd['name'] = $name;
+        }
+        $source = (string)($data['source'] ?? '');
+        if (!in_array($source, ['mp', 'h5', 'pc', ''], true)) {
+            return [0, '来源标识非法'];
+        }
+        if ($source !== (string)$row['source']) {
+            $upd['source'] = $source;
+        }
+
+        if (!$upd) {
+            return [1, '内容无变化'];
+        }
+        $upd['updatetime'] = SYS_TIME;
+        $this->tb()->where('id', $row['id'])->update($upd);
+        return [1, '保存成功'];
+    }
+
+    /**
+     * 删除档案（仅删画像汇总行，订单/咨询/地址簿业务数据不动）
+     * 注意：同手机号再次下单/提交表单会按 find_or_create_by_phone 重新建档，
+     * 且画像计数从零累计（历史订单不会回补），前端须向操作者明确此口径
+     * @return [code, msg]
+     */
+    public function remove($id) {
+
+        $row = $this->by_id($id);
+        if (!$row) {
+            return [0, '客户档案不存在或已删除'];
+        }
+        $this->tb()->where('id', $row['id'])->delete();
+        return [1, '已删除档案 '.$row['phone'].'（业务数据未动，再次下单会重新建档）'];
+    }
 }
