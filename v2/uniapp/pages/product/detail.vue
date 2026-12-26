@@ -42,14 +42,13 @@
 
       <!-- 工艺链定位 -->
       <view v-if="routeStages.length" class="route-mini">
-        <template v-for="(st, si) in routeStages">
+        <template v-for="(st, si) in routeStages" :key="st.id">
           <text
-            :key="'s' + st.id"
             class="route-node"
             :class="{ on: product.catid === st.id }"
             @tap="goStage(st.id)"
           >{{ st.name }}</text>
-          <view v-if="si < routeStages.length - 1" :key="'l' + st.id" class="route-link"></view>
+          <view v-if="si < routeStages.length - 1" class="route-link"></view>
         </template>
       </view>
 
