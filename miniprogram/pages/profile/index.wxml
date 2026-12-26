@@ -98,7 +98,10 @@
 
     <view class="foot">
       <text wx:if="{{site.company}}" class="foot-line">{{site.company}}</text>
+      <text wx:if="{{site.addr || site.addrShort}}" class="foot-line">{{site.addr || site.addrShort}}</text>
       <text wx:if="{{site.tel}}" class="foot-line">服务热线 <text class="foot-tel mono" bindtap="callTel">{{site.tel}}</text><text wx:if="{{site.time}}">（{{site.time}}）</text></text>
+      <text wx:if="{{site.email}}" class="foot-line">{{site.email}}</text>
+      <text wx:if="{{site.icp}}" class="foot-line">{{site.icp}}</text>
     </view>
   </block>
 </view>

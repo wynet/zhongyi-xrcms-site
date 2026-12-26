@@ -188,8 +188,11 @@
     <!-- 页脚（极简：公司/热线/版权，不堆导航链接） -->
     <view class="foot">
       <text v-if="configReady && site.company" class="foot-line">{{ site.company }}</text>
+      <text v-if="configReady && (site.addr || site.addrShort)" class="foot-line">{{ site.addr || site.addrShort }}</text>
       <text v-if="configReady && site.tel" class="foot-line">服务热线 <text class="foot-tel mono" @tap="callTel">{{ site.tel }}</text><text v-if="site.time">（{{ site.time }}）</text></text>
+      <text v-if="configReady && site.email" class="foot-line">{{ site.email }}</text>
       <text class="foot-copy">© 2026 中亿泰昌 · 版权所有</text>
+      <text v-if="configReady && site.icp" class="foot-copy">{{ site.icp }}</text>
     </view>
 
     <zy-tabbar :current="0" />

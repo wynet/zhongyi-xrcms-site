@@ -97,7 +97,10 @@
 
       <view class="foot">
         <text v-if="site.company" class="foot-line">{{ site.company }}</text>
+        <text v-if="site.addr || site.addrShort" class="foot-line">{{ site.addr || site.addrShort }}</text>
         <text v-if="site.tel" class="foot-line">服务热线 <text class="foot-tel mono" @tap="callTel">{{ site.tel }}</text><text v-if="site.time">（{{ site.time }}）</text></text>
+        <text v-if="site.email" class="foot-line">{{ site.email }}</text>
+        <text v-if="site.icp" class="foot-line">{{ site.icp }}</text>
       </view>
     </template>
 
