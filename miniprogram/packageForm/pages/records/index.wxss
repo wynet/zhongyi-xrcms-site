@@ -153,6 +153,28 @@
   line-height: 1.5;
 }
 
+.rec-models {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 6rpx;
+}
+
+.rec-model {
+  max-width: 100%;
+  margin: 10rpx 10rpx 0 0;
+  padding: 6rpx 14rpx;
+  box-sizing: border-box;
+  border-radius: 10rpx;
+  background: #f2f7ff;
+  border: 2rpx solid #dbe8fb;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  word-break: break-all;
+  white-space: normal;
+}
+
 .rec-meta {
   display: flex;
   align-items: center;

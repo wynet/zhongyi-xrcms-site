@@ -53,11 +53,6 @@
     </view>
 
     <view class="form-card">
-      <view wx:if="{{modelValue}}" class="prefill">
-        <text class="prefill-label">需求产品</text>
-        <text class="prefill-val mono">{{modelValue}}</text>
-      </view>
-
       <view wx:if="{{canChooseAddr && (!name || !phone || (isSample && (!regionText || !detailAddr)))}}" class="wx-fill" bindtap="importAddress" hover-class="pressed">
         <view class="wx-fill-badge mono">WX</view>
         <view class="wx-fill-main">
@@ -93,25 +88,23 @@
       </view>
 
       <view class="field">
-        <view class="field-label">需求产品</view>
-        <picker
-          mode="selector"
-          range="{{products}}"
-          range-key="label"
-          value="{{productIndex}}"
-          bindchange="onProductChange"
-        >
-          <view class="field-picker">
-            <text class="picker-text">{{products[productIndex].label}}</text>
-            <view class="field-arrow"></view>
+        <view class="field-label">需求产品<text class="field-sub">（可多选）</text></view>
+        <view class="multi-box" bindtap="openProductPicker" hover-class="pressed">
+          <view wx:if="{{selectedValues.length}}" class="chips">
+            <view wx:for="{{selectedValues}}" wx:key="*this" class="chip">
+              <text class="chip-text">{{item}}</text>
+              <text class="chip-x" data-value="{{item}}" catchtap="removeSelected">×</text>
+            </view>
           </view>
-        </picker>
+          <text wx:else class="multi-placeholder">点击选择产品，可多选</text>
+          <view class="field-arrow multi-arrow"></view>
+        </view>
         <input
           wx:if="{{showManual}}"
           class="field-input mt16"
           value="{{modelInput}}"
           maxlength="60"
-          placeholder="请输入产品型号 / 名称"
+          placeholder="请输入其他产品型号 / 名称"
           placeholder-class="ph"
           bindinput="onModelInput"
         />
@@ -166,4 +159,48 @@
       <text class="form-tip">提交即同意《隐私政策》· 信息仅用于业务跟进</text>
     </view>
   </block>
+
+  <!-- 产品多选弹层 -->
+  <view wx:if="{{pickerVisible}}" class="sheet-mask" bindtap="closeProductPicker">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">选择需求产品</text>
+        <text class="sheet-sub">可多选，已选 {{tempCount}} 项</text>
+      </view>
+      <view class="sheet-search">
+        <input
+          class="sheet-input"
+          value="{{productKeyword}}"
+          maxlength="30"
+          placeholder="搜索产品名称 / 型号"
+          placeholder-class="ph"
+          bindinput="onProductKeywordInput"
+        />
+      </view>
+      <view class="opt opt-manual {{tempManual ? 'on' : ''}}" bindtap="toggleTempManual" hover-class="pressed">
+        <view class="opt-check"><text wx:if="{{tempManual}}">✓</text></view>
+        <text class="opt-text">其他型号 / 手动填写</text>
+      </view>
+      <scroll-view scroll-y class="sheet-body">
+        <view
+          wx:for="{{filteredOptions}}"
+          wx:key="value"
+          class="opt {{item.on ? 'on' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="toggleTemp"
+          hover-class="pressed"
+        >
+          <view class="opt-check"><text wx:if="{{item.on}}">✓</text></view>
+          <text class="opt-text">{{item.label}}</text>
+        </view>
+        <view wx:if="{{!filteredOptions.length}}" class="sheet-empty">
+          {{productOptions.length ? '没有匹配的产品，可勾选上方手动填写' : '产品加载中或暂无产品，可手动填写'}}
+        </view>
+      </scroll-view>
+      <view class="sheet-foot">
+        <view class="sheet-btn ghost" bindtap="closeProductPicker" hover-class="pressed">取消</view>
+        <view class="sheet-btn pri" bindtap="confirmProductPicker" hover-class="pressed">确定（{{tempCount}}）</view>
+      </view>
+    </view>
+  </view>
 </view>

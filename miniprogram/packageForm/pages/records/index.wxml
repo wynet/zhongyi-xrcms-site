@@ -37,7 +37,10 @@
         <text class="rec-st {{item.statusCls}}">{{item.followStatusText}}</text>
       </view>
 
-      <text class="rec-title">{{item.productModel || '未指定产品'}}</text>
+      <view wx:if="{{item.models.length}}" class="rec-models">
+        <text wx:for="{{item.models}}" wx:for-item="m" wx:key="*this" class="rec-model">{{m}}</text>
+      </view>
+      <text wx:else class="rec-title">未指定产品</text>
 
       <view class="rec-meta">
         <text class="rec-no mono">受理编号 #{{item.leadId}}</text>

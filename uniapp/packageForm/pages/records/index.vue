@@ -38,7 +38,10 @@
           <text class="rec-st" :class="item.statusCls">{{ item.followStatusText }}</text>
         </view>
 
-        <text class="rec-title">{{ item.productModel || '未指定产品' }}</text>
+        <view v-if="item.models.length" class="rec-models">
+          <text v-for="m in item.models" :key="m" class="rec-model">{{ m }}</text>
+        </view>
+        <text v-else class="rec-title">未指定产品</text>
 
         <view class="rec-meta">
           <text class="rec-no mono">受理编号 #{{ item.leadId }}</text>
@@ -154,6 +157,10 @@ export default {
         name: raw.name || '',
         phoneMasked: raw.phoneMasked || '',
         productModel: raw.productModel || '',
+        models: String(raw.productModel || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
         followStatus: follow,
         followStatusText: raw.followStatusText || '待跟进',
         statusCls: FOLLOW_CLASS[follow] || 'st-wait',
@@ -251,6 +258,10 @@ export default {
       payLeadFee(item.leadId)
         .then((r) => {
           this.payingId = 0;
+          if (r && Number(r.fee || 0) > 0 && Number(r.fee) !== Number(item.fee)) {
+            item.fee = Number(r.fee);
+            item.feeText = fmt.formatMoney(item.fee);
+          }
           if (r && r.paid) {
             track('form_fee_paid', 'lead:' + item.leadId);
             uni.showToast({ title: '邮费已支付', icon: 'success' });
@@ -450,6 +461,28 @@ export default {
   font-weight: 700;
   color: var(--ink);
   line-height: 1.5;
+}
+
+.rec-models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+
+.rec-model {
+  max-width: 100%;
+  padding: 6rpx 14rpx;
+  box-sizing: border-box;
+  border-radius: 10rpx;
+  background: #f2f7ff;
+  border: 2rpx solid #dbe8fb;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  word-break: break-all;
+  white-space: normal;
 }
 
 .rec-meta {

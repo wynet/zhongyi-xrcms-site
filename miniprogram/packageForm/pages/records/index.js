@@ -74,6 +74,12 @@ Page({
       name: raw.name || '',
       phoneMasked: raw.phoneMasked || '',
       productModel: raw.productModel || '',
+      models: String(raw.productModel || '')
+        .split(',')
+        .map(function (s) {
+          return s.trim();
+        })
+        .filter(Boolean),
       followStatus: follow,
       followStatusText: raw.followStatusText || '待跟进',
       statusCls: FOLLOW_CLASS[follow] || 'st-wait',
@@ -199,6 +205,16 @@ Page({
     formPay
       .payLeadFee(leadId)
       .then(function (r) {
+        if (r && Number(r.fee || 0) > 0) {
+          const curFee = Number(r.fee);
+          const items = self.data.items.map(function (it) {
+            if (it.leadId === leadId) {
+              return Object.assign({}, it, { fee: curFee, feeText: fmt.formatMoney(curFee) });
+            }
+            return it;
+          });
+          self.setData({ items: items });
+        }
         if (r && r.paid) {
           self.setData({ payingId: 0 });
           track('form_fee_paid', 'lead:' + leadId);

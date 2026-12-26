@@ -12,11 +12,16 @@ Page({
     type: 'quote',
     isSample: false,
     pageTitle: '申请报价',
-    products: [{ label: '手动填写 / 暂不指定', value: '__manual__' }],
-    productIndex: 0,
+    productOptions: [],
+    filteredOptions: [],
+    selectedValues: [],
+    tempSelected: [],
+    tempManual: false,
+    tempCount: 0,
+    pickerVisible: false,
+    productKeyword: '',
     showManual: false,
     modelInput: '',
-    modelValue: '',
     name: '',
     phone: '',
     region: [],
@@ -52,7 +57,6 @@ Page({
       isSample: type === 'sample',
       pageTitle: type === 'sample' ? '申请寄样' : '申请报价',
       modelInput: model,
-      modelValue: model,
       showManual: !!model,
       sourcePage: source,
       canChooseAddr: typeof wx.chooseAddress === 'function'
@@ -131,41 +135,39 @@ Page({
       .productList({ page: 1, pageSize: 50, sort: 'inputtime', ord: 'desc' })
       .then(function (body) {
         const list = (body.data && body.data.list) || [];
-        const opts = [{ label: '手动填写 / 暂不指定', value: '__manual__' }].concat(
-          list.map(function (raw) {
-            const title = raw.name || raw.model || '';
-            return { label: title, value: title };
-          })
-        );
-        let idx = 0;
+        const seen = {};
+        const opts = [];
+        list.forEach(function (raw) {
+          const title = String(raw.name || raw.model || '').trim();
+          if (!title || seen[title]) return;
+          seen[title] = 1;
+          opts.push({ label: title, value: title });
+        });
+        let selected = [];
         let showManual = false;
+        let modelInput = '';
         if (prefill) {
-          let found = -1;
-          for (let i = 1; i < opts.length; i++) {
-            if (opts[i].value === prefill) {
-              found = i;
-              break;
-            }
-          }
-          if (found > 0) {
-            idx = found;
+          const hit = opts.find(function (o) {
+            return o.value === prefill || o.label === prefill;
+          });
+          if (hit) {
+            selected = [hit.value];
           } else {
-            idx = 0;
             showManual = true;
+            modelInput = prefill;
           }
         }
         self.setData({
-          products: opts,
-          productIndex: idx,
+          productOptions: opts,
+          selectedValues: selected,
           showManual: showManual,
-          modelInput: prefill || '',
-          modelValue: prefill || ''
+          modelInput: modelInput
         });
       })
       .catch(function (err) {
         req.reportTrace(err);
         if (prefill) {
-          self.setData({ productIndex: 0, showManual: true, modelInput: prefill, modelValue: prefill });
+          self.setData({ showManual: true, modelInput: prefill });
         }
       });
   },
@@ -183,28 +185,104 @@ Page({
   },
 
   onModelInput: function (e) {
-    this.setData({ modelInput: e.detail.value, modelValue: e.detail.value });
+    this.setData({ modelInput: e.detail.value });
   },
 
-  onProductChange: function (e) {
-    const idx = Number(e.detail.value);
-    const opt = this.data.products[idx];
-    if (!opt) {
+  noop: function () {},
+
+  buildFilteredOptions: function (options, keyword, selected) {
+    const kw = String(keyword || '').trim().toLowerCase();
+    return (options || [])
+      .filter(function (p) {
+        if (!kw) return true;
+        return (
+          String(p.label || '').toLowerCase().indexOf(kw) !== -1 ||
+          String(p.value || '').toLowerCase().indexOf(kw) !== -1
+        );
+      })
+      .map(function (p) {
+        return {
+          label: p.label,
+          value: p.value,
+          on: (selected || []).indexOf(p.value) !== -1
+        };
+      });
+  },
+
+  openProductPicker: function () {
+    const tempSelected = (this.data.selectedValues || []).slice(0);
+    const tempManual = !!this.data.showManual;
+    this.setData({
+      tempSelected: tempSelected,
+      tempManual: tempManual,
+      tempCount: tempSelected.length + (tempManual ? 1 : 0),
+      productKeyword: '',
+      pickerVisible: true,
+      filteredOptions: this.buildFilteredOptions(this.data.productOptions, '', tempSelected)
+    });
+  },
+
+  closeProductPicker: function () {
+    this.setData({ pickerVisible: false });
+  },
+
+  onProductKeywordInput: function (e) {
+    const kw = e.detail.value;
+    this.setData({
+      productKeyword: kw,
+      filteredOptions: this.buildFilteredOptions(this.data.productOptions, kw, this.data.tempSelected)
+    });
+  },
+
+  toggleTemp: function (e) {
+    const val = String(e.currentTarget.dataset.value || '');
+    if (!val) return;
+    const arr = (this.data.tempSelected || []).slice(0);
+    const idx = arr.indexOf(val);
+    if (idx !== -1) {
+      arr.splice(idx, 1);
+    } else {
+      const total = arr.length + (this.data.tempManual ? 1 : 0);
+      if (total >= 20) {
+        wx.showToast({ title: '最多选择 20 个产品', icon: 'none' });
+        return;
+      }
+      arr.push(val);
+    }
+    this.setData({
+      tempSelected: arr,
+      tempCount: arr.length + (this.data.tempManual ? 1 : 0),
+      filteredOptions: this.buildFilteredOptions(this.data.productOptions, this.data.productKeyword, arr)
+    });
+  },
+
+  toggleTempManual: function () {
+    const next = !this.data.tempManual;
+    if (next && this.data.tempSelected.length >= 20) {
+      wx.showToast({ title: '最多选择 20 个产品', icon: 'none' });
       return;
     }
-    if (idx === 0) {
-      this.setData({
-        productIndex: 0,
-        showManual: true,
-        modelValue: (this.data.modelInput || '').trim()
-      });
-    } else {
-      this.setData({
-        productIndex: idx,
-        showManual: false,
-        modelValue: opt.value
-      });
-    }
+    this.setData({
+      tempManual: next,
+      tempCount: this.data.tempSelected.length + (next ? 1 : 0)
+    });
+  },
+
+  confirmProductPicker: function () {
+    this.setData({
+      selectedValues: (this.data.tempSelected || []).slice(0),
+      showManual: !!this.data.tempManual,
+      pickerVisible: false,
+      errorMsg: ''
+    });
+  },
+
+  removeSelected: function (e) {
+    const val = String(e.currentTarget.dataset.value || '');
+    const arr = (this.data.selectedValues || []).filter(function (x) {
+      return x !== val;
+    });
+    this.setData({ selectedValues: arr });
   },
 
   onRegionChange: function (e) {
@@ -253,14 +331,17 @@ Page({
     });
   },
 
-  currentModel: function () {
+  currentModels: function () {
+    const out = [];
+    (this.data.selectedValues || []).forEach(function (v) {
+      const s = String(v || '').trim();
+      if (s && out.indexOf(s) === -1) out.push(s);
+    });
     if (this.data.showManual) {
-      return (this.data.modelInput || '').trim();
+      const m = (this.data.modelInput || '').trim();
+      if (m && out.indexOf(m) === -1) out.push(m);
     }
-    if (this.data.productIndex > 0 && this.data.products[this.data.productIndex]) {
-      return this.data.products[this.data.productIndex].value;
-    }
-    return '';
+    return out.slice(0, 20);
   },
 
   showError: function (msg) {
@@ -296,13 +377,13 @@ Page({
       }
       shipAddress = this.data.region.join('/') + '/' + detail;
     }
-    const productModel = this.currentModel();
+    const productModels = this.currentModels();
     const body = {
       formType: this.data.type,
       clientRequestId: this._clientRequestId,
       name: name,
       phone: phone,
-      productModel: productModel,
+      productModel: productModels,
       shipAddress: shipAddress,
       remark: (this.data.remark || '').trim(),
       sourcePage: this.data.sourcePage || 'mp:form'
@@ -319,7 +400,7 @@ Page({
       .formSubmit(body)
       .then(function (res) {
         const d = res.data || {};
-        track('form_submit', productModel || name);
+        track('form_submit', productModels.join('、') || name);
         self.setData(
           {
             submitting: false,
@@ -392,6 +473,9 @@ Page({
       formPay
         .fetchFormStatus(this.data.doneLeadId, this._clientRequestId)
         .then(function (d) {
+          if (Number(d.fee || 0) > 0) {
+            self.setData({ doneFee: Number(d.fee) });
+          }
           if (Number(d.payStatus) === 2) {
             self.setData({ donePayStatus: 2, payConfirming: false }, function () {
               self.syncDoneView({ paying: false }, function () {
@@ -399,7 +483,9 @@ Page({
               });
             });
           } else {
-            self.setData({ paying: false });
+            self.setData({ paying: false }, function () {
+              self.syncDoneView();
+            });
             wx.showToast({ title: '暂未确认到支付结果，请稍后重试', icon: 'none' });
           }
         })
@@ -413,6 +499,9 @@ Page({
     formPay
       .payLeadFee(this.data.doneLeadId, this._clientRequestId)
       .then(function (r) {
+        if (r && Number(r.fee || 0) > 0) {
+          self.setData({ doneFee: Number(r.fee) });
+        }
         if (r && r.paid) {
           self.setData({ donePayStatus: 2, payConfirming: false }, function () {
             self.syncDoneView({ paying: false }, function () {

@@ -55,11 +55,6 @@
       </view>
 
       <view class="form-card">
-        <view v-if="modelValue" class="prefill">
-          <text class="prefill-label">需求产品</text>
-          <text class="prefill-val mono">{{ modelValue }}</text>
-        </view>
-
         <view v-if="showWxFill" class="wx-fill" hover-class="pressed" @tap="importAddress">
           <view class="wx-fill-badge mono">WX</view>
           <view class="wx-fill-main">
@@ -97,25 +92,23 @@
         </view>
 
         <view class="field">
-          <view class="field-label">需求产品</view>
-          <picker
-            mode="selector"
-            :range="products"
-            range-key="label"
-            :value="productIndex"
-            @change="onProductChange"
-          >
-            <view class="field-picker">
-              <text class="picker-text">{{ products[productIndex].label }}</text>
-              <view class="field-arrow"></view>
+          <view class="field-label">需求产品<text class="field-sub">（可多选）</text></view>
+          <view class="multi-box" hover-class="pressed" @tap="openProductPicker">
+            <view v-if="selectedValues.length" class="chips">
+              <view v-for="item in selectedValues" :key="item" class="chip">
+                <text class="chip-text">{{ item }}</text>
+                <text class="chip-x" @tap.stop="removeSelected(item)">×</text>
+              </view>
             </view>
-          </picker>
+            <text v-else class="multi-placeholder">点击选择产品，可多选</text>
+            <view class="field-arrow multi-arrow"></view>
+          </view>
           <input
             v-if="showManual"
             class="field-input mt16"
             :value="modelInput"
             maxlength="60"
-            placeholder="请输入产品型号 / 名称"
+            placeholder="请输入其他产品型号 / 名称"
             placeholder-class="ph"
             placeholder-style="color:#a9bad2"
             @input="onModelInput"
@@ -174,6 +167,50 @@
         <text class="form-tip">提交即同意《隐私政策》· 信息仅用于业务跟进</text>
       </view>
     </template>
+
+    <!-- 产品多选弹层 -->
+    <view v-if="pickerVisible" class="sheet-mask" @tap="closeProductPicker">
+      <view class="sheet" @tap.stop>
+        <view class="sheet-head">
+          <text class="sheet-title">选择需求产品</text>
+          <text class="sheet-sub">可多选，已选 {{ tempSelected.length + (tempManual ? 1 : 0) }} 项</text>
+        </view>
+        <view class="sheet-search">
+          <input
+            class="sheet-input"
+            :value="productKeyword"
+            maxlength="30"
+            placeholder="搜索产品名称 / 型号"
+            placeholder-style="color:#a9bad2"
+            @input="onProductKeywordInput"
+          />
+        </view>
+        <view class="opt opt-manual" :class="{ on: tempManual }" hover-class="pressed" @tap="toggleTempManual">
+          <view class="opt-check"><text v-if="tempManual">✓</text></view>
+          <text class="opt-text">其他型号 / 手动填写</text>
+        </view>
+        <scroll-view scroll-y class="sheet-body">
+          <view
+            v-for="opt in filteredOptions"
+            :key="opt.value"
+            class="opt"
+            :class="{ on: tempSelected.indexOf(opt.value) !== -1 }"
+            hover-class="pressed"
+            @tap="toggleTemp(opt.value)"
+          >
+            <view class="opt-check"><text v-if="tempSelected.indexOf(opt.value) !== -1">✓</text></view>
+            <text class="opt-text">{{ opt.label }}</text>
+          </view>
+          <view v-if="!filteredOptions.length" class="sheet-empty">
+            {{ productOptions.length ? '没有匹配的产品，可勾选上方手动填写' : '产品加载中或暂无产品，可手动填写' }}
+          </view>
+        </scroll-view>
+        <view class="sheet-foot">
+          <view class="sheet-btn ghost" hover-class="pressed" @tap="closeProductPicker">取消</view>
+          <view class="sheet-btn pri" hover-class="pressed" @tap="confirmProductPicker">确定（{{ tempSelected.length + (tempManual ? 1 : 0) }}）</view>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -194,11 +231,14 @@ export default {
       type: 'quote',
       isSample: false,
       pageTitle: '申请报价',
-      products: [{ label: '手动填写 / 暂不指定', value: '__manual__' }],
-      productIndex: 0,
+      productOptions: [],
+      selectedValues: [],
+      tempSelected: [],
+      tempManual: false,
+      pickerVisible: false,
+      productKeyword: '',
       showManual: false,
       modelInput: '',
-      modelValue: '',
       name: '',
       phone: '',
       region: [],
@@ -230,7 +270,6 @@ export default {
     this.isSample = type === 'sample';
     this.pageTitle = type === 'sample' ? '申请寄样' : '申请报价';
     this.modelInput = model;
-    this.modelValue = model;
     this.showManual = !!model;
     this.sourcePage = source;
     this.canChooseAddr = typeof uni.chooseAddress === 'function';
@@ -243,6 +282,13 @@ export default {
   },
 
   computed: {
+    filteredOptions() {
+      const kw = (this.productKeyword || '').trim().toLowerCase();
+      if (!kw) return this.productOptions;
+      return this.productOptions.filter((p) => {
+        return String(p.label || '').toLowerCase().indexOf(kw) !== -1 || String(p.value || '').toLowerCase().indexOf(kw) !== -1;
+      });
+    },
     showWxFill() {
       if (!this.canChooseAddr) return false;
       return !this.name || !this.phone || (this.isSample && (!this.regionText || !this.detailAddr));
@@ -304,42 +350,34 @@ export default {
         .productList({ page: 1, pageSize: 50, sort: 'inputtime', ord: 'desc' })
         .then((body) => {
           const list = (body.data && body.data.list) || [];
-          const opts = [{ label: '手动填写 / 暂不指定', value: '__manual__' }].concat(
-            list.map((raw) => {
-              const title = raw.name || raw.model || '';
-              return { label: title, value: title };
-            })
-          );
-          let idx = 0;
+          const seen = {};
+          const opts = [];
+          list.forEach((raw) => {
+            const title = String(raw.name || raw.model || '').trim();
+            if (!title || seen[title]) return;
+            seen[title] = 1;
+            opts.push({ label: title, value: title });
+          });
+          let selected = [];
           let showManual = false;
           if (prefill) {
-            let found = -1;
-            for (let i = 1; i < opts.length; i++) {
-              if (opts[i].value === prefill) {
-                found = i;
-                break;
-              }
-            }
-            if (found > 0) {
-              idx = found;
+            const hit = opts.find((o) => o.value === prefill || o.label === prefill);
+            if (hit) {
+              selected = [hit.value];
             } else {
-              idx = 0;
               showManual = true;
+              this.modelInput = prefill;
             }
           }
-          this.products = opts;
-          this.productIndex = idx;
+          this.productOptions = opts;
+          this.selectedValues = selected;
           this.showManual = showManual;
-          this.modelInput = prefill || '';
-          this.modelValue = prefill || '';
         })
         .catch((err) => {
           reportTrace(err);
           if (prefill) {
-            this.productIndex = 0;
             this.showManual = true;
             this.modelInput = prefill;
-            this.modelValue = prefill;
           }
         });
     },
@@ -358,22 +396,55 @@ export default {
 
     onModelInput(e) {
       this.modelInput = e.detail.value;
-      this.modelValue = e.detail.value;
     },
 
-    onProductChange(e) {
-      const idx = Number(e.detail.value);
-      const opt = this.products[idx];
-      if (!opt) return;
-      if (idx === 0) {
-        this.productIndex = 0;
-        this.showManual = true;
-        this.modelValue = (this.modelInput || '').trim();
-      } else {
-        this.productIndex = idx;
-        this.showManual = false;
-        this.modelValue = opt.value;
+    openProductPicker() {
+      this.tempSelected = (this.selectedValues || []).slice(0);
+      this.tempManual = !!this.showManual;
+      this.productKeyword = '';
+      this.pickerVisible = true;
+    },
+
+    closeProductPicker() {
+      this.pickerVisible = false;
+    },
+
+    onProductKeywordInput(e) {
+      this.productKeyword = e.detail.value;
+    },
+
+    toggleTemp(val) {
+      const idx = this.tempSelected.indexOf(val);
+      if (idx !== -1) {
+        this.tempSelected.splice(idx, 1);
+        return;
       }
+      const total = this.tempSelected.length + (this.tempManual ? 1 : 0);
+      if (total >= 20) {
+        uni.showToast({ title: '最多选择 20 个产品', icon: 'none' });
+        return;
+      }
+      this.tempSelected.push(val);
+    },
+
+    toggleTempManual() {
+      if (!this.tempManual && this.tempSelected.length >= 20) {
+        uni.showToast({ title: '最多选择 20 个产品', icon: 'none' });
+        return;
+      }
+      this.tempManual = !this.tempManual;
+    },
+
+    confirmProductPicker() {
+      this.selectedValues = this.tempSelected.slice(0);
+      this.showManual = !!this.tempManual;
+      this.pickerVisible = false;
+      this.errorMsg = '';
+    },
+
+    removeSelected(val) {
+      const idx = this.selectedValues.indexOf(val);
+      if (idx !== -1) this.selectedValues.splice(idx, 1);
     },
 
     onRegionChange(e) {
@@ -439,14 +510,17 @@ export default {
       });
     },
 
-    currentModel() {
+    currentModels() {
+      const out = [];
+      (this.selectedValues || []).forEach((v) => {
+        const s = String(v || '').trim();
+        if (s && out.indexOf(s) === -1) out.push(s);
+      });
       if (this.showManual) {
-        return (this.modelInput || '').trim();
+        const m = (this.modelInput || '').trim();
+        if (m && out.indexOf(m) === -1) out.push(m);
       }
-      if (this.productIndex > 0 && this.products[this.productIndex]) {
-        return this.products[this.productIndex].value;
-      }
-      return '';
+      return out.slice(0, 20);
     },
 
     showError(msg) {
@@ -479,13 +553,13 @@ export default {
         }
         shipAddress = this.region.join('/') + '/' + detail;
       }
-      const productModel = this.currentModel();
+      const productModels = this.currentModels();
       const body = {
         formType: this.type,
         clientRequestId: this._clientRequestId,
         name,
         phone,
-        productModel,
+        productModel: productModels,
         shipAddress,
         remark: (this.remark || '').trim(),
         sourcePage: this.sourcePage || 'mp:form'
@@ -502,7 +576,7 @@ export default {
         .formSubmit(body)
         .then((res) => {
           const d = res.data || {};
-          track('form_submit', productModel || name);
+          track('form_submit', productModels.join('、') || name);
           this.submitting = false;
           this.done = true;
           this.doneLeadId = d.leadId || 0;
@@ -545,6 +619,7 @@ export default {
         fetchFormStatus(this.doneLeadId, this._clientRequestId)
           .then((d) => {
             this.paying = false;
+            if (Number(d.fee || 0) > 0) this.doneFee = Number(d.fee);
             if (Number(d.payStatus) === 2) {
               this.donePayStatus = 2;
               this.payConfirming = false;
@@ -564,6 +639,7 @@ export default {
       payLeadFee(this.doneLeadId, this._clientRequestId)
         .then((r) => {
           this.paying = false;
+          if (r && Number(r.fee || 0) > 0) this.doneFee = Number(r.fee);
           if (r && r.paid) {
             this.donePayStatus = 2;
             this.payConfirming = false;
@@ -919,6 +995,219 @@ export default {
   margin-top: 28rpx;
   font-size: 23rpx;
   color: var(--blue);
+}
+
+.field-sub {
+  margin-left: 8rpx;
+  font-size: 22rpx;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.multi-box {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 88rpx;
+  padding: 18rpx 24rpx;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 2rpx solid var(--line);
+  border-radius: 18rpx;
+}
+
+.multi-placeholder {
+  flex: 1;
+  min-width: 0;
+  font-size: 27rpx;
+  color: #a9bad2;
+  line-height: 1.5;
+}
+
+.multi-arrow {
+  margin-top: 14rpx;
+}
+
+.chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.chip {
+  display: flex;
+  align-items: flex-start;
+  max-width: 100%;
+  padding: 8rpx 14rpx 8rpx 16rpx;
+  box-sizing: border-box;
+  border-radius: 12rpx;
+  background: #e8f1ff;
+  border: 2rpx solid #c9dcff;
+  color: var(--ink);
+  font-size: 24rpx;
+  line-height: 1.45;
+}
+
+.chip-text {
+  word-break: break-all;
+  white-space: normal;
+}
+
+.chip-x {
+  flex-shrink: 0;
+  margin-left: 10rpx;
+  padding: 0 4rpx;
+  font-size: 26rpx;
+  color: var(--muted);
+}
+
+.sheet-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 900;
+  background: rgba(12, 26, 48, 0.48);
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 28rpx 28rpx calc(24rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sheet-sub {
+  font-size: 23rpx;
+  color: var(--muted);
+}
+
+.sheet-search {
+  margin-top: 20rpx;
+}
+
+.sheet-input {
+  width: 100%;
+  height: 76rpx;
+  padding: 0 22rpx;
+  box-sizing: border-box;
+  background: #f5f9ff;
+  border: 2rpx solid var(--line);
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: var(--ink);
+}
+
+.sheet-body {
+  height: 50vh;
+  margin-top: 8rpx;
+  box-sizing: border-box;
+}
+
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 18rpx;
+  padding: 24rpx 6rpx;
+  border-bottom: 2rpx solid var(--line);
+}
+
+.opt-manual {
+  margin-top: 16rpx;
+  padding: 20rpx 16rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 16rpx;
+  background: #f8fbff;
+}
+
+.opt-manual.on {
+  border-color: #b9d2ff;
+  background: #eff6ff;
+}
+
+.opt-check {
+  width: 36rpx;
+  height: 36rpx;
+  flex-shrink: 0;
+  margin-top: 2rpx;
+  border-radius: 50%;
+  border: 3rpx solid #c5d4e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+.opt.on .opt-check {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.opt-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 27rpx;
+  line-height: 1.55;
+  color: var(--ink);
+  word-break: break-all;
+  white-space: normal;
+}
+
+.sheet-empty {
+  padding: 40rpx 10rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.sheet-foot {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 22rpx;
+}
+
+.sheet-btn {
+  flex: 1;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  border-radius: 18rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.sheet-btn.ghost {
+  background: #f2f6fc;
+  color: var(--muted);
+  border: 2rpx solid var(--line);
+}
+
+.sheet-btn.pri {
+  background: var(--blue);
+  color: #ffffff;
 }
 
 </style>

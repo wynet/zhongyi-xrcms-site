@@ -60,8 +60,9 @@ export function payLeadFee(leadId, clientRequestId) {
   if (clientRequestId) body.clientRequestId = clientRequestId;
   return api.formPay(body).then((res) => {
     const d = (res && res.data) || {};
+    const fee = Number(d.fee || 0);
     if (d.paid || Number(d.payStatus) === 2) {
-      return { paid: true, payStatus: 2 };
+      return { paid: true, payStatus: 2, fee };
     }
     if (!d.payParams) {
       return Promise.reject({ code: 41003, msg: '未获取到支付参数' });
@@ -70,12 +71,13 @@ export function payLeadFee(leadId, clientRequestId) {
       () =>
         waitFormPaid(leadId, clientRequestId).then((s) => {
           const ps = Number((s && s.payStatus) || 0);
+          const curFee = Number((s && s.fee) || fee || 0);
           return ps === 2
-            ? { paid: true, payStatus: 2 }
-            : { paid: false, confirming: true, payStatus: ps };
+            ? { paid: true, payStatus: 2, fee: curFee }
+            : { paid: false, confirming: true, payStatus: ps, fee: curFee };
         }),
       (err) => {
-        if (err && err.cancelled) return { paid: false, cancelled: true };
+        if (err && err.cancelled) return { paid: false, cancelled: true, fee };
         return Promise.reject(err || { code: -1, msg: '支付未完成' });
       }
     );
