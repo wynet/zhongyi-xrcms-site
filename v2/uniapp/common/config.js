@@ -26,7 +26,10 @@ export default {
     addrShort: '广东省深圳市',
     email: '',
     fax: '',
-    icp: ''
+    icp: '',
+    // 品牌标识：远端 site/config 的 logo 为准（与 H5/PC 的 SITE_LOGO 同源）；
+    // 此处兜底可填站内相对路径，会自动补全为 API 域名的绝对地址
+    logo: ''
   },
 
   lines: [

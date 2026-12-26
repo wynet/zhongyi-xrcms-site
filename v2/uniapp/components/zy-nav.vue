@@ -17,7 +17,10 @@
             </view>
           </template>
         </view>
-        <text class="zn-title">{{ title }}</text>
+        <view v-if="logo" class="zn-logo">
+          <image class="zn-logo-img" :src="logo" mode="aspectFit" aria-label="中亿泰昌" />
+        </view>
+        <text v-else class="zn-title">{{ title }}</text>
       </view>
     </view>
     <!-- 固定导航占位，避免页面内容被遮挡、首屏布局跳动 -->
@@ -36,6 +39,8 @@ export default {
     title: { type: String, default: '' },
     // brand=品牌渐变蓝；light=浅底深字（详情/表单/订单等二级页）；ink=深蓝
     theme: { type: String, default: 'brand' },
+    // 品牌标识图片地址（来自后台 site/config 的 logo 字段，与 H5/PC 同源）；为空则显示文字标题
+    logo: { type: String, default: '' },
     back: { type: Boolean, default: false },
     // 二级页在返回键旁提供「首页」快捷入口，任意深度一键回首页
     home: { type: Boolean, default: true }
@@ -126,6 +131,24 @@ export default {
   padding-left: 24rpx;
   padding-right: 200rpx;
   min-width: 0;
+}
+
+/* 品牌标识：白底衬底，保证深色实拍图上也清晰 */
+.zn-logo {
+  height: 60rpx;
+  padding: 0 16rpx;
+  flex-shrink: 0;
+  margin-right: 16rpx;
+  border-radius: 30rpx;
+  background: rgba(255, 255, 255, 0.92);
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.zn-logo-img {
+  width: 168rpx;
+  height: 44rpx;
 }
 .zn-acts {
   display: flex;

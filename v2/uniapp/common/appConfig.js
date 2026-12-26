@@ -20,6 +20,20 @@ function pickText(raw, key, fallback) {
   return v || fallback || '';
 }
 
+/**
+ * 把站点资源地址补成绝对地址：
+ * 后台存的是站内相对路径（如 /static/assets/logo-web.png 或 /uploadfile/...），
+ * 小程序 <image> 需要可直接访问的 https 绝对地址，故按 API 域名补全。
+ */
+function absoluteUrl(raw, fallback) {
+  const v = pickText(raw, 'logo', fallback);
+  if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  const origin = String(cfg.apiBase || '').replace(/\/+$/, '');
+  if (!origin) return v;
+  return v.charAt(0) === '/' ? origin + v : origin + '/' + v;
+}
+
 function normalizeSite(raw) {
   return {
     brand: pickText(raw, 'brand', DEFAULT_SITE.brand),
@@ -30,7 +44,9 @@ function normalizeSite(raw) {
     addrShort: pickText(raw, 'addrShort', DEFAULT_SITE.addrShort),
     email: pickText(raw, 'email', DEFAULT_SITE.email),
     fax: pickText(raw, 'fax', DEFAULT_SITE.fax),
-    icp: pickText(raw, 'icp', DEFAULT_SITE.icp)
+    icp: pickText(raw, 'icp', DEFAULT_SITE.icp),
+    // 品牌标识：与 H5/PC 的 SITE_LOGO 同源（后台「网站信息」维护）
+    logo: absoluteUrl(raw, DEFAULT_SITE.logo)
   };
 }
 

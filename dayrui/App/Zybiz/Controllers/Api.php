@@ -1672,6 +1672,8 @@ class Api extends \Phpcmf\Common {
             'email'     => $pick(['email']),
             'fax'       => $pick(['fax']),
             'icp'       => $pick(['SITE_ICP']),
+            // 品牌标识：与 H5/PC 模板 {SITE_LOGO} 同源，小程序 <image> 需绝对地址
+            'logo'      => $this->_api_site_logo($config),
         ];
 
         // 首页数据条：未配置时返回空数组，不报错、不返回 null
@@ -1700,6 +1702,34 @@ class Api extends \Phpcmf\Common {
             'site'  => $site,
             'stats' => $stats,
         ]);
+    }
+
+    /**
+     * 公开只读：品牌标识地址（site/config 内部使用）
+     *
+     * 数据源与框架 Site::config() 的 SITE_LOGO 同源：后台「系统参数 → 网站信息」中的 logo，
+     * 这里输出可直接被小程序 <image> 加载的绝对地址（框架默认是相对路径）。
+     * 未配置时返回空字符串，由前端降级为文字品牌名。
+     */
+    private function _api_site_logo(array $config) {
+
+        $logo = trim((string)($config['logo'] ?? ''));
+        if ($logo === '') {
+            return '';
+        }
+
+        // dr_get_file 第二个参数为 1 时返回绝对地址
+        $url = trim((string)dr_get_file($logo, 1));
+        if ($url === '') {
+            return '';
+        }
+        if (substr($url, 0, 7) === 'http://' || substr($url, 0, 8) === 'https://') {
+            return $url;
+        }
+        if (substr($url, 0, 1) === '/') {
+            return rtrim((string)ROOT_URL, '/') . $url;
+        }
+        return rtrim((string)ROOT_URL, '/') . '/' . $url;
     }
 
     /**

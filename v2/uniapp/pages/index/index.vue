@@ -6,7 +6,9 @@
       <view class="hero-veil"></view>
       <view class="hero-grid"></view>
 
-      <zy-nav title="中亿泰昌" theme="clear" />
+      <view class="hero-nav">
+        <zy-nav title="中亿泰昌" theme="clear" :logo="logo" />
+      </view>
 
       <view class="hero-copy">
         <text class="hero-kicker mono">SINCE 2013 · SHENZHEN</text>
@@ -249,6 +251,8 @@ export default {
   data() {
     return {
       configReady: false,
+      // 品牌标识：来自后台 site/config 的 logo（与 H5/PC 的 SITE_LOGO 同源），为空则显示文字标题
+      logo: '',
       heroSlides: [
         {
           key: 's1',
@@ -323,6 +327,7 @@ export default {
         this.lines = ac.lines;
         this.stats = ac.stats;
         this.site = ac.site;
+        this.logo = ac.site.logo || '';
         this.configReady = true;
         return ac;
       });
@@ -503,6 +508,12 @@ export default {
     linear-gradient(rgba(255, 255, 255, 0.045) 2rpx, transparent 2rpx),
     linear-gradient(90deg, rgba(255, 255, 255, 0.045) 2rpx, transparent 2rpx);
   background-size: 72rpx 72rpx;
+}
+
+/* 导航需压在实拍图之上（图片为绝对定位，默认层级更高） */
+.hero-nav {
+  position: relative;
+  z-index: 5;
 }
 
 .hero-copy {
