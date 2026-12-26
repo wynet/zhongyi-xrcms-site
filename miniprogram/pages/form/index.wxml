@@ -90,10 +90,11 @@
       <view class="field">
         <view class="field-label">需求产品<text class="field-sub">（可多选）</text></view>
         <view class="multi-box" bindtap="openProductPicker" hover-class="pressed">
-          <view wx:if="{{selectedValues.length}}" class="chips">
-            <view wx:for="{{selectedValues}}" wx:key="*this" class="chip">
-              <text class="chip-text">{{item}}</text>
-              <text class="chip-x" data-value="{{item}}" catchtap="removeSelected">×</text>
+          <view wx:if="{{selectedItems.length}}" class="chips">
+            <view wx:for="{{selectedItems}}" wx:key="value" class="chip">
+              <image wx:if="{{item.img}}" class="chip-img" src="{{item.img}}" mode="aspectFill" lazy-load="{{true}}" />
+              <text class="chip-text">{{item.label}}</text>
+              <text class="chip-x" data-value="{{item.value}}" catchtap="removeSelected">×</text>
             </view>
           </view>
           <text wx:else class="multi-placeholder">点击选择产品，可多选</text>
@@ -191,6 +192,7 @@
           hover-class="pressed"
         >
           <view class="opt-check"><text wx:if="{{item.on}}">✓</text></view>
+          <image wx:if="{{item.img}}" class="opt-img" src="{{item.img}}" mode="aspectFill" lazy-load="{{true}}" />
           <text class="opt-text">{{item.label}}</text>
         </view>
         <view wx:if="{{!filteredOptions.length}}" class="sheet-empty">

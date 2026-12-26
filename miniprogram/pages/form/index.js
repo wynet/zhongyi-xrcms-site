@@ -15,6 +15,7 @@ Page({
     productOptions: [],
     filteredOptions: [],
     selectedValues: [],
+    selectedItems: [],
     tempSelected: [],
     tempManual: false,
     tempCount: 0,
@@ -137,11 +138,11 @@ Page({
         const list = (body.data && body.data.list) || [];
         const seen = {};
         const opts = [];
-        list.forEach(function (raw) {
+        list.forEach(function (raw, idx) {
           const title = String(raw.name || raw.model || '').trim();
           if (!title || seen[title]) return;
           seen[title] = 1;
-          opts.push({ label: title, value: title });
+          opts.push({ label: title, value: title, img: fmt.coverUrl(raw.thumb, raw.id, idx) });
         });
         let selected = [];
         let showManual = false;
@@ -157,9 +158,16 @@ Page({
             modelInput = prefill;
           }
         }
+        const selectedItems = selected.map(function (v) {
+          const hit = opts.find(function (o) {
+            return o.value === v;
+          });
+          return { value: v, label: hit ? hit.label : v, img: hit ? hit.img : '' };
+        });
         self.setData({
           productOptions: opts,
           selectedValues: selected,
+          selectedItems: selectedItems,
           showManual: showManual,
           modelInput: modelInput
         });
@@ -204,9 +212,20 @@ Page({
         return {
           label: p.label,
           value: p.value,
+          img: p.img || '',
           on: (selected || []).indexOf(p.value) !== -1
         };
       });
+  },
+
+  buildSelectedItems: function (values) {
+    const opts = this.data.productOptions || [];
+    return (values || []).map(function (v) {
+      const hit = opts.find(function (o) {
+        return o.value === v;
+      });
+      return { value: v, label: hit ? hit.label : v, img: hit ? hit.img : '' };
+    });
   },
 
   openProductPicker: function () {
@@ -269,8 +288,10 @@ Page({
   },
 
   confirmProductPicker: function () {
+    const selected = (this.data.tempSelected || []).slice(0);
     this.setData({
-      selectedValues: (this.data.tempSelected || []).slice(0),
+      selectedValues: selected,
+      selectedItems: this.buildSelectedItems(selected),
       showManual: !!this.data.tempManual,
       pickerVisible: false,
       errorMsg: ''
@@ -282,7 +303,7 @@ Page({
     const arr = (this.data.selectedValues || []).filter(function (x) {
       return x !== val;
     });
-    this.setData({ selectedValues: arr });
+    this.setData({ selectedValues: arr, selectedItems: this.buildSelectedItems(arr) });
   },
 
   onRegionChange: function (e) {

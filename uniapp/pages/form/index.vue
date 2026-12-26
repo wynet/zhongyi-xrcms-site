@@ -94,10 +94,11 @@
         <view class="field">
           <view class="field-label">需求产品<text class="field-sub">（可多选）</text></view>
           <view class="multi-box" hover-class="pressed" @tap="openProductPicker">
-            <view v-if="selectedValues.length" class="chips">
-              <view v-for="item in selectedValues" :key="item" class="chip">
-                <text class="chip-text">{{ item }}</text>
-                <text class="chip-x" @tap.stop="removeSelected(item)">×</text>
+            <view v-if="selectedList.length" class="chips">
+              <view v-for="opt in selectedList" :key="opt.value" class="chip">
+                <image v-if="opt.img" class="chip-img" :src="opt.img" mode="aspectFill" :lazy-load="true" />
+                <text class="chip-text">{{ opt.label }}</text>
+                <text class="chip-x" @tap.stop="removeSelected(opt.value)">×</text>
               </view>
             </view>
             <text v-else class="multi-placeholder">点击选择产品，可多选</text>
@@ -199,6 +200,7 @@
             @tap="toggleTemp(opt.value)"
           >
             <view class="opt-check"><text v-if="tempSelected.indexOf(opt.value) !== -1">✓</text></view>
+            <image v-if="opt.img" class="opt-img" :src="opt.img" mode="aspectFill" :lazy-load="true" />
             <text class="opt-text">{{ opt.label }}</text>
           </view>
           <view v-if="!filteredOptions.length" class="sheet-empty">
@@ -282,6 +284,12 @@ export default {
   },
 
   computed: {
+    selectedList() {
+      return (this.selectedValues || []).map((v) => {
+        const hit = (this.productOptions || []).find((o) => o.value === v);
+        return { value: v, label: hit ? hit.label : v, img: hit ? hit.img : '' };
+      });
+    },
     filteredOptions() {
       const kw = (this.productKeyword || '').trim().toLowerCase();
       if (!kw) return this.productOptions;
@@ -352,11 +360,11 @@ export default {
           const list = (body.data && body.data.list) || [];
           const seen = {};
           const opts = [];
-          list.forEach((raw) => {
+          list.forEach((raw, idx) => {
             const title = String(raw.name || raw.model || '').trim();
             if (!title || seen[title]) return;
             seen[title] = 1;
-            opts.push({ label: title, value: title });
+            opts.push({ label: title, value: title, img: fmt.coverUrl(raw.thumb, raw.id, idx) });
           });
           let selected = [];
           let showManual = false;
@@ -1038,9 +1046,9 @@ export default {
 
 .chip {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   max-width: 100%;
-  padding: 8rpx 14rpx 8rpx 16rpx;
+  padding: 8rpx 14rpx 8rpx 12rpx;
   box-sizing: border-box;
   border-radius: 12rpx;
   background: #e8f1ff;
@@ -1048,6 +1056,16 @@ export default {
   color: var(--ink);
   font-size: 24rpx;
   line-height: 1.45;
+}
+
+.chip-img {
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
+  margin-right: 10rpx;
+  border-radius: 8rpx;
+  background: #ffffff;
+  border: 1rpx solid #dbe8fb;
 }
 
 .chip-text {
@@ -1125,10 +1143,19 @@ export default {
 
 .opt {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 18rpx;
   padding: 24rpx 6rpx;
   border-bottom: 2rpx solid var(--line);
+}
+
+.opt-img {
+  width: 88rpx;
+  height: 88rpx;
+  flex-shrink: 0;
+  border-radius: 14rpx;
+  background: #f2f6fc;
+  border: 2rpx solid var(--line);
 }
 
 .opt-manual {
@@ -1148,7 +1175,6 @@ export default {
   width: 36rpx;
   height: 36rpx;
   flex-shrink: 0;
-  margin-top: 2rpx;
   border-radius: 50%;
   border: 3rpx solid #c5d4e8;
   display: flex;
