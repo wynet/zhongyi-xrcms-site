@@ -5,8 +5,9 @@
  *
  * 入口：index.php?s=zybiz&c=api&m=dispatch&action=<action>
  *   GET  action=product/list|product/detail|faq/list|download/list|order/status|order/list|member/profile
- *        |export/knowledge|member/insight（P2 管理端）|form/list|form/status|site/config|category/list
+ *        |export/knowledge|member/insight（P2 管理端）|form/list|form/status|site/config|category/list|address/list
  *   POST action=form/submit|user/login|user/phone|order/create|track/event|member/segment（P2 管理端）|form/pay
+ *        |address/save|address/set-default|address/delete
  *
  * 鉴权：
  *   app_token  请求头 X-API-Token（所有接口第一步，失败 40001）
@@ -49,6 +50,11 @@ class Api extends \Phpcmf\Common {
         'export/knowledge' => ['get', 'admin'],   // 产品+FAQ 知识库导出（RAG 灌库）
         'member/insight'   => ['get', 'admin'],   // 会员画像详情 + 行为时间线
         'member/segment'   => ['post', 'admin'],  // 人群圈选查询（预览，不含完整手机号）
+        // ---- 会员收货地址簿（全部 user）----
+        'address/list'        => ['get', 'user'],   // 地址列表（默认在前）
+        'address/save'        => ['post', 'user'],  // 新增/修改地址
+        'address/set-default' => ['post', 'user'],  // 设默认地址
+        'address/delete'      => ['post', 'user'],  // 删除地址（删默认后自动补默认）
         // ---- 公开只读配置 ----
         'site/config'      => ['get', 'app'],     // 站点信息 + 首页数据条（后台「网站信息」维护）
         'category/list'    => ['get', 'app'],     // 产品栏目扁平列表（后台栏目维护）
@@ -102,7 +108,7 @@ class Api extends \Phpcmf\Common {
 
         // 分发到私有方法（异常统一 50003，IS_DEV 下带错误详情便于联调）
         try {
-            $fn = '_api_'.str_replace('/', '_', $action);
+            $fn = '_api_'.str_replace(['/', '-'], '_', $action);
             $this->$fn();
         } catch (\Throwable $e) {
             $msg = '服务内部错误';
@@ -1731,5 +1737,258 @@ class Api extends \Phpcmf\Common {
         $this->_out(0, 'ok', [
             'list' => $list,
         ]);
+    }
+
+    // ==================== 会员收货地址簿 ====================
+
+    /** 地址簿接口公共前置：未建档拒绝（与 member/profile 同口径） */
+    private function _addr_member_id() {
+
+        $memberId = (int)($this->mpUser['member_id'] ?? 0);
+        if ($memberId <= 0) {
+            $this->_out(40400, '会员档案未建立，请先完成手机号授权');
+        }
+        return $memberId;
+    }
+
+    /** API-17 地址列表：默认在前，倒序 */
+    private function _api_address_list() {
+
+        $memberId = $this->_addr_member_id();
+
+        $rows = $this->_db()->table('zy_member_address')
+            ->where('uid', $memberId)
+            ->orderBy('is_default desc, updatetime desc, id desc')
+            ->get()->getResultArray();
+
+        $list = [];
+        foreach ($rows as $r) {
+            $list[] = $this->_addr_out($r);
+        }
+
+        $this->_out(0, 'ok', ['list' => $list]);
+    }
+
+    /** 单条地址响应结构（full 拼接与订单 shipAddress 同口径：无分隔符） */
+    private function _addr_out($r) {
+
+        $full = $r['province'].$r['city'].$r['district'].$r['detail'];
+        return [
+            'id'        => (int)$r['id'],
+            'name'      => (string)$r['name'],
+            'phone'     => (string)$r['phone'],
+            'province'  => (string)$r['province'],
+            'city'      => (string)$r['city'],
+            'district'  => (string)$r['district'],
+            'detail'    => (string)$r['detail'],
+            'isDefault' => (int)$r['is_default'],
+            'full'      => $full,
+        ];
+    }
+
+    /** 地址字段校验：通过返回规范化数组，失败 _out(41001)（msg 含关键词供前端映射） */
+    private function _addr_validate($in) {
+
+        // 姓名：2-20 字，去换行
+        $name = preg_replace('/[\r\n]+/', '', trim((string)($in['name'] ?? '')));
+        $nameLen = mb_strlen($name);
+        if ($nameLen < 2 || $nameLen > 20) {
+            $this->_out(41001, '姓名不合法（2-20 字）');
+        }
+
+        // 手机号：大陆 11 位
+        $phone = trim((string)($in['phone'] ?? ''));
+        if (!preg_match('/^1[3-9][0-9]{9}$/', $phone)) {
+            $this->_out(41001, '手机号格式不正确');
+        }
+
+        // 省/市/区：必填，各 ≤30 字，去换行
+        $region = [];
+        foreach (['province', 'city', 'district'] as $key) {
+            $val = preg_replace('/[\r\n]+/', '', trim((string)($in[$key] ?? '')));
+            $valLen = mb_strlen($val);
+            if ($valLen < 1 || $valLen > 30) {
+                $this->_out(41001, '地址不完整（省市区均必填，各不超过 30 字）');
+            }
+            $region[$key] = $val;
+        }
+
+        // 详细地址：2-150 字，去换行
+        $detail = preg_replace('/[\r\n]+/', '', trim((string)($in['detail'] ?? '')));
+        $detailLen = mb_strlen($detail);
+        if ($detailLen < 2 || $detailLen > 150) {
+            $this->_out(41001, '详细地址不合法（2-150 字）');
+        }
+
+        if ($nameLen + $detailLen > 0 && mb_strlen($region['province'].$region['city'].$region['district'].$detail) > 255) {
+            $this->_out(41001, '地址过长（合计不超过 255 字）');
+        }
+
+        return [
+            'name' => dr_safe_replace($name),
+            'phone' => $phone,
+            'province' => dr_safe_replace($region['province']),
+            'city' => dr_safe_replace($region['city']),
+            'district' => dr_safe_replace($region['district']),
+            'detail' => dr_safe_replace($detail),
+            'is_default' => ((int)($in['isDefault'] ?? 0) === 1) ? 1 : 0,
+        ];
+    }
+
+    /** API-18 新增/修改地址（事务：默认地址唯一性 + 上限 20 条） */
+    private function _api_address_save() {
+
+        $raw = file_get_contents('php://input');
+        $in = json_decode((string)$raw, true);
+        if (!is_array($in)) {
+            $in = $_POST;
+        }
+        $this->_rate_limit('api_address_save', 10, 60);
+
+        $memberId = $this->_addr_member_id();
+        $id = (int)($in['id'] ?? 0);
+        $data = $this->_addr_validate($in);
+
+        // 修改时必须是本人地址
+        $old = null;
+        if ($id > 0) {
+            $old = $this->_addr_find($memberId, $id);
+        }
+
+        $db = $this->_db();
+
+        // 上限 20 条（新增时检查，事务外查即可——并发超限由 UI 侧低频操作兜底）
+        if ($id <= 0) {
+            $total = $db->table('zy_member_address')->where('uid', $memberId)->countAllResults();
+            if ($total >= 20) {
+                $this->_out(41001, '地址数量已达上限（最多 20 条），请先删除不用的地址');
+            }
+        }
+
+        $db->transBegin();
+
+        try {
+            if ($id > 0) {
+                // 修改：isDefault=0 且改的是唯一默认 → 保留默认（避免无默认地址）
+                if ($data['is_default'] === 0 && (int)$old['is_default'] === 1) {
+                    $others = $db->table('zy_member_address')
+                        ->where('uid', $memberId)->where('id !=', $id)->where('is_default', 1)
+                        ->countAllResults();
+                    if ($others === 0) {
+                        $data['is_default'] = 1;
+                    }
+                }
+                $data['updatetime'] = SYS_TIME;
+                $db->table('zy_member_address')->where('id', $id)->update($data);
+            } else {
+                // 第一条自动默认
+                $data['is_default'] = ($data['is_default'] === 1 || $db->table('zy_member_address')->where('uid', $memberId)->countAllResults() === 0) ? 1 : $data['is_default'];
+
+                $data['uid'] = $memberId;
+                $data['inputtime'] = SYS_TIME;
+                $data['updatetime'] = SYS_TIME;
+                $db->table('zy_member_address')->insert($data);
+                $id = (int)$db->insertID();
+            }
+
+            // 默认地址唯一化：清掉其它默认
+            if ($data['is_default'] === 1) {
+                $db->table('zy_member_address')
+                    ->where('uid', $memberId)->where('id !=', $id)
+                    ->update(['is_default' => 0]);
+            }
+
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Zybiz API address/save 异常: '.$e->getMessage());
+            $this->_out(50003, '地址保存失败，请稍后再试');
+        }
+
+        $this->_out(0, 'ok', ['id' => $id, 'isDefault' => (int)$data['is_default']]);
+    }
+
+    /** 查本人地址，非本人/不存在统一 40400（不泄露存在性） */
+    private function _addr_find($memberId, $id) {
+
+        $row = $this->_db()->table('zy_member_address')
+            ->where('id', $id)->where('uid', $memberId)
+            ->get()->getRowArray();
+        if (!$row) {
+            $this->_out(40400, '地址不存在');
+        }
+        return $row;
+    }
+
+    /** API-19 设默认地址（事务：清其它默认 + 设本条） */
+    private function _api_address_set_default() {
+
+        $raw = file_get_contents('php://input');
+        $in = json_decode((string)$raw, true);
+        if (!is_array($in)) {
+            $in = $_POST;
+        }
+
+        $memberId = $this->_addr_member_id();
+        $id = (int)($in['id'] ?? 0);
+        $this->_addr_find($memberId, $id); // 非本人/不存在 → 40400
+
+        $db = $this->_db();
+        $db->transBegin();
+        try {
+            $db->table('zy_member_address')->where('uid', $memberId)->update(['is_default' => 0]);
+            $db->table('zy_member_address')->where('id', $id)->update([
+                'is_default' => 1,
+                'updatetime' => SYS_TIME,
+            ]);
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Zybiz API address/set-default 异常: '.$e->getMessage());
+            $this->_out(50003, '设置失败，请稍后再试');
+        }
+
+        $this->_out(0, 'ok', ['id' => $id]);
+    }
+
+    /** API-20 删除地址（删默认后剩余最新一条自动补默认） */
+    private function _api_address_delete() {
+
+        $raw = file_get_contents('php://input');
+        $in = json_decode((string)$raw, true);
+        if (!is_array($in)) {
+            $in = $_POST;
+        }
+
+        $memberId = $this->_addr_member_id();
+        $id = (int)($in['id'] ?? 0);
+        $row = $this->_addr_find($memberId, $id); // 非本人/不存在 → 40400
+
+        $db = $this->_db();
+        $db->transBegin();
+        try {
+            $db->table('zy_member_address')->where('id', $id)->delete();
+
+            // 删的是默认：剩余最新一条补默认（updatetime desc, id desc 的第一条）
+            if ((int)$row['is_default'] === 1) {
+                $latest = $db->table('zy_member_address')
+                    ->where('uid', $memberId)
+                    ->orderBy('updatetime desc, id desc')
+                    ->limit(1)->get()->getRowArray();
+                if ($latest) {
+                    $db->table('zy_member_address')->where('id', (int)$latest['id'])->update([
+                        'is_default' => 1,
+                        'updatetime' => SYS_TIME,
+                    ]);
+                }
+            }
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Zybiz API address/delete 异常: '.$e->getMessage());
+            $this->_out(50003, '删除失败，请稍后再试');
+        }
+
+        $this->_out(0, 'ok', ['id' => $id]);
     }
 }
