@@ -81,7 +81,13 @@ class Lead extends \Phpcmf\Model {
             return [0, '请填写联系人姓名', []];
         }
         $name = mb_substr($name, 0, 20);
-        $model = mb_substr($model, 0, 120);
+        // 多选产品：逗号拼接后限长 1000 字符（列 varchar(1000)，20 件 × 最长 35 字 + 19 逗号 = 719 也放得下），
+        // 再按逗号切回最多 20 件，与 product_count() 计费口径一致（防止存 30 件只按 20 件收邮费）
+        $model = mb_substr($model, 0, 1000);
+        $modelItems = explode(',', $model);
+        if (count($modelItems) > 20) {
+            $model = implode(',', array_slice($modelItems, 0, 20));
+        }
 
         // 收货地址（寄样寄送用，寄样必填 / 报价无此字段）：限长 255，剔除换行
         $shipAddress = str_replace(["\r", "\n", "\0"], ' ', dr_safe_replace(trim((string)($in['ship_address'] ?? ''))));

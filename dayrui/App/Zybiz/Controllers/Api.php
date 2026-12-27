@@ -972,6 +972,25 @@ class Api extends \Phpcmf\Common {
             }
         }
 
+        // 「我的」驾驶舱汇总（与 form/list 同归属口径：uid=会员ID 或 授权手机号）
+        // 待付邮费：type=sample 且 pay_status=1 且 fee>0；寄样跟进中：type=sample 且 follow_status∈(1,2)；
+        // 待处理报价：type=quote 且 follow_status<2（0 待跟进 / 1 已联系）
+        $scope = function () use ($memberId, $phone) {
+            $tb = $this->_db()->table('zy_lead');
+            $tb->groupStart();
+            $tb->where('uid', $memberId);
+            if ($phone !== '') {
+                $tb->orWhere('phone', $phone);
+            }
+            $tb->groupEnd();
+            return $tb;
+        };
+        $pend = $scope()->select('COUNT(*) c, COALESCE(SUM(fee_amount), 0) s', false)
+            ->where('type', 'sample')->where('pay_status', 1)->where('fee_amount >', 0)
+            ->get()->getRowArray();
+        $followCount = (int)$scope()->where('type', 'sample')->whereIn('follow_status', [1, 2])->countAllResults();
+        $quotePendingCount = (int)$scope()->where('type', 'quote')->where('follow_status <', 2)->countAllResults();
+
         $this->_out(0, 'ok', [
             'memberId' => (int)$ext['member_id'],
             'phoneMasked' => $phoneMasked ?: $phone,
@@ -982,6 +1001,11 @@ class Api extends \Phpcmf\Common {
             'lastOrderTime' => (int)$ext['last_order_time'],
             'rfmLayer' => (string)$ext['rfm_layer'],
             'labels' => $labels,
+            // 驾驶舱汇总（不受 form/list 分页限制，记录数超过一页也不漏算）
+            'pendingFeeCount' => (int)($pend['c'] ?? 0),
+            'pendingFeeAmount' => round((float)($pend['s'] ?? 0), 2),
+            'followCount' => $followCount,
+            'quotePendingCount' => $quotePendingCount,
         ]);
     }
 
@@ -1631,6 +1655,7 @@ class Api extends \Phpcmf\Common {
      *
      * 数据源：dr_site.setting（param 优先，缺失回退 config），后台保存后即时生效；
      * stats 由后台「网站信息 → 首页数据条(JSON)」维护，落 setting.param.stats。
+     * sampleFee：寄样邮费单价（元/件），与 form/pay 实收同源（Lead::sample_fee），供前端预估展示。
      * 仅输出展示字段，不下发任何密钥/密钥类配置。
      */
     private function _api_site_config() {
@@ -1698,9 +1723,13 @@ class Api extends \Phpcmf\Common {
             }
         }
 
+        // 寄样邮费单价（元/件），与 form/pay 实收同源（Lead::sample_fee() → config/custom.php zy_sample_fee）
+        $sampleFee = round((float)\Phpcmf\Service::M('lead', 'zybiz')->sample_fee(), 2);
+
         $this->_out(0, 'ok', [
-            'site'  => $site,
-            'stats' => $stats,
+            'site'      => $site,
+            'stats'     => $stats,
+            'sampleFee' => $sampleFee,
         ]);
     }
 

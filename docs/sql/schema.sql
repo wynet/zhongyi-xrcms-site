@@ -77,7 +77,7 @@ CREATE TABLE `dr_zy_lead` (
   `name` varchar(64) NOT NULL DEFAULT '' COMMENT '联系人',
   `phone` varchar(32) NOT NULL DEFAULT '' COMMENT '手机号(归并键)',
   `ship_address` varchar(255) NOT NULL DEFAULT '' COMMENT '收货地址(寄样寄送地址,选填)',
-  `product_model` varchar(128) NOT NULL DEFAULT '' COMMENT '需求产品/型号(CTA预填)',
+  `product_model` varchar(1000) NOT NULL DEFAULT '' COMMENT '需求产品/型号(多选逗号拼接,≤20件)',
   `source_page` varchar(255) NOT NULL DEFAULT '' COMMENT '来源页URL(归因)',
   `note` varchar(500) NOT NULL DEFAULT '' COMMENT '需求备注',
   `follow_status` tinyint(1) NOT NULL DEFAULT '0' COMMENT '0待跟进/1已联系/2已寄样/3已成交/4无效',
