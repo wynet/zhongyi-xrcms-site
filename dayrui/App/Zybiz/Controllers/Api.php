@@ -325,6 +325,11 @@ class Api extends \Phpcmf\Common {
         if ($catids) {
             $tb->whereIn('catid', $catids);
         }
+        // 首页推荐过滤（后台产品编辑页「首页推荐」勾选，is_home_rec=1/0；不传则不过滤）
+        $homeRec = trim((string)$input->get('is_home_rec'));
+        if ($homeRec === '1' || $homeRec === '0') {
+            $tb->where('is_home_rec', $homeRec);
+        }
         $kw = dr_safe_replace(trim((string)$input->get('kw')));
         if ($kw !== '') {
             $tb->like('title', $kw);
