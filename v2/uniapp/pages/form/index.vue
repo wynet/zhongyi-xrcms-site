@@ -235,6 +235,7 @@
 
 <script>
 import api from '../../common/api.js';
+import appConfig from '../../common/appConfig.js';
 import cfg from '../../common/config.js';
 import fmt from '../../common/format.js';
 import nav from '../../common/nav.js';
@@ -296,10 +297,12 @@ export default {
     this.canChooseAddr = typeof uni.chooseAddress === 'function';
     this.restoreContact();
     this.loadProducts(model);
+    this.syncSampleFee();
   },
 
   onShow() {
     this.consumePickedAddress();
+    this.syncSampleFee();
   },
 
   computed: {
@@ -381,6 +384,17 @@ export default {
   },
 
   methods: {
+    // 预估邮费单价：以后台 site/config.sampleFee 为准（后台调价后预估同步），拿不到用本地兜底
+    syncSampleFee() {
+      appConfig
+        .loadConfig()
+        .then((ac) => {
+          const n = Number(ac && ac.sampleFee);
+          if (n > 0) this.sampleFee = n;
+        })
+        .catch(() => {});
+    },
+
     restoreContact() {
       const c = readContact();
       if (c.name) this.name = c.name;

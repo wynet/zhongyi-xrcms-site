@@ -345,15 +345,16 @@ export default {
 
   methods: {
     /**
-     * 顶部样品卡：取后台产品列表前 3 个（按后台排序 displayorder，后台调整顺序即可控制展示）
-     * 接口失败或为空时静默保留本地兜底，不打断首页展示
+     * 顶部样品卡：优先取后台勾选「首页推荐」的产品（product/list?is_home_rec=1）；
+     * 后台还没勾选（返回空）时退回默认排序前 3 个；接口失败或仍为空则保留本地兜底，不打断首页
      */
     loadHero() {
-      return api
-        .productList({ page: 1, pageSize: 3, sort: 'displayorder', ord: 'asc' })
-        .then((body) => {
-          const list = (body.data && body.data.list) || [];
-          this.heroProducts = list.slice(0, 3).map((item, i) => fmt.mapProduct(item, i));
+      const fetchList = (params) =>
+        api.productList(params).then((body) => (body.data && body.data.list) || []);
+      return fetchList({ page: 1, pageSize: 3, is_home_rec: 1 })
+        .then((list) => (list.length ? list : fetchList({ page: 1, pageSize: 3, sort: 'displayorder', ord: 'asc' })))
+        .then((list) => {
+          this.heroProducts = (list || []).slice(0, 3).map((item, i) => fmt.mapProduct(item, i));
           this.heroIndex = 0;
         })
         .catch(() => {});

@@ -199,6 +199,8 @@ export default {
       labels: [],
       formTotal: -1,
       forms: [],
+      // member/profile 下发的驾驶舱全量汇总（旧后端无此字段时为 null，退回本地累加）
+      summary: null,
       pendingCount: 0,
       pendingFee: 0,
       pendingFeeText: '0',
@@ -269,6 +271,17 @@ export default {
             { num: d.lastOrderTime ? fmt.formatDateShort(d.lastOrderTime) : '—', label: '最近下单' }
           ];
           this.labels = Array.isArray(d.labels) ? d.labels : [];
+          // 驾驶舱 4 个汇总字段：全量统计，不受 form/list 分页影响
+          if (d.pendingFeeCount !== undefined && d.pendingFeeCount !== null) {
+            this.summary = {
+              pendingCount: Number(d.pendingFeeCount) || 0,
+              pendingFee: Number(d.pendingFeeAmount) || 0,
+              followCount: Number(d.followCount) || 0,
+              quotePending: Number(d.quotePendingCount) || 0
+            };
+          } else {
+            this.summary = null;
+          }
           this.loadForms(hasProfile);
         })
         .catch((err) => {
@@ -356,13 +369,22 @@ export default {
 
     computeDash() {
       const pending = this.forms.filter((f) => f.type === 'sample' && f.payStatus === 1 && f.fee > 0);
-      this.pendingCount = pending.length;
-      this.pendingFee = pending.reduce((sum, f) => sum + f.fee, 0);
-      this.pendingFeeText = fmt.formatMoney(this.pendingFee);
       const firstPay = pending.find((f) => f.canPay);
       this.pendingLeadId = firstPay ? firstPay.leadId : 0;
-      this.followCount = this.forms.filter((f) => f.type === 'sample' && f.followStatus >= 1 && f.followStatus <= 2).length;
-      this.quotePending = this.forms.filter((f) => f.type === 'quote' && f.followStatus < 2).length;
+      if (this.summary) {
+        // 优先使用后端全量汇总（记录超 20 条也准确）
+        this.pendingCount = this.summary.pendingCount;
+        this.pendingFee = this.summary.pendingFee;
+        this.followCount = this.summary.followCount;
+        this.quotePending = this.summary.quotePending;
+      } else {
+        // 兼容旧后端：用最近 20 条本地累加
+        this.pendingCount = pending.length;
+        this.pendingFee = pending.reduce((sum, f) => sum + f.fee, 0);
+        this.followCount = this.forms.filter((f) => f.type === 'sample' && f.followStatus >= 1 && f.followStatus <= 2).length;
+        this.quotePending = this.forms.filter((f) => f.type === 'quote' && f.followStatus < 2).length;
+      }
+      this.pendingFeeText = fmt.formatMoney(this.pendingFee);
       const sample = this.forms.find((f) => f.type === 'sample');
       this.recent = sample ? this.buildRecent(sample) : null;
     },
@@ -377,7 +399,8 @@ export default {
           if (r && r.paid) {
             track('form_fee_paid', 'lead:' + leadId);
             uni.showToast({ title: '邮费已支付', icon: 'success' });
-            this.loadForms(true);
+            // 重新拉取会员档案与记录，驾驶舱汇总同步刷新
+            this.load(this.profile);
             return;
           }
           if (r && r.cancelled) {
@@ -386,7 +409,7 @@ export default {
           }
           if (r && r.confirming) {
             uni.showToast({ title: '支付确认中，请稍后刷新', icon: 'none' });
-            this.loadForms(true);
+            this.load(this.profile);
           }
         })
         .catch((err) => {

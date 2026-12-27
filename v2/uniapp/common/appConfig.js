@@ -13,6 +13,8 @@ const DEFAULT_SITE = cfg.site || {};
 const DEFAULT_STATS = Array.isArray(cfg.stats) ? cfg.stats : [];
 const DEFAULT_LINES = Array.isArray(cfg.lines) ? cfg.lines : [];
 const DEFAULT_CAT_NAMES = cfg.catNames || {};
+// 寄样单价（元/件）：以后台 site/config.sampleFee 为准，拿不到用本地兜底
+const DEFAULT_SAMPLE_FEE = Number(cfg.sampleFee) || 10;
 const FALLBACK_IMG = (DEFAULT_LINES[0] && DEFAULT_LINES[0].img) || '';
 
 function pickText(raw, key, fallback) {
@@ -120,7 +122,8 @@ const state = {
   site: normalizeSite(null),
   stats: normalizeStats(null),
   lines: DEFAULT_LINES.slice(),
-  catNames: Object.assign({}, DEFAULT_CAT_NAMES)
+  catNames: Object.assign({}, DEFAULT_CAT_NAMES),
+  sampleFee: DEFAULT_SAMPLE_FEE
 };
 
 let ready = false;
@@ -137,7 +140,8 @@ function getConfig() {
     site: Object.assign({}, state.site),
     stats: state.stats.slice(),
     lines: state.lines.slice(),
-    catNames: Object.assign({}, state.catNames)
+    catNames: Object.assign({}, state.catNames),
+    sampleFee: state.sampleFee
   };
 }
 
@@ -171,6 +175,11 @@ function loadConfig(opts) {
     if (siteData && siteData.site) {
       state.site = normalizeSite(siteData.site);
       state.stats = normalizeStats(siteData.stats);
+    }
+    // 寄样单价：与 form/pay 实收同源（后台 zy_sample_fee）；未返回时保留兜底
+    if (siteData && siteData.sampleFee !== undefined && siteData.sampleFee !== null) {
+      const fee = Number(siteData.sampleFee);
+      if (fee > 0) state.sampleFee = fee;
     }
     if (catData && catData.list) {
       const built = buildLines(catData.list);
