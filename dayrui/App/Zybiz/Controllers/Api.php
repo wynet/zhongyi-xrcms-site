@@ -273,6 +273,91 @@ class Api extends \Phpcmf\Common {
         }
     }
 
+    /**
+     * 真实访客 IP（供限流使用）
+     * 默认取 REMOTE_ADDR；仅当 REMOTE_ADDR 命中 config/custom.php 的 zy_trust_proxies
+     * （IP 或 IPv4 CIDR，数组或英文逗号分隔）时，才信任 X-Forwarded-For / X-Real-IP，
+     * 从 X-Forwarded-For 右侧取第一个非代理 IP（防客户端伪造左侧内容）。
+     * 站点直连 OpenResty 时不填该配置即可，行为与之前完全一致。
+     */
+    private function _client_ip() {
+
+        $remote = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+
+        static $trusted = null;
+        if ($trusted === null) {
+            $trusted = [];
+            $custom = WEBPATH.'config/custom.php';
+            if (is_file($custom)) {
+                $arr = require $custom;
+                if (is_array($arr) && !empty($arr['zy_trust_proxies'])) {
+                    $list = is_array($arr['zy_trust_proxies'])
+                        ? $arr['zy_trust_proxies']
+                        : explode(',', (string)$arr['zy_trust_proxies']);
+                    foreach ($list as $v) {
+                        $v = trim((string)$v);
+                        if ($v !== '') {
+                            $trusted[] = $v;
+                        }
+                    }
+                }
+            }
+        }
+        if (!$trusted) {
+            return $remote;
+        }
+
+        $in = function ($ip, $rule) {
+            if (strpos($rule, '/') === false) {
+                return $ip === $rule;
+            }
+            list($net, $bits) = explode('/', $rule, 2);
+            $bits = (int)$bits;
+            $ipLong = ip2long($ip);
+            $netLong = ip2long($net);
+            if ($ipLong === false || $netLong === false || $bits < 0 || $bits > 32) {
+                return false;
+            }
+            $mask = $bits === 0 ? 0 : ((0xFFFFFFFF << (32 - $bits)) & 0xFFFFFFFF);
+            return ($ipLong & $mask) === ($netLong & $mask);
+        };
+        $isTrusted = function ($ip) use ($trusted, $in) {
+            foreach ($trusted as $rule) {
+                if ($in($ip, $rule)) {
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        if (!$isTrusted($remote)) {
+            return $remote;
+        }
+
+        // X-Forwarded-For：从右往左找第一个非受信 IP
+        $xff = trim((string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+        if ($xff !== '') {
+            $parts = array_reverse(array_map('trim', explode(',', $xff)));
+            foreach ($parts as $p) {
+                if (strpos($p, ':') !== false && preg_match('/^\[?([0-9a-fA-F:.]+)\]?(?::\d+)?$/', $p, $m)) {
+                    $p = $m[1];
+                }
+                if (filter_var($p, FILTER_VALIDATE_IP)) {
+                    if (!$isTrusted($p)) {
+                        return $p;
+                    }
+                }
+            }
+        }
+
+        $real = trim((string)($_SERVER['HTTP_X_REAL_IP'] ?? ''));
+        if ($real !== '' && filter_var($real, FILTER_VALIDATE_IP)) {
+            return $real;
+        }
+
+        return $remote;
+    }
+
     /** 文件计数限流（同 Order::_rate_limit 思路），超限直接 50002 */
     private function _rate_limit($key, $max, $window) {
 
@@ -280,7 +365,7 @@ class Api extends \Phpcmf\Common {
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
         }
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+        $ip = $this->_client_ip();
         $file = $dir.$key.'_'.md5($ip).'.tmp';
         $now = SYS_TIME;
         $hits = [];
