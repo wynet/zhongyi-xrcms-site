@@ -101,59 +101,84 @@
         {/if}
 
         {if $payable}
-        <!-- 在线购买面板（T2-08）：提交后跳官方收银台；payable=0 不渲染此块（FR-PAY-04） -->
-        <div class="zy-show-block" id="zy-buy-panel">
-            <h3>在线购买</h3>
-            <div class="zy-buy-box">
-                <div class="zy-buy-row">
-                    <div class="zy-buy-col">
-                        <label class="zy-buy-label">选择规格</label>
-                        <div id="zy-sku-list">
+        <!-- 在线购买（V2.0.0 确认订单式面板）：提交后跳官方收银台；payable=0 不渲染此块 -->
+        <div class="zy-show-block fv-buy" id="zy-buy-panel">
+            <div class="fv-buy-head">
+                <span class="fv-kicker mono">ORDER</span>
+                <h3>在线购买</h3>
+                <p class="fv-buy-sub">全国包邮 · 提交后进入支付收银台</p>
+            </div>
+            <div class="fv-grid fv-buy-grid">
+                <div class="fv-main">
+                    <div class="fv-field">
+                        <label>选择规格 <b>*</b></label>
+                        <div class="fv-sku-list" id="zy-sku-list">
                             {if $zy_sku_rows}
                             {loop $zy_sku_rows $i $sku}
-                            <label class="zy-sku-item"><input type="radio" name="zy_sku" value="{$sku['id']}" data-price="{$sku['price']}" data-spec="{htmlspecialchars($sku['spec'])}" {if $i == 0}checked{/if} />{htmlspecialchars($sku['spec'])}（¥{$sku['price']}）</label>
+                            <label class="fv-sku"><input type="radio" name="zy_sku" value="{$sku['id']}" data-price="{$sku['price']}" data-spec="{htmlspecialchars($sku['spec'])}" {if $i == 0}checked{/if} /><span class="fv-sku-in"><b>{htmlspecialchars($sku['spec'])}</b><em>¥{$sku['price']}</em></span></label>
                             {/loop}
                             {else}
-                            <label class="zy-sku-item"><input type="radio" name="zy_sku" value="0" data-price="{$price}" data-spec="标准规格" checked>标准规格（¥{floatval($price)}）</label>
+                            <label class="fv-sku"><input type="radio" name="zy_sku" value="0" data-price="{$price}" data-spec="标准规格" checked /><span class="fv-sku-in"><b>标准规格</b><em>¥{floatval($price)}</em></span></label>
                             {/if}
                         </div>
                     </div>
-                </div>
-                <div class="zy-buy-row">
-                    <div class="zy-buy-col">
-                        <label class="zy-buy-label">购买数量</label>
-                        <input type="number" id="zy-num" class="zy-buy-input w90" value="1" min="1" />
-                    </div>
-                    <div class="zy-buy-col">
-                        <label class="zy-buy-label">联系人</label>
-                        <input type="text" id="zy-name" class="zy-buy-input w140" maxlength="20" placeholder="您的姓名" />
-                    </div>
-                    <div class="zy-buy-col">
-                        <label class="zy-buy-label">手机号</label>
-                        <input type="tel" id="zy-phone" class="zy-buy-input w160" maxlength="11" placeholder="用于订单通知" />
-                    </div>
-                </div>
-                <div class="zy-buy-row">
-                    <div class="zy-buy-col full">
-                        <label class="zy-buy-label">收货地区 <span class="req">*</span></label>
-                        <div class="zy-area-row">
-                            <select id="zy-p" class="zy-buy-input"><option>加载中…</option></select>
-                            <select id="zy-c" class="zy-buy-input" disabled></select>
-                            <select id="zy-a" class="zy-buy-input" disabled></select>
+                    <div class="fv-row2">
+                        <div class="fv-field">
+                            <label>购买数量</label>
+                            <div class="fv-qty">
+                                <button type="button" class="fv-qty-btn" id="zy-num-minus">−</button>
+                                <input type="number" id="zy-num" class="fv-qty-num" value="1" min="1" />
+                                <button type="button" class="fv-qty-btn" id="zy-num-plus">+</button>
+                            </div>
+                        </div>
+                        <div class="fv-field">
+                            <label>联系人 <b>*</b></label>
+                            <input type="text" id="zy-name" class="zy-input" maxlength="20" placeholder="您的姓名" />
+                        </div>
+                        <div class="fv-field">
+                            <label>手机号 <b>*</b></label>
+                            <input type="tel" id="zy-phone" class="zy-input" maxlength="11" placeholder="用于订单通知" />
                         </div>
                     </div>
-                </div>
-                <div class="zy-buy-row">
-                    <div class="zy-buy-col full">
-                        <label class="zy-buy-label">详细地址 <span class="req">*</span></label>
-                        <input type="text" id="zy-addr" class="zy-buy-input" maxlength="120" placeholder="街道/乡镇、门牌号" />
+                    <div class="fv-field">
+                        <label>收货地区 <b>*</b></label>
+                        <div class="zy-area-row fv-area">
+                            <select id="zy-p" class="zy-input"><option>加载中…</option></select>
+                            <select id="zy-c" class="zy-input" disabled></select>
+                            <select id="zy-a" class="zy-input" disabled></select>
+                        </div>
+                    </div>
+                    <div class="fv-field">
+                        <label>详细地址 <b>*</b></label>
+                        <input type="text" id="zy-addr" class="zy-input" maxlength="120" placeholder="街道 / 乡镇、门牌号" />
                     </div>
                 </div>
-                <div class="zy-buy-foot">
-                    <button id="zy-buy-submit" type="button">立即购买</button>
-                    <span class="zy-amount-tip">应付金额：<strong id="zy-amount">¥0.00</strong>（提交后进入支付收银台）</span>
-                </div>
-                <p id="zy-buy-msg" class="zy-buy-msg"></p>
+                <aside class="fv-side">
+                    <div class="fv-summary fv-summary-buy">
+                        <span class="fv-kicker mono">TOTAL</span>
+                        <h3>订单金额</h3>
+                        <div class="fv-sum-row">
+                            <span>商品金额</span>
+                            <b id="zy-sub">¥0.00</b>
+                        </div>
+                        <div class="fv-sum-row">
+                            <span>运费</span>
+                            <b class="fv-free">全国包邮</b>
+                        </div>
+                        <div class="fv-total">
+                            <span>合计</span>
+                            <strong id="zy-amount">¥0.00</strong>
+                        </div>
+                        <p id="zy-buy-msg" class="fv-msg"></p>
+                        <button id="zy-buy-submit" class="fv-submit" type="button">立即购买</button>
+                        <p class="fv-tip">请核对收货人、手机号与地址 · 支付完成后自动确认结果</p>
+                        <div class="fv-buy-links">
+                            <a href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=quote&model={urlencode($title)}&from={urlencode($url)}">需要报价？</a>
+                            <a href="{SITE_URL}index.php?s=zybiz&c=lead&m=index&type=sample&model={urlencode($title)}&from={urlencode($url)}">申请寄样</a>
+                            <a href="tel:{$zy_tel}">联系客服</a>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </div>
         {/if}
@@ -252,6 +277,7 @@
     var radios = document.querySelectorAll('input[name="zy_sku"]');
     var numEl = document.getElementById('zy-num');
     var amountEl = document.getElementById('zy-amount');
+    var subEl = document.getElementById('zy-sub');
     var submitBtn = document.getElementById('zy-buy-submit');
     var msgEl = document.getElementById('zy-buy-msg');
 
@@ -265,10 +291,33 @@
         var sku = currentSku();
         var num = Math.max(1, parseInt(numEl.value || '1', 10));
         var price = parseFloat(sku.getAttribute('data-price')) || 0;
-        amountEl.textContent = '¥' + (price * num).toFixed(2);
+        var total = '¥' + (price * num).toFixed(2);
+        if (subEl) { subEl.textContent = total; }
+        amountEl.textContent = total;
+        if (submitBtn && !submitBtn.disabled) {
+            submitBtn.textContent = '立即购买 · ' + total;
+        }
     }
     radios.forEach(function (r) { r.addEventListener('change', refreshAmount); });
     numEl.addEventListener('input', refreshAmount);
+
+    // 数量步进器
+    var minusBtn = document.getElementById('zy-num-minus');
+    var plusBtn = document.getElementById('zy-num-plus');
+    if (minusBtn) {
+        minusBtn.addEventListener('click', function () {
+            var n = Math.max(1, parseInt(numEl.value || '1', 10));
+            numEl.value = n > 1 ? n - 1 : 1;
+            refreshAmount();
+        });
+    }
+    if (plusBtn) {
+        plusBtn.addEventListener('click', function () {
+            var n = Math.max(1, parseInt(numEl.value || '1', 10));
+            numEl.value = n + 1;
+            refreshAmount();
+        });
+    }
     refreshAmount();
 
     // 规格表「购买」按钮 → 选中规格并滚动到购买面板
@@ -299,6 +348,11 @@
         msgEl.style.display = 'none';
 
         // 注意：迅睿模板会吃掉 JS 里的 {n} 量词，正则禁用花括号写法
+        if (!name) {
+            msgEl.textContent = '请填写联系人姓名';
+            msgEl.style.display = 'block';
+            return;
+        }
         if (!/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(phone)) {
             msgEl.textContent = '请填写正确的手机号';
             msgEl.style.display = 'block';
@@ -341,13 +395,13 @@
                 msgEl.textContent = data.msg || '下单失败，请稍后重试';
                 msgEl.style.display = 'block';
                 submitBtn.disabled = false;
-                submitBtn.textContent = '立即购买';
+                refreshAmount();
             }
         }).catch(function () {
             msgEl.textContent = '网络异常，请稍后重试';
             msgEl.style.display = 'block';
             submitBtn.disabled = false;
-            submitBtn.textContent = '立即购买';
+            refreshAmount();
         });
     });
 

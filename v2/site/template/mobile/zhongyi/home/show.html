@@ -56,61 +56,71 @@
 {/if}
 
 {if $payable}
-<!-- 在线购买面板(逻辑与 PC 平移:T2-08) -->
-<div class="m-card" id="zy-buy-panel" style="margin-top:12px;">
-    <h4 style="margin:0 0 10px;">在线购买</h4>
-    <div style="margin-bottom:12px;">
-        <label style="display:block;font-size:12px;color:var(--mmuted);margin-bottom:6px;">选择规格</label>
-        <div id="zy-sku-list">
+<!-- 在线购买（H5 V2.0.0 确认订单式面板）：提交后跳官方收银台 -->
+<div class="fv-card fv-buy" id="zy-buy-panel">
+    <div class="fv-buy-head">
+        <span class="fv-kicker mono">ORDER</span>
+        <h3>在线购买</h3>
+        <p class="fv-buy-sub">全国包邮 · 提交后进入支付收银台</p>
+    </div>
+    <div class="fv-field">
+        <label>选择规格 <b>*</b></label>
+        <div class="fv-sku-list" id="zy-sku-list">
             {php $zy_sku_rows = \Phpcmf\Service::M('product_sku', 'product')->get_by_product($id);}
             {if $zy_sku_rows}
             {loop $zy_sku_rows $i $sku}
-            <label class="m-sku-item">
-                <input type="radio" name="zy_sku" value="{$sku['id']}" data-price="{$sku['price']}" data-spec="{htmlspecialchars($sku['spec'])}" {if $i == 0}checked{/if}>
-                <span class="sp">{htmlspecialchars($sku['spec'])}</span>
-                <span class="pr">¥{$sku['price']}</span>
-            </label>
+            <label class="fv-sku"><input type="radio" name="zy_sku" value="{$sku['id']}" data-price="{$sku['price']}" data-spec="{htmlspecialchars($sku['spec'])}" {if $i == 0}checked{/if} /><span class="fv-sku-in"><b>{htmlspecialchars($sku['spec'])}</b><em>¥{$sku['price']}</em></span></label>
             {/loop}
             {else}
-            <label class="m-sku-item">
-                <input type="radio" name="zy_sku" value="0" data-price="{$price}" data-spec="标准规格" checked>
-                <span class="sp">标准规格</span>
-                <span class="pr">¥{floatval($price)}</span>
-            </label>
+            <label class="fv-sku"><input type="radio" name="zy_sku" value="0" data-price="{$price}" data-spec="标准规格" checked /><span class="fv-sku-in"><b>标准规格</b><em>¥{floatval($price)}</em></span></label>
             {/if}
         </div>
     </div>
-    <div class="m-field">
+    <div class="fv-field">
         <label>购买数量</label>
-        <input type="number" id="zy-num" value="1" min="1">
-    </div>
-    <div class="m-field">
-        <label>联系人</label>
-        <input type="text" id="zy-name" maxlength="20" placeholder="您的姓名">
-    </div>
-    <div class="m-field">
-        <label>手机号</label>
-        <input type="tel" id="zy-phone" maxlength="11" placeholder="用于订单通知">
-    </div>
-    <div class="m-field">
-        <label>收货地区 <span style="color:#e07a1f;">*</span></label>
-        <div style="display:flex;gap:6px;">
-            <select id="zy-p" style="flex:1;min-width:0;padding:8px 4px;border:1px solid var(--mline);border-radius:8px;font-size:14px;background:#fff;"><option>省份</option></select>
-            <select id="zy-c" style="flex:1;min-width:0;padding:8px 4px;border:1px solid var(--mline);border-radius:8px;font-size:14px;background:#fff;" disabled></select>
-            <select id="zy-a" style="flex:1;min-width:0;padding:8px 4px;border:1px solid var(--mline);border-radius:8px;font-size:14px;background:#fff;" disabled></select>
+        <div class="fv-qty">
+            <button type="button" class="fv-qty-btn" id="zy-num-minus">−</button>
+            <input type="number" id="zy-num" class="fv-qty-num" value="1" min="1" />
+            <button type="button" class="fv-qty-btn" id="zy-num-plus">+</button>
         </div>
     </div>
-    <div class="m-field">
-        <label>详细地址 <span style="color:#e07a1f;">*</span></label>
-        <input type="text" id="zy-addr" maxlength="120" placeholder="街道/乡镇、门牌号">
+    <div class="fv-field">
+        <label>联系人 <b>*</b></label>
+        <input type="text" id="zy-name" class="zy-input" maxlength="20" placeholder="您的姓名" />
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <span style="font-size:13px;color:var(--mmuted);">应付金额</span>
-        <strong id="zy-amount" style="color:#e07a1f;font-size:20px;font-family:var(--mmono);">¥0.00</strong>
+    <div class="fv-field">
+        <label>手机号 <b>*</b></label>
+        <input type="tel" id="zy-phone" class="zy-input" maxlength="11" placeholder="用于订单通知" />
     </div>
-    <button id="zy-buy-submit" type="button" class="m-btn m-btn-main" style="width:100%;">立即购买</button>
-    <p style="font-size:11px;color:var(--mmuted);margin:8px 0 0;">全国包邮 · 提交后进入支付收银台</p>
-    <p id="zy-buy-msg" class="m-msg" style="margin:10px 0 0;color:#d4380d;background:#fdecea;border:1px solid #f5c6cb;"></p>
+    <div class="fv-field">
+        <label>收货地区 <b>*</b></label>
+        <div class="zy-area-row fv-area">
+            <select id="zy-p" class="zy-input"><option>省份</option></select>
+            <select id="zy-c" class="zy-input" disabled></select>
+            <select id="zy-a" class="zy-input" disabled></select>
+        </div>
+    </div>
+    <div class="fv-field">
+        <label>详细地址 <b>*</b></label>
+        <input type="text" id="zy-addr" class="zy-input" maxlength="120" placeholder="街道 / 乡镇、门牌号" />
+    </div>
+    <div class="fv-summary fv-summary-buy" style="margin:6px 0 0;">
+        <div class="fv-sum-row">
+            <span>商品金额</span>
+            <b id="zy-sub">¥0.00</b>
+        </div>
+        <div class="fv-sum-row">
+            <span>运费</span>
+            <b class="fv-free">全国包邮</b>
+        </div>
+        <div class="fv-total">
+            <span>合计</span>
+            <strong id="zy-amount">¥0.00</strong>
+        </div>
+        <p id="zy-buy-msg" class="fv-msg"></p>
+        <button id="zy-buy-submit" type="button" class="fv-submit">立即购买</button>
+        <p class="fv-tip">请核对收货人、手机号与地址 · 支付完成后自动确认结果</p>
+    </div>
 </div>
 {/if}
 
@@ -163,6 +173,7 @@
     var radios = document.querySelectorAll('input[name="zy_sku"]');
     var numEl = document.getElementById('zy-num');
     var amountEl = document.getElementById('zy-amount');
+    var subEl = document.getElementById('zy-sub');
     var submitBtn = document.getElementById('zy-buy-submit');
     zyAreaInit('zy', 'zy-addr');
     var msgEl = document.getElementById('zy-buy-msg');
@@ -191,10 +202,33 @@
         var sku = currentSku();
         var num = Math.max(1, parseInt(numEl.value || '1', 10));
         var price = parseFloat(sku.getAttribute('data-price')) || 0;
-        amountEl.textContent = '¥' + (price * num).toFixed(2);
+        var total = '¥' + (price * num).toFixed(2);
+        if (subEl) { subEl.textContent = total; }
+        amountEl.textContent = total;
+        if (submitBtn && !submitBtn.disabled) {
+            submitBtn.textContent = '立即购买 · ' + total;
+        }
     }
     radios.forEach(function (r) { r.addEventListener('change', refreshAmount); });
     numEl.addEventListener('input', refreshAmount);
+
+    // 数量步进器
+    var minusBtn = document.getElementById('zy-num-minus');
+    var plusBtn = document.getElementById('zy-num-plus');
+    if (minusBtn) {
+        minusBtn.addEventListener('click', function () {
+            var n = Math.max(1, parseInt(numEl.value || '1', 10));
+            numEl.value = n > 1 ? n - 1 : 1;
+            refreshAmount();
+        });
+    }
+    if (plusBtn) {
+        plusBtn.addEventListener('click', function () {
+            var n = Math.max(1, parseInt(numEl.value || '1', 10));
+            numEl.value = n + 1;
+            refreshAmount();
+        });
+    }
     refreshAmount();
 
     submitBtn.addEventListener('click', function () {
@@ -249,12 +283,12 @@
             } else {
                 showMsg(data.msg || '下单失败,请稍后重试');
                 submitBtn.disabled = false;
-                submitBtn.textContent = '立即购买';
+                refreshAmount();
             }
         }).catch(function () {
             showMsg('网络异常,请稍后重试');
             submitBtn.disabled = false;
-            submitBtn.textContent = '立即购买';
+            refreshAmount();
         });
     });
 })();
