@@ -5,6 +5,7 @@
  *
  * 列表：状态筛选 + 单号/手机号搜索
  * 操作：发货（PAYED→SHIPPED）/ 完成（SHIPPED→COMPLETED）/ 退款标记（PAYED|SHIPPED→REFUNDED）
+ * 纠错：编辑（仅业务基本信息，状态不走这里）/ 删除（物理删，成交单回冲画像，待退款单禁止删）
  * 日报：订单/官方流水/回调日志三方对账（ADM-05）
  *
  * 退款资金实际在微信商户后台原路退回，此处仅同步状态留痕。
@@ -55,6 +56,16 @@ class Order extends \Phpcmf\Common {
         $page = max(1, (int)$input->get('page'));
         $size = 20;
         $list = $db->orderBy('id', 'desc')->limit($size, ($page - 1) * $size)->get()->getResultArray();
+
+        // 删除确认弹窗用标记：是否计入会员画像 / 是否有支付记录 / 是否待退款
+        foreach ($list as &$r) {
+            $st = (int)$r['status'];
+            $counted = in_array($st, [1, 2, 3], true);
+            $r['is_counted'] = $counted ? 1 : 0;
+            $r['is_refund_pending'] = ($st === 5 && (int)$r['refund_pending'] === 1) ? 1 : 0;
+            $r['has_pay'] = ($counted || (int)$r['pay_id'] > 0 || (string)$r['transaction_id'] !== '') ? 1 : 0;
+        }
+        unset($r);
 
         // 各状态数量（Tab 徽标）
         $statusCount = [];
@@ -112,6 +123,41 @@ class Order extends \Phpcmf\Common {
         $rt = \Phpcmf\Service::M('order', 'zybiz')->refund(
             $id,
             (string)\Phpcmf\Service::L('input')->post('note'),
+            (string)($this->member['username'] ?? '')
+        );
+        $this->_json((int)$rt[0], $rt[1]);
+    }
+
+    /** 编辑订单（iframe 表单：仅业务基本信息，状态仍走发货/完成/退款按钮） */
+    public function edit() {
+
+        $M = \Phpcmf\Service::M('order', 'zybiz');
+
+        if (IS_AJAX_POST) {
+            $post = \Phpcmf\Service::L('input')->post('data');
+            $rt = $M->admin_edit(
+                (int)\Phpcmf\Service::L('input')->post('id'),
+                is_array($post) ? $post : [],
+                (string)($this->member['username'] ?? '')
+            );
+            $this->_json((int)$rt[0], $rt[1]);
+        }
+
+        $order = $M->find_by_id((int)\Phpcmf\Service::L('input')->get('id'));
+        if (!$order) {
+            $this->_json(0, '订单不存在');
+        }
+        \Phpcmf\Service::V()->assign([
+            'order' => $order,
+            'statusName' => $M::$statusName,
+        ]);
+        \Phpcmf\Service::V()->display('order_edit.html');
+    }
+
+    /** 删除订单（物理删除；已支付/发货/完成单同步回冲画像；待退款单禁止删除） */
+    public function delete() {
+        $rt = \Phpcmf\Service::M('order', 'zybiz')->admin_remove(
+            (int)\Phpcmf\Service::L('input')->post('id'),
             (string)($this->member['username'] ?? '')
         );
         $this->_json((int)$rt[0], $rt[1]);

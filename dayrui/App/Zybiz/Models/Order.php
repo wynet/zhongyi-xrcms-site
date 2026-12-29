@@ -511,6 +511,150 @@ class Order extends \Phpcmf\Model {
         return [1, '已标记退款（请确认微信商户后台已执行原路退回）', []];
     }
 
+    /* ================= 后台编辑 / 删除（管理员纠错） =================
+     * 编辑：只改业务基本信息（联系人/手机/地址/商品名/数量/金额/物流），订单号/状态/支付流水/退款留痕不可改；
+     *       已累计画像的订单（已支付/已发货/已完成）改手机号或金额 → 回冲旧值再按新值累计。
+     * 删除：物理删订单行；已累计画像的订单同步回冲；已取消但已收款待退款（refund_pending=1）禁止删除；
+     *       官方流水 member_paylog 与回调日志 my_pay_notify_log 保留不动（对账差异属预期，操作前明确提示）。
+     */
+
+    /** 后台编辑订单 @return [code, msg] */
+    public function admin_edit($orderId, $data, $operator = '') {
+
+        $order = $this->find_by_id($orderId);
+        if (!$order) {
+            return [0, '订单不存在或已删除'];
+        }
+
+        $name = dr_safe_replace(trim((string)($data['contact_name'] ?? '')));
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 20) {
+            return [0, '请填写正确的联系人姓名（2-20字）'];
+        }
+        $phone = trim((string)($data['contact_phone'] ?? ''));
+        if (!preg_match('/^1[3-9][0-9]{9}$/', $phone)) {
+            return [0, '请填写正确的手机号（11位）'];
+        }
+        $addr = str_replace(["\r", "\n", "\0"], ' ', trim((string)($data['ship_address'] ?? '')));
+        $addr = dr_safe_replace($addr);
+        if (mb_strlen($addr) > 255) {
+            $addr = mb_substr($addr, 0, 255);
+        }
+        $title = dr_safe_replace(trim((string)($data['title'] ?? '')));
+        if ($title === '' || mb_strlen($title) > 255) {
+            return [0, '商品名称不能为空，且不超过 255 字'];
+        }
+        $num = (int)($data['num'] ?? 0);
+        if ($num < 1 || $num > 999) {
+            return [0, '数量需为 1-999 的整数'];
+        }
+        $amountRaw = trim((string)($data['amount'] ?? ''));
+        if ($amountRaw === '' || !is_numeric($amountRaw)) {
+            return [0, '金额格式不正确'];
+        }
+        $amount = round((float)$amountRaw, 2);
+        if ($amount < 0 || $amount > 9999999.99) {
+            return [0, '金额超出允许范围（0 ~ 9999999.99）'];
+        }
+        $company = dr_safe_replace(trim((string)($data['ship_company'] ?? '')));
+        $shipNo = dr_safe_replace(trim((string)($data['ship_no'] ?? '')));
+        if (($company !== '' && $shipNo === '') || ($company === '' && $shipNo !== '')) {
+            return [0, '快递公司与快递单号需同时填写或同时留空'];
+        }
+        if (mb_strlen($company) > 64 || mb_strlen($shipNo) > 64) {
+            return [0, '快递公司/快递单号不能超过 64 字'];
+        }
+
+        $upd = [];
+        foreach ([
+            'contact_name' => $name,
+            'contact_phone' => $phone,
+            'ship_address' => $addr,
+            'title' => $title,
+            'num' => $num,
+            'ship_company' => $company,
+            'ship_no' => $shipNo,
+        ] as $k => $v) {
+            if ((string)$order[$k] !== (string)$v) {
+                $upd[$k] = $v;
+            }
+        }
+        if (abs((float)$order['amount'] - $amount) > 0.0001) {
+            $upd['amount'] = number_format($amount, 2, '.', '');
+        }
+        if (!$upd) {
+            return [1, '内容无变化'];
+        }
+        $upd['updatetime'] = SYS_TIME;
+
+        // 已累计画像的订单（状态 1/2/3）：改手机号或金额时回冲旧值 → 按新值重新累计
+        $counted = in_array((int)$order['status'], [self::PAYED, self::SHIPPED, self::COMPLETED], true);
+        $profileSync = $counted && ($phone !== (string)$order['contact_phone'] || isset($upd['amount']));
+
+        $this->db->transStart();
+        $this->tb()->where('id', (int)$order['id'])->update($upd);
+        if ($profileSync) {
+            \Phpcmf\Service::M('member_ext', 'zybiz')->revoke_order(
+                (string)$order['contact_phone'],
+                (float)$order['amount'],
+                (int)$order['uid']
+            );
+            \Phpcmf\Service::M('member_ext', 'zybiz')->accumulate_order(
+                $phone,
+                $amount,
+                (int)$order['uid'],
+                $name,
+                (int)$order['paytime'] ?: SYS_TIME
+            );
+        }
+        $this->db->transComplete();
+        if ($this->db->transStatus() === false) {
+            return [0, '保存失败，请重试'];
+        }
+
+        log_message('debug', 'Zybiz订单后台编辑 order='.$order['order_sn'].' operator='.dr_safe_replace((string)$operator).' fields='.implode(',', array_keys($upd)));
+        return [1, $profileSync ? '保存成功（已同步调整会员画像累计）' : '保存成功'];
+    }
+
+    /** 后台删除订单 @return [code, msg] */
+    public function admin_remove($orderId, $operator = '') {
+
+        $order = $this->find_by_id($orderId);
+        if (!$order) {
+            return [0, '订单不存在或已删除'];
+        }
+        if ((int)$order['status'] === self::CANCELED && (int)$order['refund_pending'] === 1) {
+            return [0, '该订单已取消但已收款待退款，请先标记退款，不可删除'];
+        }
+
+        $counted = in_array((int)$order['status'], [self::PAYED, self::SHIPPED, self::COMPLETED], true);
+        $hasPay = $counted || (int)$order['pay_id'] > 0 || (string)$order['transaction_id'] !== '';
+
+        $this->db->transStart();
+        $this->tb()->where('id', (int)$order['id'])->delete();
+        $deleted = (int)$this->db->affectedRows();
+        if ($deleted && $counted) {
+            \Phpcmf\Service::M('member_ext', 'zybiz')->revoke_order(
+                (string)$order['contact_phone'],
+                (float)$order['amount'],
+                (int)$order['uid']
+            );
+        }
+        $this->db->transComplete();
+        if (!$deleted || $this->db->transStatus() === false) {
+            return [0, '删除失败，请重试'];
+        }
+
+        log_message('debug', 'Zybiz订单后台删除 order='.$order['order_sn'].' status='.$order['status'].' amount='.$order['amount'].' operator='.dr_safe_replace((string)$operator));
+        $msg = '已删除订单 '.$order['order_sn'];
+        if ($counted) {
+            $msg .= '（会员画像计数已回冲）';
+        }
+        if ($hasPay) {
+            $msg .= '；官方支付流水与回调日志保留，对账日报该日可能出现差异';
+        }
+        return [1, $msg];
+    }
+
     /**
      * 对账日报（ADM-05）：按日统计订单 + 官方流水 + 回调日志三方核对
      * @param string $day Y-m-d

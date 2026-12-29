@@ -48,7 +48,7 @@
                 <th width="120">微信交易号</th>
                 <th width="140">快递</th>
                 <th width="140">下单时间</th>
-                <th width="180">操作</th>
+                <th width="240">操作</th>
             </tr>
             </thead>
             <tbody>
@@ -74,6 +74,7 @@
                 <td>{dr_date($t.inputtime, 'Y-m-d H:i')}</td>
                 <td>
                     <a href="javascript:dr_iframe('订单详情', '{dr_url('zybiz/order/detail', ['id' => $t.id])}', '760px', '80%');" class="btn btn-xs default"><i class="fa fa-eye"></i> 详情</a>
+                    <a href="javascript:dr_iframe('编辑订单', '{dr_url('zybiz/order/edit', ['id' => $t.id])}', '640px', '80%');" class="btn btn-xs green"><i class="fa fa-pencil"></i> 编辑</a>
                     {if $t.status == 1}
                     <a href="javascript:dr_iframe('订单发货', '{dr_url('zybiz/order/ship', ['id' => $t.id])}');" class="btn btn-xs green"><i class="fa fa-truck"></i> 发货</a>
                     <a href="javascript:zy_refund({$t.id}, '{$t.order_sn}');" class="btn btn-xs red"><i class="fa fa-undo"></i> 退款</a>
@@ -83,6 +84,9 @@
                     {elseif $t.status == 5 && $t.refund_pending}
                     <!-- 已取消但已收款（回调晚于取消）：需人工退款 -->
                     <a href="javascript:zy_refund({$t.id}, '{$t.order_sn}');" class="btn btn-xs red"><i class="fa fa-undo"></i> 退款</a>
+                    {/if}
+                    {if !$t.is_refund_pending}
+                    <a href="javascript:zy_del({$t.id}, '{$t.order_sn}', {$t.is_counted}, {$t.has_pay});" class="btn btn-xs red"><i class="fa fa-trash"></i> 删除</a>
                     {/if}
                 </td>
             </tr>
@@ -125,6 +129,18 @@
         $.ajax({
             type: 'POST', dataType: 'json', url: '{dr_url("zybiz/order/refund")}',
             data: zy_form_data({id: id, note: note}),
+            success: function (r) { alert(r.msg); if (r.code == 1) location.reload(); }
+        });
+    }
+    function zy_del(id, sn, counted, hasPay) {
+        var tip = '确认删除订单 ' + sn + '？删除后不可恢复。';
+        if (counted) tip += '\n\n该订单为成交单（已支付/已发货/已完成），删除后会员画像的下单次数与累计金额将同步回冲。';
+        if (hasPay) tip += '\n\n该订单有支付记录：官方支付流水与回调日志会保留，对账日报/对账核对当日可能出现差异。\n如果是真实收款，建议优先用「退款」保留完整留痕。';
+        if (!confirm(tip)) return;
+        if (hasPay && !confirm('再次确认：要删除这笔有支付记录的订单 ' + sn + ' 吗？')) return;
+        $.ajax({
+            type: 'POST', dataType: 'json', url: '{dr_url("zybiz/order/delete")}',
+            data: zy_form_data({id: id}),
             success: function (r) { alert(r.msg); if (r.code == 1) location.reload(); }
         });
     }
