@@ -1,17 +1,17 @@
 <?php namespace Phpcmf\Controllers;
 
 /**
- * 小程序/官网 API 统一入口（P0 八接口 + P1 四接口 + P2 管理端三接口 + 寄样邮费三接口 + 公开只读两接口）
+ * 小程序/官网 API 统一入口（P0 八接口 + P1 四接口 + P2 管理端三接口 + 寄样邮费三接口 + 公开只读三接口）
  *
  * 入口：index.php?s=zybiz&c=api&m=dispatch&action=<action>
- *   GET  action=product/list|product/detail|faq/list|download/list|order/status|order/list|member/profile
+ *   GET  action=product/list|product/detail|product/pick-list|faq/list|download/list|order/status|order/list|member/profile
  *        |export/knowledge|member/insight（P2 管理端）|form/list|form/status|site/config|category/list|address/list
  *   POST action=form/submit|user/login|user/phone|order/create|track/event|member/segment（P2 管理端）|form/pay
  *   form/submit 的 productModel 支持多选数组 ["A","B"] 或旧版单选字符串，服务端逗号拼接存储
  *        |address/save|address/set-default|address/delete
  *
  * 鉴权：
- *   app_token  请求头 X-API-Token（所有接口第一步，失败 40001）
+ *   app_token  请求头 X-API-Token（所有接口第一步，失败 40001；public 公开只读接口跳过）
  *   user_token 请求头 Authorization: Bearer <token>（user 接口必带，失败 40002）
  *   admin 档位：X-API-Token 必须为 admin 端密钥（mp/web 密钥即使合法也调不了 P2）
  *
@@ -29,10 +29,11 @@ class Api extends \Phpcmf\Common {
     /** traceId（联调排障必带） */
     private $traceId = '';
 
-    /** action 白名单：action => [方法, 鉴权(app|user)] */
+    /** action 白名单：action => [方法, 鉴权(app|user|opt|admin|public)] */
     private $map = [
         'product/list'   => ['get', 'app'],
         'product/detail' => ['get', 'app'],
+        'product/pick-list' => ['get', 'public'], // 产品快捷选择（匿名公开只读，不校验 X-API-Token）
         'faq/list'       => ['get', 'app'],
         'download/list'  => ['get', 'app'],
         'form/submit'    => ['post', 'user'],
@@ -95,8 +96,10 @@ class Api extends \Phpcmf\Common {
             $this->_out(50001, '请求方式不正确，该接口要求 GET');
         }
 
-        // 先 app_token 后 user_token（先鉴权后幂等）
-        $this->_auth_app();
+        // 先 app_token 后 user_token（先鉴权后幂等）；public 为匿名公开只读接口，跳过 X-API-Token
+        if ($auth !== 'public') {
+            $this->_auth_app();
+        }
         if ($auth === 'user') {
             $this->_auth_user();
         } elseif ($auth === 'opt' && isset($_SERVER['HTTP_AUTHORIZATION'])) {
@@ -367,6 +370,99 @@ class Api extends \Phpcmf\Common {
                 'hasMore' => $page * $pageSize < (int)$total,
             ],
         ]);
+    }
+
+    // ==================== 产品快捷选择（公开只读） ====================
+
+    /**
+     * GET product/pick-list
+     * 匿名可读（不校验 X-API-Token），返回上线产品 id/title/catid/thumb（不含价格）。
+     * 排序固定：is_home_rec DESC, displayorder ASC, id DESC
+     * catid 沿用 product/list：传父栏目（如 213）展开其直接子栏目；仅允许产品栏目。
+     * kw 只对 title 做 LIKE；同 IP 每分钟限 120 次。
+     */
+    private function _api_product_pick_list() {
+
+        $input = \Phpcmf\Service::L('input');
+        $this->_page($page, $pageSize);
+        $this->_rate_limit('product_pick_list', 120, 60);
+
+        // catid：仅产品栏目；父栏目展开直接子栏目（与 product/list 同逻辑）
+        $catid = (int)$input->get('catid');
+        $catids = [];
+        if ($catid > 0) {
+            $cat = $this->_db()->table(SITE_ID.'_share_category')->where('id', $catid)->get()->getRowArray();
+            if (!$cat || (string)$cat['mid'] !== 'product') {
+                $this->_out(50001, 'catid 参数不正确，仅支持产品栏目');
+            }
+            $catids[] = $catid;
+            $subs = $this->_db()->table(SITE_ID.'_share_category')
+                ->where('pid', $catid)->where('mid', 'product')->get()->getResultArray();
+            foreach ($subs as $s) {
+                $catids[] = (int)$s['id'];
+            }
+        }
+
+        // kw：去首尾空格、限长 30 字，只匹配 title
+        $kw = dr_safe_replace(trim((string)$input->get('kw')));
+        if ($kw !== '') {
+            $kw = function_exists('mb_substr') ? mb_substr($kw, 0, 30, 'utf-8') : substr($kw, 0, 90);
+        }
+
+        $tb = $this->_db()->table(SITE_ID.'_product')->where('status', 9);
+        if ($catids) {
+            $tb->whereIn('catid', $catids);
+        }
+        if ($kw !== '') {
+            $tb->like('title', $kw);
+        }
+
+        $total = $tb->countAllResults(false);
+        $rows = $tb->orderBy('is_home_rec', 'desc')
+            ->orderBy('displayorder', 'asc')
+            ->orderBy('id', 'desc')
+            ->limit($pageSize, ($page - 1) * $pageSize)
+            ->get()->getResultArray();
+
+        $list = [];
+        foreach ($rows as $r) {
+            $list[] = [
+                'id' => (int)$r['id'],
+                'title' => (string)$r['title'],
+                'catid' => (int)$r['catid'],
+                'thumb' => $this->_pick_thumb((string)$r['thumb']),
+            ];
+        }
+
+        $this->_out(0, 'ok', [
+            'list' => $list,
+            'pagination' => [
+                'page' => $page,
+                'pageSize' => $pageSize,
+                'total' => (int)$total,
+                'hasMore' => $page * $pageSize < (int)$total,
+            ],
+        ]);
+    }
+
+    /** pick-list 缩略图：dr_thumb(160×160) 并规范为以 / 开头的站内相对路径；无图返回 "" */
+    private function _pick_thumb($thumb) {
+
+        $thumb = trim((string)$thumb);
+        if ($thumb === '') {
+            return '';
+        }
+        $url = (string)dr_thumb($thumb, 160, 160);
+        // 去掉开发者注释/锚点
+        $url = explode('#', $url, 2)[0];
+        // 绝对地址 → 站内相对路径
+        if (preg_match('#^https?://[^/]+(/.*)?$#i', $url, $m)) {
+            $url = isset($m[1]) ? $m[1] : '';
+        }
+        if ($url === '') {
+            return '';
+        }
+        return $url[0] === '/' ? $url : '/'.ltrim($url, '/');
     }
 
     // ==================== API-02 产品详情 ====================
