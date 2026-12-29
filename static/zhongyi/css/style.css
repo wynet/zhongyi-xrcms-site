@@ -729,3 +729,44 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .zy-hero .zy-hero-swiper{height:460px}
   .zy-hero .zy-slide-h1{font-size:34px}
 }
+
+/* ===== 寄样/报价：产品多选（带图/搜索/分类）+ 预估邮费 ===== */
+.zy-f-label-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.zy-f-label-row label{margin-bottom:0}
+.zy-pick-hint{font-size:12px;color:var(--zy-muted)}
+.zy-pick{display:flex;flex-direction:column;gap:10px}
+.zy-pick-cats{display:flex;flex-wrap:wrap;gap:8px}
+.zy-pick-cat{border:1px solid var(--zy-line);background:#fff;color:var(--zy-muted);font-size:12px;padding:5px 14px;border-radius:999px;cursor:pointer;transition:all .15s}
+.zy-pick-cat:hover{border-color:var(--zy-primary);color:var(--zy-primary)}
+.zy-pick-cat.on{background:var(--zy-grad);border-color:transparent;color:#fff;font-weight:700}
+.zy-pick-chosen{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:12px;background:rgba(43,108,184,.06);border:1px dashed rgba(43,108,184,.3)}
+.zy-pick-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 8px 3px 10px;border-radius:999px;background:#fff;border:1px solid var(--zy-line);color:var(--zy-text);font-size:12px}
+.zy-pick-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zy-pick-chip b{color:#8fa3c0;cursor:pointer;font-weight:700;padding:0 2px}
+.zy-pick-chip b:hover{color:#d4380d}
+.zy-pick-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:300px;overflow:auto;padding:2px}
+.zy-pick-item{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid var(--zy-line);background:#fff;color:var(--zy-text);font-size:13px;line-height:1.4;cursor:pointer;transition:all .15s}
+.zy-pick-item img{width:42px;height:42px;object-fit:cover;border-radius:8px;background:#f4f8fd;flex-shrink:0}
+.zy-pick-item span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.zy-pick-item em{display:none;position:absolute;top:-6px;right:-6px;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:var(--zy-amber);color:#fff;font-style:normal;font-size:11px}
+.zy-pick-item:hover{border-color:var(--zy-primary)}
+.zy-pick-item.on{border-color:var(--zy-primary);background:rgba(43,108,184,.07);box-shadow:0 0 0 1px var(--zy-primary) inset}
+.zy-pick-item.on em{display:block}
+.zy-pick-empty{font-size:12px;color:var(--zy-muted);margin:0}
+.zy-pick-manual{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.zy-pick-manual .zy-input{flex:1;min-width:200px}
+.zy-pick-check{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--zy-muted);cursor:pointer;margin:0 !important;font-weight:400 !important}
+.zy-pick-check input{width:auto}
+.zy-pick-sum{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 4px;padding:10px 14px;border-radius:12px;background:rgba(43,108,184,.06);border:1px solid var(--zy-line);font-size:13px;color:var(--zy-muted)}
+.zy-pick-sum b{color:var(--zy-text)}
+.zy-pick-sum .zy-pick-fee b{color:var(--zy-amber);font-family:var(--zy-mono);font-size:15px}
+.zy-pick-sum + .zy-f-submit{margin-top:14px}
+
+/* 在线购买：数量步进器 */
+.zy-qty{display:inline-flex;align-items:center;gap:6px}
+.zy-qty-btn{width:36px;height:36px;border:1px solid var(--zy-line);background:#fff;border-radius:10px;color:var(--zy-text);font-size:16px;line-height:1;cursor:pointer}
+.zy-qty-btn:hover{border-color:var(--zy-primary);color:var(--zy-primary)}
+.zy-qty .zy-buy-input{width:64px;text-align:center;padding:9px 4px}
+.zy-qty input[type=number]::-webkit-inner-spin-button,
+.zy-qty input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.zy-qty input[type=number]{-moz-appearance:textfield}

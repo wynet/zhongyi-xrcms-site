@@ -479,3 +479,35 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 /* 金额/型号数字等宽对齐 */
 .m-price,.big-price,.sw-price,.lg-price,.m-table,.stat-pill b,.pay-card .no{font-variant-numeric:tabular-nums}
+
+/* ===== 寄样/报价：产品多选（带图/搜索/分类）+ 预估邮费 ===== */
+.m-pick-cats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.m-pick-cat{border:1px solid var(--mline);background:#fff;color:var(--mmuted);font-size:11px;padding:5px 11px;border-radius:999px;cursor:pointer}
+.m-pick-cat.on{background:var(--mgrad);border-color:transparent;color:#fff;font-weight:700}
+.m-pick-chosen{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:10px;background:rgba(47,111,232,.06);border:1px dashed rgba(47,111,232,.3);margin-bottom:8px}
+.m-pick-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 7px 3px 9px;border-radius:999px;background:#fff;border:1px solid var(--mline);color:var(--mtext);font-size:11px}
+.m-pick-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-pick-chip b{color:var(--mdim);cursor:pointer;font-weight:700;padding:0 2px}
+.m-pick-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:300px;overflow:auto;-webkit-overflow-scrolling:touch;padding:1px}
+.m-pick-item{position:relative;display:flex;align-items:center;gap:6px;text-align:left;padding:6px 7px;border-radius:10px;border:1px solid var(--mline);background:#fff;color:var(--mtext);font-size:11px;line-height:1.4;cursor:pointer}
+.m-pick-item img{width:32px;height:32px;object-fit:cover;border-radius:6px;background:#f4f8fd;flex-shrink:0}
+.m-pick-item span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.m-pick-item em{display:none;position:absolute;top:-6px;right:-6px;width:17px;height:17px;line-height:17px;text-align:center;border-radius:50%;background:var(--mamber);color:#fff;font-style:normal;font-size:10px}
+.m-pick-item.on{border-color:var(--mblue);background:rgba(47,111,232,.07);box-shadow:0 0 0 1px var(--mblue) inset}
+.m-pick-item.on em{display:block}
+.m-pick-empty{margin:8px 0 0;font-size:12px;color:var(--mdim)}
+.m-pick-manual{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:10px}
+.m-pick-manual input[type=text]{margin-top:0}
+.m-pick-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mmuted);margin:0 !important}
+.m-pick-check input{width:auto;flex:none;margin:0}
+.m-pick-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(47,111,232,.06);border:1px solid var(--mline);font-size:12px;color:var(--mmuted)}
+.m-pick-sum b{color:var(--mtext)}
+.m-pick-sum .m-pick-fee b{color:var(--mamber);font-family:var(--mmono);font-size:14px}
+
+/* 在线购买：数量步进器 */
+.m-qty{display:flex;align-items:center;gap:8px}
+.m-qty-btn{width:38px;height:38px;flex:none;border:1px solid var(--mline);border-radius:10px;background:#fff;color:var(--mtext);font-size:16px;line-height:1;cursor:pointer}
+.m-field .m-qty input{width:70px;flex:none;padding:8px 4px;text-align:center;font-family:var(--mmono)}
+.m-qty input[type=number]::-webkit-inner-spin-button,
+.m-qty input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.m-qty input[type=number]{-moz-appearance:textfield}

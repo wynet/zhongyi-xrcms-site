@@ -122,7 +122,11 @@
                 <div class="zy-buy-row">
                     <div class="zy-buy-col">
                         <label class="zy-buy-label">购买数量</label>
-                        <input type="number" id="zy-num" class="zy-buy-input w90" value="1" min="1" />
+                        <div class="zy-qty">
+                            <button type="button" class="zy-qty-btn" id="zy-num-minus">−</button>
+                            <input type="number" id="zy-num" class="zy-buy-input w90" value="1" min="1" />
+                            <button type="button" class="zy-qty-btn" id="zy-num-plus">+</button>
+                        </div>
                     </div>
                     <div class="zy-buy-col">
                         <label class="zy-buy-label">联系人</label>
@@ -269,6 +273,24 @@
     }
     radios.forEach(function (r) { r.addEventListener('change', refreshAmount); });
     numEl.addEventListener('input', refreshAmount);
+
+    // 数量步进器
+    var minusBtn = document.getElementById('zy-num-minus');
+    var plusBtn = document.getElementById('zy-num-plus');
+    if (minusBtn) {
+        minusBtn.addEventListener('click', function () {
+            var n = Math.max(1, parseInt(numEl.value || '1', 10));
+            numEl.value = n > 1 ? n - 1 : 1;
+            refreshAmount();
+        });
+    }
+    if (plusBtn) {
+        plusBtn.addEventListener('click', function () {
+            var n = Math.max(1, parseInt(numEl.value || '1', 10));
+            numEl.value = n + 1;
+            refreshAmount();
+        });
+    }
     refreshAmount();
 
     // 规格表「购买」按钮 → 选中规格并滚动到购买面板
