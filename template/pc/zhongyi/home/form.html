@@ -1,6 +1,6 @@
 {template "header.html"}
 
-<!-- 寄样/报价表单 (PG-PC-08, FR-FORM-01/02)：多选产品（带图/搜索/分类）+ 预估邮费 -->
+<!-- 寄样/报价表单 (PG-PC-08, FR-FORM-01/02)：多选产品（带图/服务端搜索/分类/分页加载）+ 预估邮费 -->
 <div class="zy-form-wrap" id="zy-form-app" data-type="{$form_type}" data-fee="{number_format($form_fee, 2)}">
     <div class="zy-form-head">
         <h2>{if $form_type == 'sample'}申请寄样{else}申请报价{/if}</h2>
@@ -35,7 +35,7 @@
         </div>
     </div>
 
-    <!-- 第 2 行：需求产品（带图多选，支持分类/搜索，最多 20 件） -->
+    <!-- 第 2 行：需求产品（带图多选，支持搜索/分类/分页加载，最多 20 件） -->
     <div class="zy-f-row">
         <div class="zy-f-label-row">
             <label>需求产品 <b>*</b></label>
@@ -50,18 +50,8 @@
                 {/category}
             </div>
             <div class="zy-pick-chosen" id="zy-f-chosen" style="display:none;"></div>
-            <div class="zy-pick-list" id="zy-f-prods">
-                {category module=product pid=213 return=sc}
-                {module module=product catid=$sc.id order=updatetime num=100 return=sp}
-                {php $zy_pimg = $sp['thumb'] ? dr_thumb($sp['thumb'], 160, 160) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($sp['id']) % 11) + 1) . '.jpg';}
-                <button type="button" class="zy-pick-item{if $form_model && $form_model == $sp['title']} on{/if}" data-cat="{$sc.id}" data-title="{htmlspecialchars($sp['title'])}">
-                    <img src="{$zy_pimg}" alt="" loading="lazy" />
-                    <span>{$sp['title']}</span>
-                    <em>✓</em>
-                </button>
-                {/module}
-                {/category}
-            </div>
+            <div class="zy-pick-list" id="zy-f-prods"></div>
+            <div class="zy-pick-state" id="zy-f-state" style="display:none;"></div>
             <p class="zy-pick-empty" id="zy-f-empty" style="display:none;">没有匹配的产品，可在下方手动填写</p>
             <div class="zy-pick-manual">
                 <label class="zy-pick-check"><input type="checkbox" id="zy-f-other-chk" />其他型号 / 手动填写</label>
@@ -112,13 +102,16 @@
         var FEE = parseFloat(app.getAttribute('data-fee')) || 0;
         var TYPE = app.getAttribute('data-type') === 'sample' ? 'sample' : 'quote';
         var MAX = 20;
+        var PAGE_SIZE = 20;
+        var ROOT_CAT = 213;
+        var API = '{SITE_URL}index.php?s=zybiz&c=api&m=dispatch&action=product/pick-list';
+        var PH = '{HOME_THEME_PATH}img/p';
         var btn = document.getElementById('zy-f-submit');
         var msg = document.getElementById('zy-form-msg');
         var lastSubmit = 0;
         {if $form_type == 'sample'}zyAreaInit('zyf', 'zy-f-addr');{/if}
 
         // 产品多选状态
-        var prods = document.querySelectorAll('.zy-pick-item');
         var selected = {};
         var order = [];
         var chosenEl = document.getElementById('zy-f-chosen');
@@ -127,27 +120,222 @@
         var feeEl = document.getElementById('zy-f-fee');
         var searchEl = document.getElementById('zy-f-search');
         var catEl = document.getElementById('zy-f-cats');
+        var prodsEl = document.getElementById('zy-f-prods');
+        var stateEl = document.getElementById('zy-f-state');
         var emptyEl = document.getElementById('zy-f-empty');
         var otherChk = document.getElementById('zy-f-other-chk');
         var otherEl = document.getElementById('zy-f-other');
         var curCat = 'all';
+        var page = 1;
+        var hasMore = false;
+        var loading = false;
+        var stateMode = '';
+        var stateErrMsg = '';
+        var reqSeq = 0;
+        var searchTimer = null;
+        var seen = {};
 
-        // 详情页带入型号：命中产品则选中，否则自动切手动填写
+        // 详情页带入型号
         var initModel = (document.getElementById('zy-f-init-model') || {}).value || '';
         initModel = initModel.trim();
-        var initHit = false;
-        for (var i = 0; i < prods.length; i++) {
-            if (prods[i].classList.contains('on')) {
-                var t0 = prods[i].getAttribute('data-title');
-                selected[t0] = 1;
-                order.push(t0);
-                initHit = true;
+        var prefillDone = !initModel;
+        var prefillBusy = false;
+
+        function placeholderFor(id) {
+            var n = (Math.abs(parseInt(id, 10) || 0) % 11) + 1;
+            return PH + (n < 10 ? '0' + n : '' + n) + '.jpg';
+        }
+
+        function normalizeItem(raw) {
+            var title = String((raw && raw.title) || '').trim();
+            var thumb = String((raw && raw.thumb) || '').trim();
+            if (thumb && thumb.indexOf('http://') !== 0 && thumb.indexOf('https://') !== 0 && thumb.charAt(0) !== '/') {
+                thumb = '/' + thumb;
+            }
+            return {
+                id: (raw && raw.id) || 0,
+                title: title,
+                catid: (raw && raw.catid) || 0,
+                thumb: thumb
+            };
+        }
+
+        function makeItem(p) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'zy-pick-item' + (selected[p.title] ? ' on' : '');
+            b.setAttribute('data-title', p.title);
+            b.setAttribute('data-cat', p.catid);
+            var img = document.createElement('img');
+            img.src = p.thumb ? p.thumb : placeholderFor(p.id);
+            img.alt = '';
+            img.loading = 'lazy';
+            var tx = document.createElement('span');
+            tx.textContent = p.title;
+            var em = document.createElement('em');
+            em.textContent = '✓';
+            b.appendChild(img);
+            b.appendChild(tx);
+            b.appendChild(em);
+            return b;
+        }
+
+        function renderState() {
+            if (stateMode === '') {
+                stateEl.style.display = 'none';
+                stateEl.className = 'zy-pick-state';
+                stateEl.textContent = '';
+                return;
+            }
+            stateEl.style.display = 'flex';
+            if (stateMode === 'loading') {
+                stateEl.className = 'zy-pick-state is-loading';
+                stateEl.textContent = '加载中…';
+            } else if (stateMode === 'more') {
+                stateEl.className = 'zy-pick-state';
+                stateEl.textContent = '下拉到底加载更多，或点击加载';
+            } else if (stateMode === 'end') {
+                stateEl.className = 'zy-pick-state is-end';
+                stateEl.textContent = '没有更多了';
+            } else {
+                stateEl.className = 'zy-pick-state is-err';
+                stateEl.textContent = (stateErrMsg || '加载失败') + '，点击重试';
             }
         }
-        if (initModel && !initHit) {
+
+        function apiCat() {
+            return curCat === 'all' ? ROOT_CAT : curCat;
+        }
+
+        function loadPage(reset) {
+            if (reset) {
+                reqSeq++;
+                page = 1;
+                hasMore = false;
+                seen = {};
+                loading = true;
+                prodsEl.innerHTML = '';
+                emptyEl.style.display = 'none';
+                stateMode = 'loading';
+                stateErrMsg = '';
+                renderState();
+                fetchPage(1, reqSeq);
+                return;
+            }
+            if (loading || !hasMore) { return; }
+            loading = true;
+            stateMode = 'loading';
+            stateErrMsg = '';
+            renderState();
+            fetchPage(page + 1, reqSeq);
+        }
+
+        function fetchPage(p, seq) {
+            var kw = (searchEl.value || '').trim().slice(0, 30);
+            var url = API + '&page=' + p + '&pageSize=' + PAGE_SIZE + '&catid=' + encodeURIComponent(apiCat());
+            if (kw) { url += '&kw=' + encodeURIComponent(kw); }
+            fetch(url, { method: 'GET' }).then(function (r) {
+                return r.json();
+            }).then(function (j) {
+                if (seq !== reqSeq) { return; }
+                loading = false;
+                if (!j || j.code != 0) {
+                    stateMode = 'err';
+                    stateErrMsg = (j && j.msg) ? j.msg : '加载失败';
+                    renderState();
+                    if (p === 1) { fallbackManual(); }
+                    return;
+                }
+                var data = j.data || {};
+                var list = data.list || [];
+                var pg = data.pagination || {};
+                page = parseInt(pg.page, 10) || p;
+                hasMore = !!pg.hasMore;
+                for (var i = 0; i < list.length; i++) {
+                    var it = normalizeItem(list[i]);
+                    if (!it.title || seen[it.title]) { continue; }
+                    seen[it.title] = 1;
+                    prodsEl.appendChild(makeItem(it));
+                }
+                if (p === 1) {
+                    checkPrefill();
+                }
+                if (!prodsEl.querySelector('.zy-pick-item')) {
+                    stateMode = '';
+                    renderState();
+                    emptyEl.style.display = 'block';
+                } else if (hasMore) {
+                    stateMode = 'more';
+                    renderState();
+                    emptyEl.style.display = 'none';
+                } else {
+                    stateMode = 'end';
+                    renderState();
+                    emptyEl.style.display = 'none';
+                }
+                refresh();
+            }).catch(function () {
+                if (seq !== reqSeq) { return; }
+                loading = false;
+                stateMode = 'err';
+                stateErrMsg = '网络异常';
+                renderState();
+                if (p === 1) { fallbackManual(); }
+            });
+        }
+
+        function fallbackManual() {
+            if (prefillDone) { return; }
+            prefillDone = true;
             otherChk.checked = true;
             otherEl.style.display = 'block';
             otherEl.value = initModel;
+            refresh();
+        }
+
+        function checkPrefill() {
+            if (prefillDone || prefillBusy || !initModel) { return; }
+            var items = prodsEl.querySelectorAll('.zy-pick-item');
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].getAttribute('data-title') === initModel) {
+                    prefillDone = true;
+                    if (!selected[initModel]) {
+                        selected[initModel] = 1;
+                        order.push(initModel);
+                    }
+                    refresh();
+                    return;
+                }
+            }
+            prefillBusy = true;
+            var kw = initModel.slice(0, 30);
+            fetch(API + '&page=1&pageSize=' + PAGE_SIZE + '&catid=' + ROOT_CAT + '&kw=' + encodeURIComponent(kw))
+                .then(function (r) { return r.json(); })
+                .then(function (j) {
+                    prefillBusy = false;
+                    if (prefillDone) { return; }
+                    var list = (j && j.code == 0 && j.data && j.data.list) || [];
+                    var matched = '';
+                    for (var i = 0; i < list.length; i++) {
+                        var it = normalizeItem(list[i]);
+                        if (it.title === initModel) { matched = it.title; break; }
+                    }
+                    if (matched) {
+                        prefillDone = true;
+                        if (!selected[matched]) {
+                            if (order.length >= MAX) { fallbackManual(); return; }
+                            selected[matched] = 1;
+                            order.push(matched);
+                        }
+                        refresh();
+                    } else {
+                        fallbackManual();
+                    }
+                })
+                .catch(function () {
+                    prefillBusy = false;
+                    fallbackManual();
+                });
         }
 
         function manualValue() {
@@ -164,9 +352,10 @@
         }
 
         function refresh() {
-            for (var i = 0; i < prods.length; i++) {
-                var t = prods[i].getAttribute('data-title');
-                prods[i].classList.toggle('on', !!selected[t]);
+            var items = prodsEl.querySelectorAll('.zy-pick-item');
+            for (var i = 0; i < items.length; i++) {
+                var t = items[i].getAttribute('data-title');
+                items[i].classList.toggle('on', !!selected[t]);
             }
 
             chosenEl.innerHTML = '';
@@ -221,52 +410,78 @@
             }
         }
 
-        for (var p = 0; p < prods.length; p++) {
-            prods[p].addEventListener('click', function () {
-                var t = this.getAttribute('data-title');
-                if (selected[t]) {
-                    delete selected[t];
-                    var idx = order.indexOf(t);
-                    if (idx !== -1) { order.splice(idx, 1); }
-                } else {
-                    if (getModels().length >= MAX) {
-                        show(false, '最多选择 ' + MAX + ' 件产品');
-                        return;
-                    }
-                    selected[t] = 1;
-                    order.push(t);
+        // 产品列表点击（事件委托）
+        prodsEl.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('.zy-pick-item') : null;
+            if (!b) { return; }
+            var t = b.getAttribute('data-title');
+            if (selected[t]) {
+                delete selected[t];
+                var idx = order.indexOf(t);
+                if (idx !== -1) { order.splice(idx, 1); }
+            } else {
+                if (getModels().length >= MAX) {
+                    show(false, '最多选择 ' + MAX + ' 件产品');
+                    return;
                 }
-                refresh();
-            });
-        }
+                selected[t] = 1;
+                order.push(t);
+            }
+            refresh();
+        });
 
-        // 分类筛选
+        // 列表滚到底自动加载下一页
+        prodsEl.addEventListener('scroll', function () {
+            if (stateMode !== 'more' || loading || !hasMore) { return; }
+            if (prodsEl.scrollTop + prodsEl.clientHeight >= prodsEl.scrollHeight - 80) {
+                loadPage(false);
+            }
+        });
+
+        // 加载更多 / 失败重试
+        stateEl.addEventListener('click', function () {
+            if (stateMode === 'more') {
+                loadPage(false);
+            } else if (stateMode === 'err') {
+                if (prodsEl.querySelector('.zy-pick-item')) {
+                    loadPage(false);
+                } else {
+                    loadPage(true);
+                }
+            }
+        });
+
+        // 分类切换
         if (catEl) {
             catEl.addEventListener('click', function (e) {
                 var b = e.target.closest ? e.target.closest('.zy-pick-cat') : null;
                 if (!b) { return; }
+                var next = b.getAttribute('data-cat');
+                if (next === curCat) { return; }
                 var all = catEl.querySelectorAll('.zy-pick-cat');
                 for (var i = 0; i < all.length; i++) { all[i].classList.remove('on'); }
                 b.classList.add('on');
-                curCat = b.getAttribute('data-cat');
-                applyFilter();
+                curCat = next;
+                if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+                loadPage(true);
             });
         }
 
-        // 关键词筛选（只匹配标题）
-        function applyFilter() {
-            var kw = searchEl.value.trim().toLowerCase();
-            var shown = 0;
-            for (var i = 0; i < prods.length; i++) {
-                var catOk = curCat === 'all' || prods[i].getAttribute('data-cat') === curCat;
-                var kwOk = !kw || prods[i].getAttribute('data-title').toLowerCase().indexOf(kw) !== -1;
-                var ok = catOk && kwOk;
-                prods[i].style.display = ok ? '' : 'none';
-                if (ok) { shown++; }
+        // 服务端搜索（防抖 350ms）
+        searchEl.addEventListener('input', function () {
+            if (searchTimer) { clearTimeout(searchTimer); }
+            searchTimer = setTimeout(function () {
+                searchTimer = null;
+                loadPage(true);
+            }, 350);
+        });
+        searchEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.keyCode === 13) {
+                if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+                e.preventDefault();
+                loadPage(true);
             }
-            emptyEl.style.display = shown ? 'none' : 'block';
-        }
-        searchEl.addEventListener('input', applyFilter);
+        });
 
         otherChk.addEventListener('change', function () {
             if (otherChk.checked) {
@@ -363,6 +578,7 @@
         });
 
         refresh();
+        loadPage(true);
     })();
 </script>
 

@@ -753,6 +753,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .zy-pick-item.on{border-color:var(--zy-primary);background:rgba(43,108,184,.07);box-shadow:0 0 0 1px var(--zy-primary) inset}
 .zy-pick-item.on em{display:block}
 .zy-pick-empty{font-size:12px;color:var(--zy-muted);margin:0}
+.zy-pick-state{display:flex;align-items:center;justify-content:center;margin-top:8px;padding:8px 12px;border:1px dashed var(--zy-line);border-radius:10px;background:#f8fbff;font-size:12px;color:var(--zy-muted);cursor:pointer;user-select:none;transition:all .15s}
+.zy-pick-state:hover{border-color:var(--zy-primary);color:var(--zy-primary)}
+.zy-pick-state.is-loading{cursor:default;color:var(--zy-muted)}
+.zy-pick-state.is-loading:hover{border-color:var(--zy-line);color:var(--zy-muted)}
+.zy-pick-state.is-end{cursor:default;border-color:transparent;background:transparent;color:#9db0c8;padding:6px 12px}
+.zy-pick-state.is-end:hover{border-color:transparent;color:#9db0c8}
+.zy-pick-state.is-err{cursor:pointer;border-color:#f5c6cb;background:#fdf5f5;color:#c0392b}
+.zy-pick-state.is-err:hover{border-color:#e8a6ae;color:#c0392b}
 .zy-pick-manual{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .zy-pick-manual .zy-input{flex:1;min-width:200px}
 .zy-pick-check{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--zy-muted);cursor:pointer;margin:0 !important;font-weight:400 !important}

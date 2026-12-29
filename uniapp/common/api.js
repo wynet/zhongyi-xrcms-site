@@ -8,6 +8,7 @@ export default {
   siteConfig: () => request({ action: 'site/config', method: 'GET', timeout: 5000 }),
   categoryList: (params) => request({ action: 'category/list', method: 'GET', data: params || {}, timeout: 5000 }),
   productList: (params) => request({ action: 'product/list', method: 'GET', data: params || {} }),
+  pickList: (params) => request({ action: 'product/pick-list', method: 'GET', data: params || {}, timeout: 8000 }),
   productDetail: (params) => request({ action: 'product/detail', method: 'GET', data: params || {} }),
   faqList: (params) => request({ action: 'faq/list', method: 'GET', data: params || {} }),
   downloadList: (params) => request({ action: 'download/list', method: 'GET', data: params || {} }),

@@ -496,6 +496,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .m-pick-item.on{border-color:var(--mblue);background:rgba(47,111,232,.07);box-shadow:0 0 0 1px var(--mblue) inset}
 .m-pick-item.on em{display:block}
 .m-pick-empty{margin:8px 0 0;font-size:12px;color:var(--mdim)}
+.m-pick-state{display:flex;align-items:center;justify-content:center;margin-top:6px;padding:7px 10px;border:1px dashed var(--mline);border-radius:9px;background:#f8fbff;font-size:11px;color:var(--mmuted);cursor:pointer;user-select:none}
+.m-pick-state.is-loading{cursor:default;color:var(--mmuted)}
+.m-pick-state.is-end{cursor:default;border-color:transparent;background:transparent;color:#9db0c8;padding:5px 10px}
+.m-pick-state.is-err{cursor:pointer;border-color:#f5c6cb;background:#fdf5f5;color:#c0392b}
 .m-pick-manual{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:10px}
 .m-pick-manual input[type=text]{margin-top:0}
 .m-pick-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mmuted);margin:0 !important}

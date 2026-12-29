@@ -198,18 +198,37 @@
             class="sheet-input"
             :value="productKeyword"
             maxlength="30"
+            confirm-type="search"
             placeholder="搜索产品名称 / 型号"
             placeholder-style="color:#a9bad2"
             @input="onProductKeywordInput"
+            @confirm="onProductSearchConfirm"
           />
+        </view>
+        <view class="sheet-cats">
+          <view class="sheet-cat" :class="{ on: productCat === 0 }" hover-class="pressed" @tap="onProductCat(0)">全部</view>
+          <view
+            v-for="c in productCats"
+            :key="c.id"
+            class="sheet-cat"
+            :class="{ on: productCat === c.id }"
+            hover-class="pressed"
+            @tap="onProductCat(c.id)"
+          >{{ c.name }}</view>
         </view>
         <view class="opt opt-manual" :class="{ on: tempManual }" hover-class="pressed" @tap="toggleTempManual">
           <view class="opt-check"><text v-if="tempManual">✓</text></view>
           <text class="opt-text">其他型号 / 手动填写</text>
         </view>
-        <scroll-view scroll-y class="sheet-body">
+        <scroll-view
+          scroll-y
+          class="sheet-body"
+          :key="productListKey"
+          lower-threshold="80"
+          @scrolltolower="loadMoreProducts"
+        >
           <view
-            v-for="opt in filteredOptions"
+            v-for="opt in productOptions"
             :key="opt.value"
             class="opt"
             :class="{ on: tempSelected.indexOf(opt.value) !== -1 }"
@@ -220,9 +239,13 @@
             <image v-if="opt.img" class="opt-img" :src="opt.img" mode="aspectFill" :lazy-load="true" />
             <text class="opt-text">{{ opt.label }}</text>
           </view>
-          <view v-if="!filteredOptions.length" class="sheet-empty">
-            {{ productOptions.length ? '没有匹配的产品，可勾选上方手动填写' : '产品加载中或暂无产品，可手动填写' }}
+          <view v-if="productLoading" class="sheet-empty">加载中…</view>
+          <view v-else-if="productError" class="sheet-empty sheet-retry" hover-class="pressed" @tap="retryProducts">
+            {{ productError }}，点击重试
           </view>
+          <view v-else-if="!productOptions.length" class="sheet-empty">没有匹配的产品，可勾选上方手动填写</view>
+          <view v-else-if="!productHasMore" class="sheet-empty">没有更多了</view>
+          <view v-else class="sheet-empty">上拉加载更多</view>
         </scroll-view>
         <view class="sheet-foot">
           <view class="sheet-btn ghost" hover-class="pressed" @tap="closeProductPicker">取消</view>
@@ -253,6 +276,15 @@ export default {
       isSample: false,
       pageTitle: '申请报价',
       productOptions: [],
+      productCache: {},
+      productCats: [],
+      productCat: 0,
+      productPage: 1,
+      productHasMore: false,
+      productLoading: false,
+      productError: '',
+      productListKey: 0,
+      prefillModel: '',
       selectedValues: [],
       tempSelected: [],
       tempManual: false,
@@ -291,13 +323,39 @@ export default {
     this.type = type;
     this.isSample = type === 'sample';
     this.pageTitle = type === 'sample' ? '申请寄样' : '申请报价';
-    this.modelInput = model;
-    this.showManual = !!model;
+    this.modelInput = '';
+    this.showManual = false;
     this.sourcePage = source;
     this.canChooseAddr = typeof uni.chooseAddress === 'function';
     this.restoreContact();
-    this.loadProducts(model);
+    // 产品快捷选择（product/pick-list）：分页 + 服务端搜索 + 分类
+    this.prefillModel = model || '';
+    this._prefillDone = !model;
+    this._prefillBusy = false;
+    this._reqSeq = 0;
+    this._searchTimer = null;
+    const localLines = Array.isArray(cfg.lines) ? cfg.lines : [];
+    this.productCats = localLines
+      .filter((c) => c && Number(c.id))
+      .map((c) => ({ id: Number(c.id), name: c.name || '' }));
+    appConfig
+      .loadConfig()
+      .then((ac) => {
+        const lines = (ac && ac.lines) || [];
+        if (lines.length) {
+          this.productCats = lines.map((c) => ({ id: Number(c.id), name: c.name || '' }));
+        }
+      })
+      .catch(() => {});
+    this.reloadProducts();
     this.syncSampleFee();
+  },
+
+  onUnload() {
+    if (this._searchTimer) {
+      clearTimeout(this._searchTimer);
+      this._searchTimer = null;
+    }
   },
 
   onShow() {
@@ -311,7 +369,7 @@ export default {
     },
     selectedList() {
       return (this.selectedValues || []).map((v) => {
-        const hit = (this.productOptions || []).find((o) => o.value === v);
+        const hit = (this.productCache && this.productCache[v]) || (this.productOptions || []).find((o) => o.value === v);
         const label = hit ? hit.label : v;
         const parsed = fmt.extractModel(label);
         return {
@@ -347,13 +405,6 @@ export default {
         return this.estimateCount > 0 ? '提交并去支付 · ¥' + this.estimatedFeeText : '提交寄样申请';
       }
       return '提交报价申请';
-    },
-    filteredOptions() {
-      const kw = (this.productKeyword || '').trim().toLowerCase();
-      if (!kw) return this.productOptions;
-      return this.productOptions.filter((p) => {
-        return String(p.label || '').toLowerCase().indexOf(kw) !== -1 || String(p.value || '').toLowerCase().indexOf(kw) !== -1;
-      });
     },
     showWxFill() {
       if (!this.canChooseAddr) return false;
@@ -422,41 +473,154 @@ export default {
         .catch(() => {});
     },
 
-    loadProducts(prefill) {
+    // 产品快捷选择：分页 + 服务端搜索 + 推荐排序（product/pick-list）
+    reloadProducts() {
+      this._reqSeq = (this._reqSeq || 0) + 1;
+      this.productPage = 1;
+      this.productHasMore = false;
+      this.productOptions = [];
+      this.productError = '';
+      this.productListKey = (this.productListKey || 0) + 1;
+      this.fetchProductPage(this._reqSeq, false);
+    },
+
+    fetchProductPage(seq, append) {
+      const page = append ? this.productPage + 1 : 1;
+      const params = { page, pageSize: 20, catid: this.productCat ? this.productCat : 213 };
+      const kw = String(this.productKeyword || '').trim().slice(0, 30);
+      if (kw) params.kw = kw;
+      this.productLoading = true;
+      this.productError = '';
       api
-        .productList({ page: 1, pageSize: 50, sort: 'inputtime', ord: 'desc' })
+        .pickList(params)
         .then((body) => {
-          const list = (body.data && body.data.list) || [];
+          if (seq !== this._reqSeq) return;
+          const data = (body && body.data) || {};
+          const list = Array.isArray(data.list) ? data.list : [];
+          const existing = append ? this.productOptions.slice(0) : [];
           const seen = {};
-          const opts = [];
+          existing.forEach((o) => {
+            seen[o.value] = 1;
+          });
+          const nextOpts = [];
+          const cache = Object.assign({}, this.productCache);
           list.forEach((raw, idx) => {
-            const title = String(raw.name || raw.model || '').trim();
+            const title = String((raw && raw.title) || '').trim();
             if (!title || seen[title]) return;
             seen[title] = 1;
-            opts.push({ label: title, value: title, img: fmt.coverUrl(raw.thumb, raw.id, idx) });
+            const opt = {
+              value: title,
+              label: title,
+              id: raw.id,
+              catid: Number(raw.catid) || 0,
+              img: fmt.coverUrl(raw.thumb, raw.id, idx)
+            };
+            nextOpts.push(opt);
+            cache[title] = opt;
           });
-          let selected = [];
-          let showManual = false;
-          if (prefill) {
-            const hit = opts.find((o) => o.value === prefill || o.label === prefill);
-            if (hit) {
-              selected = [hit.value];
-            } else {
-              showManual = true;
-              this.modelInput = prefill;
-            }
+          this.productCache = cache;
+          this.productOptions = append ? existing.concat(nextOpts) : nextOpts;
+          const pg = data.pagination || {};
+          this.productPage = Number(pg.page) || page;
+          this.productHasMore = !!pg.hasMore;
+          this.productLoading = false;
+          if (!append && !this._prefillDone && this.prefillModel) {
+            this.resolvePrefill();
           }
-          this.productOptions = opts;
-          this.selectedValues = selected;
-          this.showManual = showManual;
         })
         .catch((err) => {
+          if (seq !== this._reqSeq) return;
           reportTrace(err);
-          if (prefill) {
-            this.showManual = true;
-            this.modelInput = prefill;
+          this.productLoading = false;
+          this.productError = (err && err.msg) ? String(err.msg) : '加载失败';
+          if (!append && !this._prefillDone && this.prefillModel) {
+            this.applyPrefillManual();
           }
         });
+    },
+
+    loadMoreProducts() {
+      if (this.productLoading || !this.productHasMore || this.productError) return;
+      this.fetchProductPage(this._reqSeq, true);
+    },
+
+    retryProducts() {
+      if (this.productError && !this.productOptions.length) {
+        this.reloadProducts();
+        return;
+      }
+      if (this.productError) {
+        this.productError = '';
+        this.loadMoreProducts();
+      }
+    },
+
+    onProductCat(id) {
+      const next = Number(id) || 0;
+      if (next === this.productCat) return;
+      this.productCat = next;
+      this.reloadProducts();
+    },
+
+    resolvePrefill() {
+      if (this._prefillDone || this._prefillBusy || !this.prefillModel) return;
+      const target = this.prefillModel;
+      const hit = (this.productOptions || []).find((o) => o.value === target || o.label === target);
+      if (hit) {
+        this._prefillDone = true;
+        if (this.selectedValues.indexOf(hit.value) === -1) {
+          this.selectedValues = [hit.value];
+        }
+        return;
+      }
+      this._prefillBusy = true;
+      const kw = target.slice(0, 30);
+      api
+        .pickList({ page: 1, pageSize: 20, catid: 213, kw })
+        .then((body) => {
+          this._prefillBusy = false;
+          if (this._prefillDone) return;
+          const data = (body && body.data) || {};
+          const list = Array.isArray(data.list) ? data.list : [];
+          let found = null;
+          const cache = Object.assign({}, this.productCache);
+          list.forEach((raw, idx) => {
+            const title = String((raw && raw.title) || '').trim();
+            if (!title) return;
+            const opt = {
+              value: title,
+              label: title,
+              id: raw.id,
+              catid: Number(raw.catid) || 0,
+              img: fmt.coverUrl(raw.thumb, raw.id, idx)
+            };
+            if (!cache[title]) cache[title] = opt;
+            if (!found && title === target) found = opt;
+          });
+          this.productCache = cache;
+          this._prefillDone = true;
+          if (found) {
+            if (!(this.productOptions || []).some((o) => o.value === found.value)) {
+              this.productOptions = [found].concat(this.productOptions || []);
+            }
+            if (this.selectedValues.indexOf(found.value) === -1) {
+              this.selectedValues = [found.value];
+            }
+          } else {
+            this.applyPrefillManual();
+          }
+        })
+        .catch(() => {
+          this._prefillBusy = false;
+          if (this._prefillDone) return;
+          this.applyPrefillManual();
+        });
+    },
+
+    applyPrefillManual() {
+      this._prefillDone = true;
+      this.showManual = true;
+      this.modelInput = this.prefillModel;
     },
 
     onNameInput(e) {
@@ -479,15 +643,34 @@ export default {
       this.tempSelected = (this.selectedValues || []).slice(0);
       this.tempManual = !!this.showManual;
       this.productKeyword = '';
+      this.productCat = 0;
       this.pickerVisible = true;
+      this.reloadProducts();
     },
 
     closeProductPicker() {
+      if (this._searchTimer) {
+        clearTimeout(this._searchTimer);
+        this._searchTimer = null;
+      }
       this.pickerVisible = false;
     },
 
     onProductKeywordInput(e) {
       this.productKeyword = e.detail.value;
+      if (this._searchTimer) clearTimeout(this._searchTimer);
+      this._searchTimer = setTimeout(() => {
+        this._searchTimer = null;
+        if (this.pickerVisible) this.reloadProducts();
+      }, 350);
+    },
+
+    onProductSearchConfirm() {
+      if (this._searchTimer) {
+        clearTimeout(this._searchTimer);
+        this._searchTimer = null;
+      }
+      if (this.pickerVisible) this.reloadProducts();
     },
 
     toggleTemp(val) {
@@ -1377,6 +1560,34 @@ export default {
   font-size: 24rpx;
   color: var(--muted);
   line-height: 1.7;
+}
+
+.sheet-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.sheet-cat {
+  font-size: 24rpx;
+  line-height: 1.4;
+  color: #5b7394;
+  background: #f6fafe;
+  border: 2rpx solid #e3edf9;
+  border-radius: 999rpx;
+  padding: 8rpx 22rpx;
+}
+
+.sheet-cat.on {
+  color: #ffffff;
+  font-weight: 700;
+  background: #2f6fe8;
+  border-color: #2f6fe8;
+}
+
+.sheet-retry {
+  color: #c0392b;
 }
 
 .sheet-foot {
