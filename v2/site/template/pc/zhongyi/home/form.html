@@ -1,416 +1,185 @@
 {template "header.html"}
 
-<!-- 寄样 / 报价表单 V2.0.0：三步流程 + 多选产品 + 预估邮费 + 左右分栏摘要 -->
-<div class="zy-wrap fv-wrap" id="fv-app" data-type="{$form_type}" data-fee="{number_format($form_fee, 2)}">
-    <input type="hidden" id="fv-init-model" value="{htmlspecialchars($form_model)}" />
-    <input type="hidden" id="fv-source" value="{htmlspecialchars($form_source)}" />
-
-    <!-- 页头：墨蓝工艺档案头 + 三步流程 -->
-    <div class="fv-top">
-        <span class="fv-kicker mono">{if $form_type == 'sample'}SAMPLE REQUEST{else}QUOTE REQUEST{/if}</span>
+<!-- 寄样/报价表单 (PG-PC-08, FR-FORM-01/02)：字段压缩 3 行,寄样流程 4 步说明 -->
+<div class="zy-form-wrap">
+    <div class="zy-form-head">
         <h2>{if $form_type == 'sample'}申请寄样{else}申请报价{/if}</h2>
-        <p class="fv-sub">{if $form_type == 'sample'}提供贴近产线的样品试用，技术工程师一对一跟进调校；寄样邮费在线支付，后续下单可协商抵扣。{else}描述您的工艺与需求，业务人员将尽快提供正式报价。{/if}</p>
-        <div class="fv-steps">
-            {if $form_type == 'sample'}
-            <div class="fv-step on"><i>01</i>选产品</div>
-            <div class="fv-step"><i>02</i>填收货</div>
-            <div class="fv-step"><i>03</i>付邮费</div>
-            {else}
-            <div class="fv-step on"><i>01</i>填需求</div>
-            <div class="fv-step"><i>02</i>提交</div>
-            <div class="fv-step"><i>03</i>等报价</div>
-            {/if}
-        </div>
+        <div class="sub">填写下方信息，业务员将在 1 个工作日内联系您{if $form_type == 'sample'}确认寄样{else}提供正式报价{/if}</div>
     </div>
 
     {if $form_paid}
-    <div class="fv-msg ok">✓ 邮费支付成功，我们已收到您的寄样申请，将尽快安排寄出并与您联系。</div>
+    <div class="zy-msg ok">✓ 邮费支付成功，我们已收到您的寄样申请，将尽快安排寄出并与您联系。</div>
     {/if}
 
-    <div class="fv-grid">
-        <div class="fv-main">
-
-            <!-- 01 需求产品：多选 + 搜索 + 分类筛选 -->
-            <div class="fv-card">
-                <div class="fv-card-head">
-                    <h3><span class="fv-no">01</span>需求产品<span class="fv-req">*</span></h3>
-                    <span class="fv-hint">可多选，最多 20 件；未找到可手动填写</span>
-                </div>
-                <div class="fv-pick-bar">
-                    <input type="text" id="fv-search" class="zy-input" maxlength="30" placeholder="搜索产品名称 / 型号" />
-                    <div class="fv-cats" id="fv-cats">
-                        <button type="button" class="fv-cat on" data-cat="all">全部</button>
-                        {category module=product pid=213 return=sc}
-                        <button type="button" class="fv-cat" data-cat="{$sc.id}">{$sc.name}</button>
-                        {/category}
-                    </div>
-                </div>
-                <div class="fv-chosen" id="fv-chosen" style="display:none;"></div>
-                <div class="fv-prods" id="fv-prods">
-                    {category module=product pid=213 return=sc}
-                    {module module=product catid=$sc.id order=updatetime num=100 return=sp}
-                    {php $fv_img = $sp['thumb'] ? dr_thumb($sp['thumb'], 160, 160) : HOME_THEME_PATH . 'img/p' . sprintf('%02d', (intval($sp['id']) % 11) + 1) . '.jpg';}
-                    <button type="button" class="fv-prod{if $form_model && $form_model == $sp['title']} on{/if}" data-cat="{$sc.id}" data-title="{htmlspecialchars($sp['title'])}">
-                        <img src="{$fv_img}" alt="" loading="lazy" />
-                        <span>{$sp['title']}</span>
-                        <em class="fv-tick">✓</em>
-                    </button>
-                    {/module}
-                    {/category}
-                </div>
-                <p class="fv-empty" id="fv-empty" style="display:none;">没有匹配的产品，可在下方手动填写</p>
-                <div class="fv-manual-row">
-                    <label class="fv-check"><input type="checkbox" id="fv-manual-chk" />其他型号 / 手动填写</label>
-                    <input type="text" id="fv-manual" class="zy-input" maxlength="60" placeholder="请输入产品型号 / 名称" style="display:none;" />
-                </div>
-            </div>
-
-            <!-- 02 联系方式 / 收货信息 -->
-            <div class="fv-card">
-                <div class="fv-card-head">
-                    <h3><span class="fv-no">02</span>{if $form_type == 'sample'}收货信息{else}联系方式{/if}</h3>
-                    <span class="fv-hint">仅用于业务联系与样品寄送，严格保密</span>
-                </div>
-                <div class="fv-row2">
-                    <div class="fv-field">
-                        <label>联系人 <b>*</b></label>
-                        <input type="text" id="zy-f-name" class="zy-input" maxlength="20" placeholder="您的姓名" />
-                    </div>
-                    <div class="fv-field">
-                        <label>手机号 <b>*</b></label>
-                        <input type="tel" id="zy-f-phone" class="zy-input" maxlength="11" placeholder="用于业务联系" />
-                    </div>
-                </div>
-                {if $form_type == 'sample'}
-                <div class="fv-field">
-                    <label>收货地区 <b>*</b></label>
-                    <div class="zy-area-row fv-area">
-                        <select id="zyf-p" class="zy-input"><option>加载中…</option></select>
-                        <select id="zyf-c" class="zy-input" disabled></select>
-                        <select id="zyf-a" class="zy-input" disabled></select>
-                    </div>
-                </div>
-                <div class="fv-field">
-                    <label>详细地址 <b>*</b></label>
-                    <input type="text" id="zy-f-addr" class="zy-input" maxlength="120" placeholder="街道 / 乡镇、门牌号（样品寄送地址）" />
-                </div>
-                {/if}
-                <div class="fv-field">
-                    <label>备注</label>
-                    <textarea id="zy-f-note" class="zy-input" rows="3" maxlength="500" placeholder="基材 / 工艺现状 / 期望膜色 / 数量等（选填）"></textarea>
-                </div>
-            </div>
-        </div>
-
-        <!-- 右侧：申请摘要 + 提交 -->
-        <aside class="fv-side">
-            <div class="fv-summary">
-                <span class="fv-kicker mono">SUMMARY</span>
-                <h3>{if $form_type == 'sample'}寄样申请摘要{else}报价申请摘要{/if}</h3>
-                <div class="fv-sum-row">
-                    <span>需求产品</span>
-                    <b id="fv-sum-count">0 件</b>
-                </div>
-                <div class="fv-sum-names" id="fv-sum-names">尚未选择产品</div>
-                {if $form_type == 'sample'}
-                <div class="fv-fee" id="fv-fee" style="display:none;">
-                    <div class="fv-fee-main">
-                        <span>预计寄样邮费</span>
-                        <strong id="fv-fee-amt">¥ 0.00</strong>
-                    </div>
-                    <p class="fv-fee-line"><span id="fv-fee-line">0 件</span> × ¥{number_format($form_fee, 2)}/件</p>
-                    <p class="fv-fee-note">后续下单可协商抵扣 · 以提交后计算为准</p>
-                </div>
-                {else}
-                <div class="fv-fee-none">提交后业务人员将尽快为您提供正式报价，请保持电话畅通。</div>
-                {/if}
-                <div id="zy-form-msg" class="fv-msg"></div>
-                <button id="zy-f-submit" class="fv-submit" type="button">提交{if $form_type == 'sample'}寄样申请{else}报价申请{/if}</button>
-                <p class="fv-tip">提交即视为同意我们通过手机号与您联系，信息仅用于业务沟通 · 30 秒内不可重复提交</p>
-                <a class="fv-hotline" href="tel:{$zy_tel}">着急？直接致电 {$zy_tel}</a>
-            </div>
-        </aside>
+    {if $form_type == 'sample'}
+    <div class="zy-notice">⚠ 快递费由客户承担（到付 ¥{number_format($form_fee, 2)}）；<b>后续下单可协商抵扣</b>该笔运费。</div>
+    <div class="zy-flow-strip zy-form-flow">
+        <div class="zy-flow-step"><small>STEP 01</small>提交申请</div>
+        <div class="zy-flow-step"><small>STEP 02</small>支付邮费</div>
+        <div class="zy-flow-step"><small>STEP 03</small>安排寄样</div>
+        <div class="zy-flow-step"><small>STEP 04</small>小试验证</div>
     </div>
+    {else}
+    <div class="zy-notice quiet">提交后业务人员将尽快为您提供正式报价。</div>
+    {/if}
+
+    {if $form_model}
+    <p class="zy-form-model">咨询产品：<b>{htmlspecialchars($form_model)}</b></p>
+    {/if}
+
+    <div id="zy-form-msg" class="zy-msg"></div>
+
+    <!-- 第 1 行：联系方式 -->
+    <div class="zy-f-row">
+        <label>联系方式 <b>*</b></label>
+        <div class="zy-f-row2">
+            <input type="text" id="zy-f-name" class="zy-input" maxlength="20" placeholder="您的姓名 *" />
+            <input type="tel" id="zy-f-phone" class="zy-input" maxlength="11" placeholder="手机号 *" />
+        </div>
+    </div>
+
+    <!-- 第 2 行：需求产品（下拉直选,三大类分组;"其他"才手填） -->
+    <div class="zy-f-row">
+        <label>需求产品 <b>*</b></label>
+        <select id="zy-f-model-sel" class="zy-input">
+            <option value="">请选择需求产品…</option>
+            {category module=product pid=213 return=sc}
+            <optgroup label="{$sc.name}">
+                {module module=product catid=$sc.id order=updatetime num=100 return=sp}
+                <option value="{$sp.title}"{if $form_model == $sp.title} selected{/if}>{$sp.title}</option>
+                {/module}
+            </optgroup>
+            {/category}
+            <option value="__other__">其他 / 手动填写</option>
+        </select>
+        <input type="text" id="zy-f-model" class="zy-input" maxlength="60" placeholder="请输入产品型号/名称" style="display:none;margin-top:8px" value="{htmlspecialchars($form_model)}" />
+        {if $form_model}<div class="zy-form-carry">✓ 已从产品详情页自动带入型号</div>{/if}
+    </div>
+
+    <!-- 第 3 行：备注 -->
+    <div class="zy-f-row">
+        <label>备注</label>
+        <textarea id="zy-f-note" class="zy-input" rows="3" maxlength="500" placeholder="需求说明（选填）：数量、用途、规格要求等"></textarea>
+    </div>
+
+    {if $form_type == 'sample'}
+    <div class="zy-f-row">
+        <label>收货地区 <b>*</b></label>
+        <div class="zy-area-row">
+            <select id="zyf-p" class="zy-input"><option>加载中…</option></select>
+            <select id="zyf-c" class="zy-input" disabled></select>
+            <select id="zyf-a" class="zy-input" disabled></select>
+        </div>
+    </div>
+    <div class="zy-f-row">
+        <label>详细地址 <b>*</b></label>
+        <input type="text" id="zy-f-addr" class="zy-input" maxlength="120" placeholder="街道/乡镇、门牌号（样品寄送地址，必填）" />
+    </div>
+    {/if}
+
+    <button id="zy-f-submit" class="zy-f-submit" type="button">提交{if $form_type == 'sample'}寄样申请{else}报价申请{/if}</button>
+
+    <p class="zy-f-tip">提交即视为同意我们通过手机号与您联系，信息仅用于业务沟通 · 30秒内不可重复提交</p>
 </div>
 
 <script src="{SITE_URL}static/assets/js/zy-area.js"></script>
 <script>
-(function () {
-    var app = document.getElementById('fv-app');
-    if (!app) { return; }
-    var FEE = parseFloat(app.getAttribute('data-fee')) || 0;
-    var TYPE = app.getAttribute('data-type') === 'sample' ? 'sample' : 'quote';
-    var MAX = 20;
+    (function () {
+        var btn = document.getElementById('zy-f-submit');
+        var msg = document.getElementById('zy-form-msg');
+        var lastSubmit = 0;
+        {if $form_type == 'sample'}zyAreaInit('zyf', 'zy-f-addr');{/if}
 
-    var btn = document.getElementById('zy-f-submit');
-    var msg = document.getElementById('zy-form-msg');
-    var lastSubmit = 0;
-
-    // 省市区联动（仅寄样）
-    if (TYPE === 'sample') {
-        try { zyAreaInit('zyf', 'zy-f-addr'); } catch (e) {}
-    }
-
-    // ---- 产品多选状态 ----
-    var prods = document.querySelectorAll('.fv-prod');
-    var selected = {};
-    var order = [];
-    var chosenEl = document.getElementById('fv-chosen');
-    var sumCountEl = document.getElementById('fv-sum-count');
-    var sumNamesEl = document.getElementById('fv-sum-names');
-    var feeEl = document.getElementById('fv-fee');
-    var feeAmtEl = document.getElementById('fv-fee-amt');
-    var feeLineEl = document.getElementById('fv-fee-line');
-    var searchEl = document.getElementById('fv-search');
-    var catEl = document.getElementById('fv-cats');
-    var emptyEl = document.getElementById('fv-empty');
-    var manualChk = document.getElementById('fv-manual-chk');
-    var manualEl = document.getElementById('fv-manual');
-    var curCat = 'all';
-
-    // 初始带入（详情页 model 参数）
-    var initModel = (document.getElementById('fv-init-model') || {}).value || '';
-    initModel = initModel.trim();
-    var initHit = false;
-    for (var i = 0; i < prods.length; i++) {
-        if (prods[i].classList.contains('on')) {
-            var t = prods[i].getAttribute('data-title');
-            selected[t] = 1;
-            order.push(t);
-            initHit = true;
+        // 需求产品:下拉直选,"其他"才显示手填框;详情页带入未命中选项时自动切手填
+        var sel = document.getElementById('zy-f-model-sel');
+        var txt = document.getElementById('zy-f-model');
+        function syncModelInput() {
+            txt.style.display = sel.value === '__other__' ? 'block' : 'none';
+            if (sel.value === '__other__') { txt.focus(); }
         }
-    }
-    if (initModel && !initHit) {
-        manualChk.checked = true;
-        manualEl.style.display = 'block';
-        manualEl.value = initModel;
-    }
+        sel.addEventListener('change', syncModelInput);
+        if (txt.value && !sel.value) { sel.value = '__other__'; syncModelInput(); }
 
-    function manualValue() {
-        if (!manualChk.checked) { return ''; }
-        return manualEl.value.trim().replace(/[,，]/g, ' ');
-    }
-
-    // 实际提交的产品列表（已选 + 手动），去重，上限 20
-    function getModels() {
-        var out = order.slice(0);
-        var m = manualValue();
-        if (m && out.indexOf(m) === -1) { out.push(m); }
-        return out.slice(0, MAX);
-    }
-
-    function refresh() {
-        // 产品卡选中态
-        for (var i = 0; i < prods.length; i++) {
-            var t = prods[i].getAttribute('data-title');
-            prods[i].classList.toggle('on', !!selected[t]);
+        function getModel() {
+            return sel.value === '__other__' ? txt.value.trim() : sel.value;
         }
 
-        // 已选清单（可移除）
-        chosenEl.innerHTML = '';
-        var list = getModels();
-        if (list.length) {
-            chosenEl.style.display = 'flex';
-            for (var k = 0; k < list.length; k++) {
-                (function (name) {
-                    var chip = document.createElement('span');
-                    chip.className = 'fv-chip';
-                    var tx = document.createElement('span');
-                    tx.textContent = name;
-                    var x = document.createElement('b');
-                    x.textContent = '×';
-                    x.addEventListener('click', function () {
-                        if (selected[name]) {
-                            delete selected[name];
-                            var idx = order.indexOf(name);
-                            if (idx !== -1) { order.splice(idx, 1); }
-                        } else if (manualValue() === name) {
-                            manualChk.checked = false;
-                            manualEl.style.display = 'none';
-                            manualEl.value = '';
-                        }
-                        refresh();
-                    });
-                    chip.appendChild(tx);
-                    chip.appendChild(x);
-                    chosenEl.appendChild(chip);
-                })(list[k]);
+        function show(ok, text) {
+            msg.textContent = text;
+            msg.style.display = 'block';
+            msg.className = ok ? 'zy-msg ok' : 'zy-msg err';
+        }
+
+        btn.addEventListener('click', function () {
+            var name = document.getElementById('zy-f-name').value.trim();
+            var phone = document.getElementById('zy-f-phone').value.trim();
+            msg.style.display = 'none';
+
+            // 30 秒防重复提交
+            if (lastSubmit && Date.now() - lastSubmit < 30000) {
+                show(false, '30秒内不可重复提交，请稍后再试');
+                return;
             }
-        } else {
-            chosenEl.style.display = 'none';
-        }
 
-        // 摘要
-        sumCountEl.textContent = list.length + ' 件';
-        if (list.length) {
-            sumNamesEl.textContent = list.join('、');
-            sumNamesEl.classList.remove('is-empty');
-        } else {
-            sumNamesEl.textContent = '尚未选择产品';
-            sumNamesEl.classList.add('is-empty');
-        }
-
-        // 预估邮费（仅寄样）
-        if (TYPE === 'sample') {
-            if (list.length > 0) {
-                feeEl.style.display = 'block';
-                feeAmtEl.textContent = '¥ ' + (FEE * list.length).toFixed(2);
-                feeLineEl.textContent = list.length + ' 件';
-            } else {
-                feeEl.style.display = 'none';
+            if (!name) { show(false, '请填写姓名'); return; }
+            // 迅睿模板会吃掉 JS 正则的 {n} 量词，禁用花括号写法
+            if (!/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(phone)) {
+                show(false, '请填写正确的手机号'); return;
             }
-            if (!btn.disabled) {
-                btn.textContent = list.length > 0
-                    ? '提交寄样申请 · 预计邮费 ¥' + (FEE * list.length).toFixed(2)
-                    : '提交寄样申请';
-            }
-        } else if (!btn.disabled) {
-            btn.textContent = '提交报价申请';
-        }
-    }
+            // 寄样必填收货地区+详细地址（报价表单无地址框，zyAreaValue 返回空不拦）
+            {if $form_type == 'sample'}
+            if (!zyAreaValue('zyf', 'zy-f-addr')) { show(false, '请选择收货地区并填写详细地址'); return; }
+            {/if}
 
-    for (var p = 0; p < prods.length; p++) {
-        prods[p].addEventListener('click', function () {
-            var t = this.getAttribute('data-title');
-            if (selected[t]) {
-                delete selected[t];
-                var idx = order.indexOf(t);
-                if (idx !== -1) { order.splice(idx, 1); }
-            } else {
-                if (getModels().length >= MAX) {
-                    show(false, '最多选择 ' + MAX + ' 件产品');
-                    return;
-                }
-                selected[t] = 1;
-                order.push(t);
-            }
-            refresh();
-        });
-    }
+            btn.disabled = true;
+            btn.textContent = '提交中…';
+            lastSubmit = Date.now();
 
-    // 分类筛选
-    if (catEl) {
-        catEl.addEventListener('click', function (e) {
-            var b = e.target.closest ? e.target.closest('.fv-cat') : null;
-            if (!b) { return; }
-            var all = catEl.querySelectorAll('.fv-cat');
-            for (var i = 0; i < all.length; i++) { all[i].classList.remove('on'); }
-            b.classList.add('on');
-            curCat = b.getAttribute('data-cat');
-            applyFilter();
-        });
-    }
+            var body = new URLSearchParams({
+                type: '{htmlspecialchars($form_type)}',
+                name: name,
+                phone: phone,
+                product_model: getModel(),
+                note: document.getElementById('zy-f-note').value.trim(),
+                ship_address: zyAreaValue('zyf', 'zy-f-addr'),
+                source_page: '{htmlspecialchars($form_source)}' || location.href
+            });
+            body.append('{csrf_token()}', '{csrf_hash()}');
 
-    // 关键词筛选（只匹配标题）
-    function applyFilter() {
-        var kw = searchEl.value.trim().toLowerCase();
-        var shown = 0;
-        for (var i = 0; i < prods.length; i++) {
-            var catOk = curCat === 'all' || prods[i].getAttribute('data-cat') === curCat;
-            var kwOk = !kw || prods[i].getAttribute('data-title').toLowerCase().indexOf(kw) !== -1;
-            var ok = catOk && kwOk;
-            prods[i].style.display = ok ? '' : 'none';
-            if (ok) { shown++; }
-        }
-        emptyEl.style.display = shown ? 'none' : 'block';
-    }
-    searchEl.addEventListener('input', applyFilter);
-
-    manualChk.addEventListener('change', function () {
-        if (manualChk.checked) {
-            manualEl.style.display = 'block';
-            manualEl.focus();
-        } else {
-            manualEl.style.display = 'none';
-        }
-        refresh();
-    });
-    manualEl.addEventListener('input', refresh);
-    manualEl.addEventListener('blur', refresh);
-
-    function show(ok, text) {
-        msg.textContent = text;
-        msg.style.display = 'block';
-        msg.className = ok ? 'fv-msg ok' : 'fv-msg err';
-    }
-
-    btn.addEventListener('click', function () {
-        if (btn.disabled) { return; }
-        var name = document.getElementById('zy-f-name').value.trim();
-        var phone = document.getElementById('zy-f-phone').value.trim();
-        msg.style.display = 'none';
-
-        if (lastSubmit && Date.now() - lastSubmit < 30000) {
-            show(false, '30秒内不可重复提交，请稍后再试');
-            return;
-        }
-        if (!name) { show(false, '请填写联系人姓名'); return; }
-        // 迅睿模板会吃掉 JS 正则的 {n} 量词，禁用花括号写法
-        if (!/^1[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/.test(phone)) {
-            show(false, '请填写正确的手机号'); return;
-        }
-        var models = getModels();
-        if (!models.length) { show(false, '请选择或填写需求产品'); return; }
-        {if $form_type == 'sample'}
-        if (!zyAreaValue('zyf', 'zy-f-addr')) { show(false, '请选择收货地区并填写详细地址'); return; }
-        {/if}
-
-        btn.disabled = true;
-        btn.textContent = '提交中…';
-        lastSubmit = Date.now();
-
-        var body = new URLSearchParams({
-            type: TYPE,
-            name: name,
-            phone: phone,
-            product_model: models.join(','),
-            note: document.getElementById('zy-f-note').value.trim(),
-            ship_address: TYPE === 'sample' ? zyAreaValue('zyf', 'zy-f-addr') : '',
-            source_page: (document.getElementById('fv-source') || {}).value || location.href
-        });
-        body.append('{csrf_token()}', '{csrf_hash()}');
-
-        fetch('{SITE_URL}index.php?s=zybiz&c=lead&m=submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: body.toString()
-        }).then(function (r) { return r.json(); }).then(function (j) {
-            if (j.code == 1) {
-                var payUrl = (j.data && j.data.pay_url) || '';
-                // 收银台拉起失败 → 恢复按钮提示重试，而非停留在“已提交 ✓”
-                if (j.data && j.data.pay_failed) {
-                    show(false, j.msg || '收银台拉起失败，请重试');
+            fetch('index.php?s=zybiz&c=lead&m=submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString()
+            }).then(function (r) { return r.json(); }).then(function (j) {
+                if (j.code == 1) {
+                    var payUrl = (j.data && j.data.pay_url) || '';
+                    // N-3/B-04：收银台拉起失败 → 恢复按钮提示重试，而非停留在"已提交 ✓"
+                    if (j.data && j.data.pay_failed) {
+                        show(false, j.msg || '收银台拉起失败，请重试');
+                        btn.disabled = false;
+                        btn.textContent = '重新拉起支付';
+                        return;
+                    }
+                    show(true, j.msg);
+                    zyAreaSave('zyf', 'zy-f-addr');
+                    btn.textContent = '已提交 ✓';
+                    // 寄样：拉起收银台支付邮费
+                    if (payUrl) {
+                        btn.textContent = '跳转支付…';
+                        setTimeout(function () { location.href = payUrl; }, 800);
+                    }
+                } else {
+                    show(false, j.msg || '提交失败');
                     btn.disabled = false;
-                    lastSubmit = 0;
-                    refresh();
-                    btn.textContent = '重新拉起支付';
-                    return;
+                    btn.textContent = '重新提交';
                 }
-                show(true, j.msg);
-                if (TYPE === 'sample') {
-                    try { zyAreaSave('zyf', 'zy-f-addr'); } catch (e) {}
-                }
-                btn.textContent = '已提交 ✓';
-                if (payUrl) {
-                    btn.textContent = '跳转支付…';
-                    setTimeout(function () { location.href = payUrl; }, 800);
-                }
-            } else {
-                show(false, j.msg || '提交失败');
+            }).catch(function () {
+                show(false, '网络异常，请稍后重试');
                 btn.disabled = false;
-                lastSubmit = 0;
-                refresh();
-            }
-        }).catch(function () {
-            show(false, '网络异常，请稍后重试');
-            btn.disabled = false;
-            lastSubmit = 0;
-            refresh();
+                btn.textContent = '重新提交';
+            });
         });
-    });
-
-    refresh();
-})();
+    })();
 </script>
 
 {template "footer.html"}
