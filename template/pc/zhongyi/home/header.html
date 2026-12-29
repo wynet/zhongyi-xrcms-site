@@ -3,9 +3,47 @@
 <head>
 <meta charset="utf-8" />
 {php $zy_tel = dr_site_value('phone'); $zy_tel = $zy_tel ? $zy_tel : '0755-84067419'; $zy_time = dr_site_value('worktime'); $zy_time = $zy_time ? $zy_time : '9:00–19:00'; $zy_addr = dr_site_value('addr'); $zy_addr = $zy_addr ? $zy_addr : '广东省深圳市'; $zy_addr_short = dr_site_value('addr_short'); $zy_addr_short = $zy_addr_short ? $zy_addr_short : '广东省深圳市'; $zy_email = dr_site_value('email'); $zy_company = dr_site_value('company'); $zy_company = $zy_company ? $zy_company : '深圳市中亿泰昌科技有限公司'; $zy_qr_wx = dr_site_value('qr_wechat'); $zy_qr_wx = $zy_qr_wx ? dr_get_file($zy_qr_wx) : ''; $zy_qr_mp = dr_site_value('qr_mp'); $zy_qr_mp = $zy_qr_mp ? dr_get_file($zy_qr_mp) : ''; $zy_h1 = dr_site_value('hero_num_1'); $zy_h1 = $zy_h1 ? $zy_h1 : '2013'; $zy_h2 = dr_site_value('hero_num_2'); $zy_h2 = $zy_h2 ? $zy_h2 : '300+'; $zy_h3 = dr_site_value('hero_num_3'); $zy_h3 = $zy_h3 ? $zy_h3 : '5+'; $zy_h4 = dr_site_value('hero_num_4'); $zy_h4 = $zy_h4 ? $zy_h4 : '6+';}
-<title>{$meta_title}</title>
-<meta name="keywords" content="{$meta_keywords}" />
-<meta name="description" content="{$meta_description}" />
+{php $zy_seo_title = trim((string)(isset($meta_title) ? $meta_title : '')); $zy_seo_kw = trim((string)(isset($meta_keywords) ? $meta_keywords : '')); $zy_seo_desc = trim((string)(isset($meta_description) ? $meta_description : ''));}
+{php if ($zy_seo_title === SITE_NAME) $zy_seo_title = '';}
+{php $zy_seo_def_title = dr_site_value('seo_title'); if (!$zy_seo_def_title) $zy_seo_def_title = '中亿泰昌_电镀添加剂_表面处理化学品_环保添加剂一站式供应商';}
+{php $zy_seo_def_kw = dr_site_value('seo_keywords'); if (!$zy_seo_def_kw) $zy_seo_def_kw = '中亿泰昌,电镀添加剂,表面处理化学品,环保添加剂,电镀前处理,电镀后处理,枪色添加剂,代铬添加剂,特调定制,免费寄样';}
+{php $zy_seo_def_desc = dr_site_value('seo_description'); if (!$zy_seo_def_desc) $zy_seo_def_desc = '深圳市中亿泰昌科技有限公司专注表面处理化学品与环保添加剂，主营电镀前处理、电镀添加剂、电镀后表面防护三大系列，300+型号，支持特调定制与免费寄样。';}
+{php $zy_seo_cat = (isset($cat) && is_array($cat)) ? $cat : []; $zy_seo_catid = isset($catid) ? (int)$catid : 0; $zy_seo_catname = isset($zy_seo_cat['name']) ? trim((string)$zy_seo_cat['name']) : ''; $zy_seo_pagename = (isset($name) && $name) ? trim((string)$name) : $zy_seo_catname; $zy_seo_mod = defined('MOD_DIR') ? MOD_DIR : ''; $zy_seo_is_home = !empty($indexc);}
+{php $zy_seo_is_form = (!$zy_seo_is_home && isset($form_type) && $form_type);}
+{php $zy_seo_is_detail = (!$zy_seo_is_home && !$zy_seo_is_form && $zy_seo_mod == 'product' && isset($title) && $title);}
+{php $zy_seo_is_prodcat = (!$zy_seo_is_home && !$zy_seo_is_form && !$zy_seo_is_detail && $zy_seo_mod == 'product' && $zy_seo_catname);}
+{php $zy_seo_kwtext = (isset($keyword) && trim((string)$keyword) !== '') ? trim((string)$keyword) : '';}
+{php $zy_seo_is_search = (!$zy_seo_is_home && !$zy_seo_is_form && !$zy_seo_is_detail && !$zy_seo_is_prodcat && $zy_seo_kwtext !== '');}
+{php if ($zy_seo_is_home && !$zy_seo_title) $zy_seo_title = $zy_seo_def_title;}
+{php if ($zy_seo_is_home && !$zy_seo_kw) $zy_seo_kw = $zy_seo_def_kw;}
+{php if ($zy_seo_is_home && !$zy_seo_desc) $zy_seo_desc = $zy_seo_def_desc;}
+{php if ($zy_seo_is_form && !$zy_seo_title) $zy_seo_title = (($form_type === 'sample') ? '申请寄样' : '申请报价') . ((isset($form_model) && trim((string)$form_model) !== '') ? '_' . trim((string)$form_model) : '') . '_' . SITE_NAME;}
+{php if ($zy_seo_is_form && !$zy_seo_kw) $zy_seo_kw = ($form_type === 'sample') ? '申请寄样,免费寄样,电镀添加剂寄样,样品申请,电镀添加剂,中亿泰昌' : '申请报价,电镀添加剂报价,表面处理化学品报价,电镀添加剂价格,中亿泰昌';}
+{php if ($zy_seo_is_form && !$zy_seo_desc) $zy_seo_desc = ($form_type === 'sample') ? '在线申请中亿泰昌电镀添加剂免费寄样，支持多选产品型号、预估邮费，提交后业务员1个工作日内联系安排寄样验证。' : '在线提交电镀添加剂/表面处理化学品报价申请，支持多选产品型号，业务员1个工作日内联系提供正式报价与选型建议。';}
+{php if ($zy_seo_is_detail && !$zy_seo_title) $zy_seo_title = $title . ($zy_seo_catname ? '_' . $zy_seo_catname : '') . '_' . SITE_NAME;}
+{php if ($zy_seo_is_detail && !$zy_seo_kw) $zy_seo_kw = $title . ',' . (($zy_seo_catname && $zy_seo_catname != '电镀添加剂') ? $zy_seo_catname . ',' : '') . '电镀添加剂,表面处理化学品,中亿泰昌';}
+{php if ($zy_seo_is_detail && !$zy_seo_desc) $zy_seo_desc = (isset($description) && $description) ? dr_strcut(dr_clearhtml((string)$description), 140) : dr_strcut(dr_clearhtml((string)(isset($content) ? $content : '')), 140);}
+{php if ($zy_seo_is_detail && !$zy_seo_desc) $zy_seo_desc = $zy_seo_def_desc;}
+{php if ($zy_seo_is_prodcat && !$zy_seo_title) $zy_seo_title = ($zy_seo_catid == 213) ? '产品中心_电镀添加剂_表面处理化学品_中亿泰昌' : ($zy_seo_catname . '_电镀添加剂_产品中心_' . SITE_NAME);}
+{php if ($zy_seo_is_prodcat && !$zy_seo_kw) $zy_seo_kw = ($zy_seo_catid == 213) ? '电镀添加剂,表面处理化学品,电镀前处理,电镀后处理,环保添加剂,产品中心,中亿泰昌' : ($zy_seo_catname . ',电镀添加剂,表面处理化学品,中亿泰昌');}
+{php if ($zy_seo_is_prodcat && !$zy_seo_desc) $zy_seo_desc = (!empty($zy_seo_cat['description'])) ? dr_strcut(dr_clearhtml((string)$zy_seo_cat['description']), 140) : ((!empty($zy_seo_cat['content'])) ? dr_strcut(dr_clearhtml((string)$zy_seo_cat['content']), 140) : '');}
+{php if ($zy_seo_is_prodcat && !$zy_seo_desc) $zy_seo_desc = ($zy_seo_catid == 213) ? '中亿泰昌产品中心汇集电镀前处理、电镀添加剂、电镀后表面防护三大系列，300+型号，支持特调定制与免费寄样。' : ('中亿泰昌' . $zy_seo_catname . '系列电镀添加剂产品，环保配方、支持特调定制与免费寄样，型号齐全，欢迎在线询价或申请寄样。');}
+{php if ($zy_seo_is_search && !$zy_seo_title) $zy_seo_title = '搜索_' . $zy_seo_kwtext . '_' . SITE_NAME;}
+{php if ($zy_seo_is_search && !$zy_seo_kw) $zy_seo_kw = $zy_seo_kwtext . ',电镀添加剂,表面处理化学品,中亿泰昌';}
+{php if ($zy_seo_is_search && !$zy_seo_desc) $zy_seo_desc = '中亿泰昌站内搜索结果：' . $zy_seo_kwtext . '，提供相关电镀添加剂产品、常见问题与资料下载。';}
+{php if (!$zy_seo_title && $zy_seo_pagename) $zy_seo_title = $zy_seo_pagename . '_' . SITE_NAME;}
+{php if (!$zy_seo_kw && $zy_seo_pagename) $zy_seo_kw = $zy_seo_pagename . ',电镀添加剂,表面处理化学品,中亿泰昌';}
+{php if (!$zy_seo_desc && $zy_seo_catid == 212) $zy_seo_desc = '深圳市中亿泰昌科技有限公司成立于2013年，由美国Brady化学博士主持研发，专注表面处理化学品与环保添加剂，三大系列300+型号，提供特调定制与免费寄样。';}
+{php if (!$zy_seo_desc && $zy_seo_catid == 216) $zy_seo_desc = '联系中亿泰昌：服务热线0755-84067419，提供电镀添加剂选型建议、免费寄样与工艺排障支持，业务员1个工作日内回复。';}
+{php if (!$zy_seo_desc && $zy_seo_catid == 214) $zy_seo_desc = '中亿泰昌常见问题栏目，整理电镀添加剂选型、使用工艺、寄样与报价等常见问题解答，助力电镀生产稳定提效。';}
+{php if (!$zy_seo_desc && $zy_seo_pagename) $zy_seo_desc = (!empty($zy_seo_cat['description'])) ? dr_strcut(dr_clearhtml((string)$zy_seo_cat['description']), 140) : ((!empty($zy_seo_cat['content'])) ? dr_strcut(dr_clearhtml((string)$zy_seo_cat['content']), 140) : '');}
+{php if (!$zy_seo_desc && $zy_seo_pagename) $zy_seo_desc = '中亿泰昌' . $zy_seo_pagename . '栏目，提供表面处理化学品与电镀添加剂相关资讯与服务，欢迎咨询。';}
+{php if (!$zy_seo_title) $zy_seo_title = $zy_seo_def_title;}
+{php if (!$zy_seo_kw) $zy_seo_kw = $zy_seo_def_kw;}
+{php if (!$zy_seo_desc) $zy_seo_desc = $zy_seo_def_desc;}
+<title>{htmlspecialchars($zy_seo_title)}</title>
+<meta name="keywords" content="{htmlspecialchars($zy_seo_kw)}" />
+<meta name="description" content="{htmlspecialchars($zy_seo_desc)}" />
 <meta name="renderer" content="webkit" />
 <link rel="stylesheet" href="{HOME_THEME_PATH}css/style.css?v=20261229b" />
 <link rel="stylesheet" href="{HOME_THEME_PATH}css/swiper-bundle.min.css?v=11.2.0" />
