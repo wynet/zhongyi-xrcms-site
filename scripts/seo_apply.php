@@ -11,8 +11,8 @@
  * 本脚本写入：
  *  1. dr_module(dirname='product') → site[站点][show_keywords]
  *     = {title},{catname},电镀添加剂,表面处理化学品,中亿泰昌
- *  2. dr_1_share_category(id=213/217/218/219/214) → setting.seo.list_title
- *     213: [第{page}页{join}]{catpname}{join}{SITE_NAME}
+ *  2. dr_1_share_category(id=213/217/218/219/214/215/220/221) → setting.seo.list_title
+ *     213: [第{page}页{join}]{name}{join}电镀添加剂{join}表面处理化学品{join}{SITE_NAME}
  *     其余: [第{page}页{join}]{name}{join}{SITE_NAME}
  *    （第1页自动去掉 [第{page}页{join}] 前缀；翻页页保留，避免多页同标题）
  *
@@ -57,11 +57,15 @@ $moduleShowKeywords = [
 ];
 
 $categoryListTitle = [
-    213 => '[第{page}页{join}]{catpname}{join}{SITE_NAME}',
+    // 顶级栏目 {catpname} 为空，213 直接写完整关键词，第1页输出「产品中心_电镀添加剂_表面处理化学品_中亿泰昌」
+    213 => '[第{page}页{join}]{name}{join}电镀添加剂{join}表面处理化学品{join}{SITE_NAME}',
     217 => '[第{page}页{join}]{name}{join}{SITE_NAME}',
     218 => '[第{page}页{join}]{name}{join}{SITE_NAME}',
     219 => '[第{page}页{join}]{name}{join}{SITE_NAME}',
     214 => '[第{page}页{join}]{name}{join}{SITE_NAME}',
+    215 => '[第{page}页{join}]{name}{join}{SITE_NAME}',
+    220 => '[第{page}页{join}]{name}{join}{SITE_NAME}',
+    221 => '[第{page}页{join}]{name}{join}{SITE_NAME}',
 ];
 
 echo WRITE_MODE ? "== 写入模式 ==\n" : "== 预览模式（加 --write 实际写入）==\n";
