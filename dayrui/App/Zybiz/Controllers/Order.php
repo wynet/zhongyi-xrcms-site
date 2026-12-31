@@ -57,6 +57,8 @@ class Order extends \Phpcmf\Common {
             'order' => $order,
             'status_name' => $order ? (\Phpcmf\Model\Zybiz\Order::$statusName[$order['status']] ?? '未知') : '',
             'meta_title' => '支付结果'.SITE_SEOJOIN.SITE_NAME,
+            'meta_keywords' => '订单支付结果,中亿泰昌',
+            'meta_description' => '中亿泰昌订单支付结果页面，展示订单支付状态与后续指引。',
         ]);
         \Phpcmf\Service::V()->display('order_result.html');
     }
@@ -146,6 +148,8 @@ class Order extends \Phpcmf\Common {
             'pages' => (int)ceil($total / $size),
             'page_html' => $pageHtml,
             'meta_title' => '我的订单'.SITE_SEOJOIN.SITE_NAME,
+            'meta_keywords' => '我的订单,订单查询,中亿泰昌',
+            'meta_description' => '中亿泰昌我的订单列表，查看订单状态、物流与售后进度。',
         ]);
         \Phpcmf\Service::V()->display('order_my.html');
     }
@@ -233,6 +237,8 @@ class Order extends \Phpcmf\Common {
             'err' => $err,
             'list' => $list,
             'meta_title' => '订单查询'.SITE_SEOJOIN.SITE_NAME,
+            'meta_keywords' => '订单查询,订单追踪,中亿泰昌',
+            'meta_description' => '中亿泰昌订单查询页面，支持手机号、订单号或快递单号查询订单进度。',
         ]);
         \Phpcmf\Service::V()->display('order_query.html');
     }

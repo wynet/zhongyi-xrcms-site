@@ -62,5 +62,10 @@ uniapp/node_modules
 # ---- 项目文档（画像规则/流程图等，全部自有内容） ----
 !/docs
 
+# ---- 运维/部署脚本（seo_apply.php 等一次性维护工具） ----
+!/scripts
+scripts/*
+!scripts/seo_apply.php
+
 # 运行时产物（钩子日志等）将来即使落在白名单路径下也忽略
 *.log

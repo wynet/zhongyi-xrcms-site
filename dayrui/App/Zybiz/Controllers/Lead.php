@@ -50,12 +50,23 @@ class Lead extends \Phpcmf\Common {
         $paidLead = ($type === 'sample' && $paidId > 0) ? $leadM->find_by_id($paidId) : null;
         $formPaid = $paidLead && (int)$paidLead['pay_status'] === \Phpcmf\Model\Zybiz\Lead::PAY_PAID;
 
+        // SEO meta：Zybiz 不在内容模块 SEO 插件覆盖范围，控制器直接补齐三要素
+        $is_sample = ($type === 'sample');
+        $model = trim(dr_safe_replace((string)$input->get('model')));
+
         \Phpcmf\Service::V()->assign([
             'form_type' => $type,
             'form_model' => dr_safe_replace((string)$input->get('model')),
             'form_source' => dr_safe_replace((string)$input->get('from')),
             'form_fee' => $leadM->sample_fee(),
             'form_paid' => (bool)$formPaid,
+            'meta_title' => htmlspecialchars(($is_sample ? '申请寄样' : '申请报价').($model !== '' ? '_'.dr_strcut($model, 30) : '').'_'.SITE_NAME, ENT_QUOTES, 'UTF-8'),
+            'meta_keywords' => $is_sample
+                ? '申请寄样,免费寄样,电镀添加剂寄样,样品申请,电镀添加剂,中亿泰昌'
+                : '申请报价,电镀添加剂报价,表面处理化学品报价,电镀添加剂价格,中亿泰昌',
+            'meta_description' => $is_sample
+                ? '在线申请中亿泰昌电镀添加剂免费寄样，支持多选产品型号、预估邮费，提交后业务员1个工作日内联系安排寄样验证。'
+                : '在线提交电镀添加剂/表面处理化学品报价申请，支持多选产品型号，业务员1个工作日内联系提供正式报价与选型建议。',
         ]);
         \Phpcmf\Service::V()->display('form.html');
     }
